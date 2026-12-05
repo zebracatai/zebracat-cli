@@ -26,7 +26,7 @@ metadata:
    `curl -fsSL https://raw.githubusercontent.com/zebracatai/zebracat-cli/main/install.sh | bash`
 2. Are we authenticated? `zebracat auth status`. The CLI uses an API key: ensure
    `ZEBRACAT_API_KEY` is set (paid from the API dollar balance). Otherwise stop and ask
-   the user for a key (studio.zebracat.ai → API Keys).
+   the user for a key (https://studio.zebracat.ai/developers).
 
 ## Make a video: plan first, one command (preferred)
 

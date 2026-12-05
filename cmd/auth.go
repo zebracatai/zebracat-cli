@@ -27,7 +27,7 @@ var authLoginCmd = &cobra.Command{
 	Short: "Log in with your Zebracat API key",
 	Long: `Log in with your Zebracat API key. The CLI uses the public API, which is
 billed pay-as-you-go from your API dollar balance. Create a key at
-https://studio.zebracat.ai → API Keys.
+https://studio.zebracat.ai/developers.
 
 The key is checked first and saved only when it works: a wrong key never
 replaces the one you have. On a terminal the key you paste is not shown.
@@ -44,7 +44,7 @@ in. Avoid --api-key: it stays in your shell history and shows in ps.`,
 // readKey reads the API key: hidden from a terminal, else one line of stdin.
 var readKey = func() (string, error) {
 	if ui.IsTTY(os.Stdin) {
-		fmt.Fprint(os.Stderr, "Enter your Zebracat API key (https://studio.zebracat.ai → API Keys): ")
+		fmt.Fprint(os.Stderr, "Enter your Zebracat API key ("+client.KeysURL+"): ")
 		b, err := term.ReadPassword(os.Stdin.Fd())
 		fmt.Fprintln(os.Stderr)
 		return strings.TrimSpace(string(b)), err

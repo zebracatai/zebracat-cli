@@ -158,7 +158,7 @@ func (m *model) handleSlash(text string, echo tea.Cmd) (tea.Model, tea.Cmd) {
 		m.blocks, m.printed = nil, 0
 		return m, tea.Sequence(tea.ClearScreen, m.sayWelcome())
 	case "/login": // always opens the key field: a rejected or env key is never a dead end
-		ask := "Paste your Zebracat API key and press Enter. Create one at " + stKey.Render("https://studio.zebracat.ai") + " → API Keys."
+		ask := "Paste your Zebracat API key and press Enter. Create one at " + stKey.Render(client.KeysURL) + "."
 		if m.cl.IsAuthenticated() && !m.keyRejected {
 			ask = "Paste the API key to use instead and press Enter (Esc cancels). It replaces the saved one only if it works."
 		}

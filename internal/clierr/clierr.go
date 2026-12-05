@@ -3,7 +3,8 @@
 // Errors are printed to stderr as JSON so agents and scripts can parse them:
 //
 //	{"error":{"code","message","type","retryable", "hint"?, "request_id"?,
-//	          "field"?, "allowed_values"?, "docs_url"?, "errors"?}}
+//	          "field"?, "allowed_values"?, "docs_url"?, "topup_url"?,
+//	          "upgrade_url"?, "errors"?}}
 //
 // code, message, type and retryable are always there; the rest only when known
 // (the server's own fields pass through unchanged). Exit codes give a quick signal:
@@ -53,7 +54,11 @@ type Error struct {
 	Field         string `json:"field,omitempty"`
 	AllowedValues []any  `json:"allowed_values,omitempty"`
 	DocsURL       string `json:"docs_url,omitempty"`
-	Errors        []any  `json:"errors,omitempty"`
+	// TopupURL / UpgradeURL are the server's billing links on a 402: where to
+	// add API credit, or where to upgrade the plan.
+	TopupURL   string `json:"topup_url,omitempty"`
+	UpgradeURL string `json:"upgrade_url,omitempty"`
+	Errors     []any  `json:"errors,omitempty"`
 	// Status is the HTTP status (0 for local errors); RetryAfter is the server's
 	// Retry-After on a 429. Neither is printed in the envelope.
 	Status     int           `json:"-"`

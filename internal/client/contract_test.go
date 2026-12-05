@@ -2,6 +2,7 @@ package client
 
 import (
 	"context"
+	"encoding/json"
 	"net/http"
 	"net/http/httptest"
 	"runtime"
@@ -44,6 +45,55 @@ func TestTypedErrorPassesServerFieldsThrough(t *testing.T) {
 	e := apiError(400, raw, http.Header{})
 	if e.Exit != 2 || e.Field != "mood" || len(e.AllowedValues) != 2 || e.DocsURL == "" || len(e.Errors) != 2 || e.RequestID != "req_9" {
 		t.Fatalf("%+v", e)
+	}
+}
+
+// A 402 carries the server's billing links into the envelope and the hint;
+// without them the hint names the developers page, not the plan billing page.
+func TestPaymentRequiredCarriesTheServersLinks(t *testing.T) {
+	raw := []byte(`{"error":"Your API balance is $0.00; this needs $4.80.","code":"insufficient_balance","type":"insufficient_funds",
+		"retryable":false,"topup_url":"https://studio.zebracat.ai/developers"}`)
+	e := apiError(402, raw, http.Header{})
+	if e.TopupURL != "https://studio.zebracat.ai/developers" || e.UpgradeURL != "" || !strings.Contains(e.Hint, e.TopupURL) {
+		t.Fatalf("typed 402: %+v", e)
+	}
+	env, _ := json.Marshal(e.Envelope())
+	if !strings.Contains(string(env), `"topup_url":"https://studio.zebracat.ai/developers"`) {
+		t.Fatalf("envelope %s", env)
+	}
+	both := apiError(402, []byte(`{"detail":"x","topup_url":"https://t.example/top","upgrade_url":"https://t.example/up"}`), http.Header{})
+	if both.TopupURL == "" || both.UpgradeURL == "" || !strings.Contains(both.Hint, "https://t.example/top") || !strings.Contains(both.Hint, "https://t.example/up") {
+		t.Fatalf("untyped 402 with links: %+v", both)
+	}
+	bare := apiError(402, []byte(`{"detail":"Not enough credit."}`), http.Header{})
+	if !strings.Contains(bare.Hint, "https://studio.zebracat.ai/developers") || strings.Contains(bare.Hint, "/billing") {
+		t.Fatalf("untyped 402 hint %q", bare.Hint)
+	}
+	own := apiError(402, []byte(`{"error":"x","type":"insufficient_funds","hint":"Ask your admin.","topup_url":"https://t.example/top"}`), http.Header{})
+	if own.Hint != "Ask your admin." {
+		t.Fatalf("the server's own hint wins: %q", own.Hint)
+	}
+}
+
+// The framework's "Please log in." 401 becomes words a key holder can act on;
+// a typed 401 keeps the server's own error and hint.
+func TestRefusedKeySaysTheKeyWasNotAccepted(t *testing.T) {
+	for _, body := range []string{
+		`{"detail":"Authentication failed. Please log in.","code":"authentication_failed"}`,
+		`{"detail":"Authentication credentials were not provided."}`,
+	} {
+		e := apiError(401, []byte(body), http.Header{})
+		if e.Message != "The API key was not accepted." || e.Exit != 3 || !strings.Contains(e.Hint, "ZEBRACAT_API_KEY") || !strings.Contains(e.Hint, "https://studio.zebracat.ai/developers") {
+			t.Fatalf("%s: %+v", body, e)
+		}
+	}
+	typed := apiError(401, []byte(`{"error":"Invalid API key.","type":"authentication","code":"authentication_failed","hint":"Create a key at X."}`), http.Header{})
+	if typed.Message != "Invalid API key." || typed.Hint != "Create a key at X." {
+		t.Fatalf("typed: %+v", typed)
+	}
+	other := apiError(401, []byte(`{"detail":"Token expired."}`), http.Header{})
+	if other.Message != "Token expired." {
+		t.Fatalf("other 401: %+v", other)
 	}
 }
 
