@@ -10,7 +10,7 @@ LDFLAGS := -s -w \
 
 API     ?= https://api.zebracat.ai
 
-.PHONY: build install test vet fmt lint clean tidy generate openapi capabilities
+.PHONY: build install test vet fmt lint clean tidy generate openapi capabilities readme-commands
 
 build: ## Build the binary into ./bin
 	@mkdir -p bin
@@ -41,6 +41,9 @@ capabilities: ## Refresh the capability table copy from $(API)/api/v1/public/cap
 	curl -fsS $(API)/api/v1/public/capabilities -o internal/openapi/capabilities.json.new
 	python3 -c 'import json,sys; d=json.load(open(sys.argv[1])); assert d["capabilities"]; open(sys.argv[2],"w").write(json.dumps(d,indent=2,ensure_ascii=False)+"\n")' internal/openapi/capabilities.json.new internal/openapi/capabilities.json
 	rm internal/openapi/capabilities.json.new
+
+readme-commands: ## Rewrite README.md's Commands block from the binary's command list
+	ZEBRACAT_UPDATE_README=1 go test ./cmd -run TestReadmeCommandsBlock -count=1
 
 lint: ## golangci-lint (if installed)
 	golangci-lint run ./... || echo "golangci-lint not installed; skipping"

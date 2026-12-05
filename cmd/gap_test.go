@@ -419,6 +419,9 @@ func TestNewCommandsCallTheirRoutes(t *testing.T) {
 		{[]string{"video", "create", "--brief", "x", "--no-wait", "--webhook-url", "https://example.com/hook"}, "POST", "/videos", body("webhook_url", "https://example.com/hook")},
 		{[]string{"video", "clone", "--url", "https://x.com/v", "--yes", "--webhook-url", "https://example.com/hook"}, "POST", "/video/clone", body("webhook_url", "https://example.com/hook")},
 		{[]string{"video", "list", "--status", "a b&x=1"}, "GET", "/projects", q("status=a+b%26x%3D1")},
+		{[]string{"video", "list", "--offset", "20", "--status", "completed"}, "GET", "/projects", func(c apitest.Call) bool {
+			return strings.Contains(c.Query, "offset=20") && strings.Contains(c.Query, "status=completed")
+		}},
 	}
 	for _, c := range cases {
 		srv, _ := setup(t)
@@ -428,6 +431,65 @@ func TestNewCommandsCallTheirRoutes(t *testing.T) {
 		if r.exit() != 0 || !found || got.Path != "/api/v1/public"+c.path || !c.check(got) {
 			t.Errorf("%v: exit %d, %s %s found=%v query=%q body=%v\n%s", c.args, r.exit(), c.method, c.path, found, got.Query, got.Body, r.stderr)
 		}
+	}
+}
+
+// `image` uses POST /images/generate and waits on GET /media/{media_id} when the
+// server lists the route; an older server, or the old flags, get the old call.
+func TestImageUsesTheCurrentRouteWhenTheServerHasIt(t *testing.T) {
+	srv, _ := setup(t)
+	openapiWith(srv, "/api/v1/public/images/generate", "/api/v1/public/media/{media_id}")
+	srv.On("POST", "/images/generate", apitest.Answer{Status: "202", Raw: `{"media_id":"m1","kind":"image","status":"queued"}`})
+	srv.On("GET", "/media/{media_id}", apitest.Answer{Status: "200", Raw: `{"media_id":"m1","kind":"image","status":"done","result":{"url":"https://cdata.zebracat.ai/i.png"}}`})
+	r := run(t, "image", "a", "red", "apple", "--aspect", "16:9", "--yes")
+	post, found := srv.Last("POST", "/api/v1/public/images/generate")
+	if r.exit() != 0 || !found || post.Body["prompt"] != "a red apple" || post.Body["aspect_ratio"] != "16:9" || post.Header.Get("Idempotency-Key") == "" {
+		t.Fatalf("exit %d found %v body %v %s", r.exit(), found, post.Body, r.stderr)
+	}
+	if srv.Count("GET", "/api/v1/public/media/m1") == 0 || r.JSON(t)["status"] != "done" || srv.Count("POST", "/api/v1/public/generate_image") != 0 {
+		t.Fatalf("did not wait on the media job: %s", r.stdout)
+	}
+
+	srv, _ = setup(t)
+	openapiWith(srv, "/api/v1/public/images/generate")
+	srv.On("POST", "/images/generate", apitest.Answer{Status: "200", Raw: `{"dry_run":true,"valid":true,"credits":2}`})
+	if r := run(t, "image", "a cat", "--dry-run"); r.exit() != 0 || srv.Count("POST", "/api/v1/public/images/generate") != 1 {
+		t.Fatalf("dry run needs no --yes: exit %d %s", r.exit(), r.stderr)
+	} else if c, _ := srv.Last("POST", "/api/v1/public/images/generate"); c.Body["dry_run"] != true {
+		t.Fatalf("dry run body %v", c.Body)
+	}
+
+	for _, tc := range []struct {
+		schema []string
+		args   []string
+	}{
+		{[]string{"/api/v1/public/videos"}, []string{"image", "a cat", "--yes"}},
+		{[]string{"/api/v1/public/images/generate"}, []string{"image", "a cat", "--style", "3", "--yes"}},
+	} {
+		srv, _ := setup(t)
+		openapiWith(srv, tc.schema...)
+		srv.Handle("/api/v1/public/generate_image", func(w http.ResponseWriter, r *http.Request) { _, _ = w.Write([]byte(`{"images":[]}`)) })
+		r := run(t, tc.args...)
+		c, found := srv.Last("POST", "/api/v1/public/generate_image")
+		if r.exit() != 0 || !found || c.Header.Get("Idempotency-Key") == "" || srv.Count("POST", "/api/v1/public/images/generate") != 0 {
+			t.Fatalf("%v on %v: exit %d found %v %s", tc.args, tc.schema, r.exit(), found, r.stderr)
+		}
+	}
+}
+
+// `video list` in human mode says where the next page starts.
+func TestVideoListNamesTheNextPage(t *testing.T) {
+	srv, _ := setup(t)
+	t.Setenv("ZEBRACAT_OUTPUT", "human")
+	srv.Handle("/api/v1/public/projects", func(w http.ResponseWriter, r *http.Request) {
+		_, _ = w.Write([]byte(`{"total":45,"limit":2,"offset":20,"videos":[{"task_id":"a","status":"completed","video_type":"v2","project_id":1,"created_at":"2026-12-01T10:00:00+00:00"},{"task_id":"b","status":"failed","video_type":"v2","project_id":2,"created_at":"2026-12-01T10:00:00+00:00"}]}`))
+	})
+	r := run(t, "video", "list", "--limit", "2", "--offset", "20")
+	if r.exit() != 0 || !strings.Contains(r.stdout+r.stderr, "--offset 22") || !strings.Contains(r.stdout+r.stderr, "of 45") {
+		t.Fatalf("exit %d\n%s\n%s", r.exit(), r.stdout, r.stderr)
+	}
+	if r := run(t, "video", "list", "--limit", "500"); r.exit() != 2 {
+		t.Fatalf("--limit 500: exit %d", r.exit())
 	}
 }
 

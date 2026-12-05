@@ -1,5 +1,31 @@
 # Changelog
 
+## v0.8.0 (unreleased)
+
+### Changed
+- **Schema and capability table from PROD** (157 operations, was 122). The help text's
+  allowed values follow it.
+- **Out of money says where to add it.** A `402` carries the server's `topup_url` /
+  `upgrade_url` into the error envelope and the hint; without them the hint names
+  `https://studio.zebracat.ai/developers` (where API credit is added), not the plan
+  billing page. The conversation uses the same link.
+- **A refused key says so.** The server's "Authentication failed. Please log in." and
+  "Authentication credentials were not provided." print "The API key was not accepted."
+  with a hint to check `ZEBRACAT_API_KEY` or run `zebracat auth login`. A typed answer from
+  the server keeps its own words.
+- **Keys are made at `https://studio.zebracat.ai/developers`**: login, the conversation's
+  `/login`, the README and SKILL.md point there.
+- **`zebracat image` uses `POST /images/generate`** when the server lists it, waits on
+  `GET /media/{media_id}` and prints the image URL (`--no-wait` answers the `media_id`).
+  New `--model`, `--aspect`, `--ref`, `--dry-run`, `--idempotency-key`, `--timeout`. The old
+  flags (`--style`, `--width`, `--height`, `--n`) and an older server use `POST
+  /generate_image`. Every image call sends an `Idempotency-Key`.
+- **`zebracat video list --offset`** pages the list; the human view says where the next page
+  starts. `--limit` is checked (1–100).
+- README: the Commands block is generated from the binary (`make readme-commands`, kept
+  equal by a test), npm install line, pin example `v0.7.0`, no Homebrew, Go 1.24+.
+- `go.mod` says Go 1.24: Go 1.22 builds don't start on macOS 26.
+
 ## v0.7.0 (2026-11-20)
 
 ### Changed

@@ -147,6 +147,42 @@ func describeCommands() map[string]any {
 	}
 }
 
+// readmeCommands is the README's Commands block: every command under its help
+// group, with its summary and "[paid]" when it spends. `make readme-commands`
+// writes it into README.md; TestReadmeCommandsBlock keeps the two equal.
+func readmeCommands() string {
+	list, _ := describeCommands()["commands"].([]cmdInfo)
+	byGroup := map[string][]cmdInfo{}
+	w := 0
+	for _, c := range list {
+		byGroup[c.Group] = append(byGroup[c.Group], c)
+		if n := len("zebracat " + c.Name); n > w {
+			w = n
+		}
+	}
+	groups := append([]cobra.Group(nil), helpGroups...)
+	groups = append(groups, cobra.Group{ID: "", Title: "Other:"})
+	var b strings.Builder
+	for _, g := range groups {
+		if len(byGroup[g.ID]) == 0 {
+			continue
+		}
+		if b.Len() > 0 {
+			b.WriteString("\n")
+		}
+		fmt.Fprintf(&b, "# %s\n", strings.TrimSuffix(g.Title, ":"))
+		for _, c := range byGroup[g.ID] {
+			name := "zebracat " + c.Name
+			paid := ""
+			if c.Paid {
+				paid = "  [paid]"
+			}
+			fmt.Fprintf(&b, "%s%s  %s%s\n", name, strings.Repeat(" ", w-len(name)), c.Summary, paid)
+		}
+	}
+	return b.String()
+}
+
 func describeFlag(path string, f *pflag.Flag) cmdFlag {
 	out := cmdFlag{Name: f.Name, Shorthand: f.Shorthand, Type: f.Value.Type(), Default: f.DefValue, Usage: f.Usage}
 	if key, ok := flagEnums[path+" --"+f.Name]; ok {

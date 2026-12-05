@@ -253,6 +253,19 @@ func apiError(status int, raw []byte, header http.Header) *clierr.Error {
 	}
 	e.RequestID, e.Status, e.RetryAfter = requestID, status, retryAfter
 	e.Field, e.DocsURL = str("field"), str("docs_url")
+	e.TopupURL, e.UpgradeURL = str("topup_url"), str("upgrade_url")
+	if status == http.StatusPaymentRequired && str("hint") == "" {
+		// The server says where the money comes from: API credit is added on
+		// the developers page, plan credits by upgrading.
+		switch {
+		case e.TopupURL != "" && e.UpgradeURL != "":
+			e.Hint = "Add API credit at " + e.TopupURL + ", or upgrade at " + e.UpgradeURL
+		case e.TopupURL != "":
+			e.Hint = "Add API credit at " + e.TopupURL
+		case e.UpgradeURL != "":
+			e.Hint = "Upgrade at " + e.UpgradeURL
+		}
+	}
 	if v, ok := generic["allowed_values"].([]any); ok {
 		e.AllowedValues = v
 	}
@@ -260,6 +273,17 @@ func apiError(status int, raw []byte, header http.Header) *clierr.Error {
 		e.Errors = v
 	}
 	return e
+}
+
+// KeysURL is the developers page: API keys are made and API credit is added
+// there (the API's own TOPUP_URL).
+const KeysURL = "https://studio.zebracat.ai/developers"
+
+// serverLoginSentences are the two untyped 401 bodies the server's framework
+// answers to a missing or refused credential, matched by equality.
+var serverLoginSentences = map[string]bool{
+	"Authentication failed. Please log in.":         true,
+	"Authentication credentials were not provided.": true,
 }
 
 // untypedError maps an answer without a "type" (an older server, a proxy, a
@@ -270,13 +294,19 @@ func untypedError(status int, msg string) *clierr.Error {
 	case status == http.StatusUnauthorized:
 		e = clierr.Auth("%s", msg)
 		e.Code = "authentication_failed"
+		if serverLoginSentences[msg] {
+			// The dashboard's own words ("Please log in.") mean nothing to a
+			// key holder: say what was refused and where keys are made.
+			e.Message = "The API key was not accepted."
+			e.Hint = "Check ZEBRACAT_API_KEY or run `zebracat auth login`; keys are at " + KeysURL
+		}
 	case status == http.StatusForbidden:
 		// The key was read and is valid; it may not do this. Logging in again
 		// does not help, so there is no login hint.
 		e = clierr.Auth("%s", msg)
 		e.Code, e.Type, e.Hint = "permission_denied", clierr.TypePermission, ""
 	case status == http.StatusPaymentRequired:
-		e = clierr.APIHint("Top up at https://studio.zebracat.ai/billing", "%s", msg)
+		e = clierr.APIHint("Add API credit at "+KeysURL, "%s", msg)
 		e.Code, e.Type = "insufficient_funds", "insufficient_funds"
 	case status == http.StatusNotFound:
 		e = clierr.API("API error (%d): %s", status, msg)

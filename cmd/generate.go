@@ -2,12 +2,16 @@ package cmd
 
 import (
 	"fmt"
+	"net/url"
 	"strings"
 	"time"
 
 	"github.com/spf13/cobra"
 
+	"github.com/zebracatai/zebracat-cli/internal/client"
+	"github.com/zebracatai/zebracat-cli/internal/clierr"
 	"github.com/zebracatai/zebracat-cli/internal/ui"
+	"github.com/zebracatai/zebracat-cli/internal/videos"
 )
 
 var (
@@ -20,6 +24,14 @@ var (
 	imgWidth  int
 	imgHeight int
 	imgCount  int
+
+	imgModel   string
+	imgAspect  string
+	imgRefs    []string
+	imgDryRun  bool
+	imgNoWait  bool
+	imgTimeout time.Duration
+	imgIdemKey string
 
 	legacyYes bool
 )
@@ -71,23 +83,122 @@ pass --yes.`,
 	},
 }
 
+// imagePath is the current image route; legacyImagePath the old one, still
+// served for an older server and for the old flags (--style, --width,
+// --height, --n).
+const (
+	imagePath       = videos.Base + "/images/generate"
+	legacyImagePath = videos.Base + "/generate_image"
+	mediaBase       = videos.Base + "/media"
+)
+
+// mediaJobDone are the statuses a media job stops at (GET /media/{media_id}).
+var mediaJobDone = map[string]bool{"done": true, "failed": true}
+
 var imageCmd = &cobra.Command{
 	Use:   "image <prompt>",
-	Short: "Make AI images from a prompt (old call; spends API balance)",
-	Long: `Make one or more AI images from a prompt. This is an old call kept working.
+	Short: "Make an AI image from a prompt (spends API balance; --dry-run for the price)",
+	Long: `Draw one image from a prompt and save it to your library. The CLI waits for
+the image and prints its URL; --no-wait answers the media_id at once (read it
+later with ` + "`zebracat api GET /media/<media_id>`" + `).
+
+  zebracat image "a neon city skyline at dusk" --aspect 16:9 --yes
+  zebracat image "the same cat, in snow" --ref https://…/cat.png --dry-run
 
 It spends API balance: on a terminal you are asked first; scripts and agents
-pass --yes.`,
-	Example: `  zebracat image "a neon city skyline at dusk" --n 2 --yes`,
+pass --yes. The old flags (--style, --width, --height, --n) still work and use
+the old image call.`,
+	Example: `  zebracat image "a neon city skyline at dusk" --yes`,
 	Args:    cobra.MinimumNArgs(1),
 	RunE: func(cmd *cobra.Command, args []string) error {
-		if ok, err := legacySpend("image"); !ok {
-			return err
+		if imgStyle != 0 || imgWidth != 0 || imgHeight != 0 || imgCount != 0 {
+			return legacyImage(args)
+		}
+		if !imgDryRun {
+			if ok, err := legacySpend("image"); !ok {
+				return err
+			}
 		}
 		c, err := newClient()
 		if err != nil {
 			return err
 		}
+		if !c.HasPath(cmd.Context(), "/images/generate") {
+			if imgDryRun || imgModel != "" || imgAspect != "" || len(imgRefs) > 0 {
+				return clierr.Usage("%s has no /images/generate: --dry-run, --model, --aspect and --ref need it", c.BaseURL)
+			}
+			return legacyImageCall(c, args)
+		}
+		body := map[string]any{"prompt": strings.Join(args, " ")}
+		if imgModel != "" {
+			body["model"] = imgModel
+		}
+		if imgAspect != "" {
+			body["aspect_ratio"] = imgAspect
+		}
+		if len(imgRefs) > 0 {
+			body["refs"] = imgRefs
+		}
+		if imgDryRun {
+			body["dry_run"] = true
+		}
+		key := imgIdemKey
+		if key == "" {
+			key = newIdempotencyKey()
+		}
+		var out map[string]any
+		if err := postIdempotent(c, imagePath, body, key, !imgNoWait, imgTimeout, &out); err != nil {
+			return err
+		}
+		if out == nil {
+			out = map[string]any{}
+		}
+		out["idempotency_key"] = key
+		if dry, _ := out["dry_run"].(bool); dry {
+			return emit(out, func() { printDryRunHuman(out) })
+		}
+		if id, _ := out["media_id"].(string); id != "" && !imgNoWait {
+			final, err := waitJob(c, mediaBase+"/"+url.PathEscape(id), imgTimeout, mediaJobDone)
+			if err != nil {
+				return err
+			}
+			final["idempotency_key"] = key
+			out = final
+		}
+		return emit(out, func() { printMediaHuman(out) })
+	},
+}
+
+// printMediaHuman prints a media job: its file when done, its error when failed.
+func printMediaHuman(out map[string]any) {
+	res, _ := out["result"].(map[string]any)
+	switch fmt.Sprint(out["status"]) {
+	case "done":
+		ui.Success("Image ready: %v", res["url"])
+	case "failed":
+		ui.Info("The image failed: %v. Nothing was charged.", out["error"])
+	default:
+		ui.Info("Image %v is %v. Read it with: zebracat api GET /media/%v", out["media_id"], out["status"], out["media_id"])
+	}
+}
+
+// legacyImage is the old call, for the old flags.
+func legacyImage(args []string) error {
+	if imgDryRun || imgModel != "" || imgAspect != "" || len(imgRefs) > 0 {
+		return clierr.Usage("--style, --width, --height and --n use the old image call: drop them to use --dry-run, --model, --aspect or --ref")
+	}
+	if ok, err := legacySpend("image"); !ok {
+		return err
+	}
+	c, err := newClient()
+	if err != nil {
+		return err
+	}
+	return legacyImageCall(c, args)
+}
+
+func legacyImageCall(c *client.Client, args []string) error {
+	{
 		body := map[string]any{"prompt": strings.Join(args, " ")}
 		if imgStyle != 0 {
 			body["style_id"] = imgStyle
@@ -101,14 +212,16 @@ pass --yes.`,
 		if imgCount != 0 {
 			body["images"] = imgCount
 		}
-		ctx, cancel := ctxTimeout(3 * time.Minute)
-		defer cancel()
+		key := imgIdemKey
+		if key == "" {
+			key = newIdempotencyKey()
+		}
 		var out any
-		if _, err := c.Do(ctx, "POST", "/api/v1/public/generate_image", body, &out); err != nil {
+		if err := postIdempotent(c, legacyImagePath, body, key, false, 3*time.Minute, &out); err != nil {
 			return err
 		}
 		return emit(out, nil)
-	},
+	}
 }
 
 // legacySpend is D2 for script and image: --yes, or a y on a terminal.
@@ -131,10 +244,17 @@ func init() {
 	sf.StringVar(&sgLanguage, "language", "", "Language")
 
 	gf := imageCmd.Flags()
-	gf.IntVar(&imgStyle, "style", 0, "Visual style ID (see `zebracat style list`)")
-	gf.IntVar(&imgWidth, "width", 0, "Width in px")
-	gf.IntVar(&imgHeight, "height", 0, "Height in px")
-	gf.IntVar(&imgCount, "n", 0, "Number of images")
+	gf.StringVar(&imgModel, "model", "", "Image model key from GET /media/models; your plan's model when omitted")
+	gf.StringVar(&imgAspect, "aspect", "", "Aspect ratio: 9:16|1:1|16:9 (default 9:16)")
+	gf.StringArrayVar(&imgRefs, "ref", nil, "URL of an image in your library to draw from (repeatable, up to 4)")
+	gf.BoolVar(&imgDryRun, "dry-run", false, "Show the price only: nothing is made or charged")
+	gf.BoolVar(&imgNoWait, "no-wait", false, "Answer the media_id at once instead of waiting for the image")
+	gf.DurationVar(&imgTimeout, "timeout", 5*time.Minute, "Max time to wait for the image")
+	gf.StringVar(&imgIdemKey, "idempotency-key", "", "Reuse a key to retry without paying twice (default: a new key)")
+	gf.IntVar(&imgStyle, "style", 0, "Old call: visual style ID (see `zebracat style list`)")
+	gf.IntVar(&imgWidth, "width", 0, "Old call: width in px")
+	gf.IntVar(&imgHeight, "height", 0, "Old call: height in px")
+	gf.IntVar(&imgCount, "n", 0, "Old call: number of images")
 	gf.BoolVar(&legacyYes, "yes", false, "Don't ask; required when not on a terminal")
 
 	rootCmd.AddCommand(scriptCmd, imageCmd)

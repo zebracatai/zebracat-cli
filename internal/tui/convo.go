@@ -22,6 +22,7 @@ import (
 
 	"github.com/zebracatai/zebracat-cli/internal/attach"
 	"github.com/zebracatai/zebracat-cli/internal/brief"
+	"github.com/zebracatai/zebracat-cli/internal/client"
 	"github.com/zebracatai/zebracat-cli/internal/clierr"
 	"github.com/zebracatai/zebracat-cli/internal/videos"
 )
@@ -302,6 +303,18 @@ func (m *model) onGenerated(msg generatedMsg) (tea.Model, tea.Cmd) {
 		m.pollCmd(m.job.taskID, true), m.refreshAccount())
 }
 
+// moneyLink is where to add money: the server's own link when it sent one
+// (API credit first: the CLI runs on an API key), else the developers page.
+func moneyLink(topup, upgrade string) string {
+	switch {
+	case topup != "":
+		return topup
+	case upgrade != "":
+		return upgrade
+	}
+	return client.KeysURL
+}
+
 // sayAPIErr turns a call's error into a plain sentence and one fix line. The
 // sentence is the server's own message from the CLI's error envelope (without
 // the "API error (NNN):" prefix the envelope keeps for agents); the fix line is
@@ -319,7 +332,7 @@ func (m *model) sayAPIErr(err error, after string) tea.Cmd {
 	case forbidden(ce):
 		fix := ce.Hint
 		if fix == "" {
-			fix = "Your key works but isn't allowed to do this. Check it at https://studio.zebracat.ai → API Keys, or /login with another key."
+			fix = "Your key works but isn't allowed to do this. Check it at " + client.KeysURL + ", or /login with another key."
 		}
 		return m.sayErr(serverWords(ce), joinFix(fix, after))
 	case ce.Exit == clierr.CodeAuth:
@@ -332,7 +345,7 @@ func (m *model) sayAPIErr(err error, after string) tea.Cmd {
 	if fix == "" {
 		switch {
 		case ce.Type == "insufficient_funds":
-			fix = "Top up at https://studio.zebracat.ai, then try again."
+			fix = "Top up at " + moneyLink(ce.TopupURL, ce.UpgradeURL) + ", then try again."
 		case ce.Type == "rate_limited":
 			fix = waitFix(ce.RetryAfter)
 		case ce.Type == clierr.TypeUnavailable || ce.Status >= 500:
@@ -441,8 +454,10 @@ func (m *model) choose(c int) (tea.Model, tea.Cmd) {
 	}
 	if ok, known := m.job.quote["sufficient"].(bool); known && !ok {
 		main, _ := priceLines(m.job.quote)
+		topup, _ := m.job.quote["topup_url"].(string)
+		upgrade, _ := m.job.quote["upgrade_url"].(string)
 		return m, m.sayErr("Your balance doesn't cover this video ("+strings.SplitN(main, " — ", 2)[0]+").",
-			"Top up at https://studio.zebracat.ai, then choose Generate again. The plan is kept.")
+			"Top up at "+moneyLink(topup, upgrade)+", then choose Generate again. The plan is kept.")
 	}
 	m.confirming = true
 	return m, nil
