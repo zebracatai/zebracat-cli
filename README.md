@@ -265,108 +265,135 @@ balance and needs `--yes` off a terminal. Generated from the binary
 <!-- commands:start (make readme-commands writes this block) -->
 ```
 # Videos
-zebracat chat                    Open the interactive Zebracat conversation
-zebracat create                  Make a video: writes the plan and its price; --yes also generates it  [paid]
-zebracat plan chat               Change the plan in plain words (the dashboard's plan chat)
-zebracat plan edit               Apply one structured edit to the plan
-zebracat plan show               Show the plan (screenplay) as the dashboard card reads it
-zebracat plan undo               Undo the last plan change (or go back to --to-rev)
-zebracat video answer            Answer the question a plan stopped on (phase needs_input)
-zebracat video cancel            Cancel a video before it generates
-zebracat video create            Make a video: writes the plan and its price; --yes also generates it  [paid]
-zebracat video download          Download a finished video (or print its URL)
-zebracat video generate          Generate the video from its plan (spends credits or API balance)  [paid]
-zebracat video get               Get a video's status and details
-zebracat video list              List your videos
-zebracat video quote             What Generate will charge for the current plan
-zebracat video status            Get a video's phase/status (optionally --wait)
+zebracat chat                     Open the interactive Zebracat conversation
+zebracat create                   Make a video: writes the plan and its price; --yes also generates it  [paid]
+zebracat plan chat                Change the plan in plain words (the dashboard's plan chat)
+zebracat plan edit                Apply one structured edit to the plan
+zebracat plan show                Show the plan (screenplay) as the dashboard card reads it
+zebracat plan undo                Undo the last plan change (or go back to --to-rev)
+zebracat video answer             Answer the question a plan stopped on (phase needs_input)
+zebracat video cancel             Cancel a video before it generates
+zebracat video create             Make a video: writes the plan and its price; --yes also generates it  [paid]
+zebracat video delete             Delete a video's project for good (asks; --yes off a terminal)
+zebracat video download           Download a finished video (or print its URL)
+zebracat video edit               Edit a made video (captions, a line, re-animate a scene) and render it  [paid]
+zebracat video edits              Read a made video for editing: its lines, scenes and rev
+zebracat video from-link          Ad variants from a product link: up to 5 plans with different hooks
+zebracat video from-link status   Read an ad-variants job: its briefs and the variants' task ids
+zebracat video generate           Generate the video from its plan (spends credits or API balance)  [paid]
+zebracat video get                Get a video's status and details
+zebracat video list               List your videos
+zebracat video quote              What Generate will charge for the current plan
+zebracat video rename             Rename a video's project
+zebracat video status             Get a video's phase/status (optionally --wait)
 
 # Remake a video
-zebracat swap                    Character swap: put a face into a clip (paid per second; --dry-run for the quote)  [paid]
-zebracat swap options            Price per second, length limits and whether your account can swap
-zebracat swap status             Read a swap job (optionally --wait)
-zebracat video clone             Make a new video from a reference video (spends credits)  [paid]
-zebracat video translate         Translate and dub a video into another language (spends credits)  [paid]
+zebracat swap                     Character swap: put a face into a clip (paid per second; --dry-run for the quote)  [paid]
+zebracat swap options             Price per second, length limits and whether your account can swap
+zebracat swap status              Read a swap job (optionally --wait)
+zebracat video clone              Make a new video from a reference video (spends credits)  [paid]
+zebracat video translate          Translate and dub a video into another language (spends credits)  [paid]
+
+# Media tools
+zebracat media avatar-talk        Make a photo or an avatar talk (a script or an audio)  [paid]
+zebracat media captions           Burn captions into a video  [paid]
+zebracat media clip               Generate one AI video clip from a prompt (paid; --dry-run for the price)  [paid]
+zebracat media clips              Cut a long video into short clips  [paid]
+zebracat media get                Read a media job (optionally --wait for its result)
+zebracat media image              Make an AI image from a prompt (waits for it; --dry-run for the price)  [paid]
+zebracat media lipsync            Lip-sync a video to new words (a script or an audio)  [paid]
+zebracat media models             The image and clip models, their prices and what each takes
+zebracat media music              Make a music track from a description  [paid]
+zebracat media reaction           Make a reaction video: a reaction, then your product video  [paid]
+zebracat media reactions          The reaction library: people, your characters and the reactions (recipes)
+zebracat media reframe            Reframe a video to 9:16 or 1:1, keeping the speaker in shot  [paid]
+zebracat media remove-background  Remove the background from a photo or video  [paid]
+zebracat media remove-fillers     Cut filler words and long pauses out of a talking video or audio  [paid]
+zebracat media sound-effect       Make a sound effect from a description  [paid]
+zebracat media transcribe         Turn a video or audio into text  [paid]
+zebracat media upscale            Upscale a video or picture to 1080p or 4K  [paid]
+zebracat media virality           Score any video's virality (a link or a library video)  [paid]
+zebracat video virality           Read one of your videos' virality score
 
 # Inspiration
-zebracat inspiration search      Search viral videos by keyword (or trending for your brands)
-zebracat inspiration transcript  What an Inspiration video says (its words or on-screen text)
+zebracat inspiration search       Search viral videos by keyword (or trending for your brands)
+zebracat inspiration transcript   What an Inspiration video says (its words or on-screen text)
 
 # Catalogs
-zebracat avatar list             List avatars
-zebracat background list         List background clips (Subway, Minecraft, satisfying, …)
-zebracat language list           List voice-over languages (--translate: translation targets)
-zebracat model list              List qualities, their models and credits per 5 s
-zebracat music list              List background music for a mood
-zebracat music search            Search background music by words
-zebracat preset list             List presets for `create --preset`
-zebracat style list              List visual styles (id and name, by category)
-zebracat template list           List video templates
-zebracat template resolve        Fill a template's blanks; answers the brief that makes its video
-zebracat video types             List video types: who can use each and how it is priced
-zebracat voice list              List voices (50 by default; --search, --all)
+zebracat avatar list              List avatars
+zebracat background list          List background clips (Subway, Minecraft, satisfying, …)
+zebracat language list            List voice-over languages (--translate: translation targets)
+zebracat model list               List qualities, their models and credits per 5 s
+zebracat music list               List background music for a mood
+zebracat music search             Search background music by words
+zebracat preset list              List presets for `create --preset`
+zebracat style list               List visual styles (id and name, by category)
+zebracat template list            List video templates
+zebracat template resolve         Fill a template's blanks; answers the brief that makes its video
+zebracat video types              List video types: who can use each and how it is priced
+zebracat voice list               List voices (50 by default; --search, --all)
 
 # Library
-zebracat avatar clone            Make your own avatar from a photo or a video
-zebracat avatar clone status     Show whether your avatar is ready
-zebracat brand create            Create a brand kit
-zebracat brand delete            Delete a brand kit
-zebracat brand get               Show one brand kit
-zebracat brand list              List your brand kits
-zebracat brand update            Change a brand kit
-zebracat character create        Save a character (a name, a description, a picture)
-zebracat character delete        Delete a saved character
-zebracat character get           Show one saved character
-zebracat character list          List your saved characters
-zebracat character suggest       Suggest characters for a video idea
-zebracat character update        Change a saved character
-zebracat upload                  Upload a picture, video or audio file; answers its URL
-zebracat upload list             List your uploads
-zebracat voice clone             Clone a voice from an audio sample (counts against your plan's voices)  [paid]
-zebracat voice clones            List your cloned voices
-zebracat voice delete            Delete one of your cloned voices
-zebracat voice get               Show one of your cloned voices
-zebracat voice rename            Rename one of your cloned voices
+zebracat avatar clone             Make your own avatar from a photo or a video
+zebracat avatar clone status      Show whether your avatar is ready
+zebracat brand create             Create a brand kit
+zebracat brand delete             Delete a brand kit
+zebracat brand get                Show one brand kit
+zebracat brand list               List your brand kits
+zebracat brand update             Change a brand kit
+zebracat character create         Save a character (a name, a description, a picture)
+zebracat character delete         Delete a saved character
+zebracat character get            Show one saved character
+zebracat character list           List your saved characters
+zebracat character suggest        Suggest characters for a video idea
+zebracat character update         Change a saved character
+zebracat upload                   Upload a picture, video or audio file; answers its URL
+zebracat upload list              List your uploads
+zebracat voice clone              Clone a voice from an audio sample (counts against your plan's voices)  [paid]
+zebracat voice clones             List your cloned voices
+zebracat voice delete             Delete one of your cloned voices
+zebracat voice get                Show one of your cloned voices
+zebracat voice rename             Rename one of your cloned voices
 
 # Publish
-zebracat post cancel             Cancel a scheduled post
-zebracat post connect            Connect a social account: answers the link to open in your browser
-zebracat post connected          List your connected social accounts
-zebracat post disconnect         Disconnect a social account
-zebracat post get                Show one post and how it went on each platform
-zebracat post list               List your posts
-zebracat post schedule           Post a video now or at a time (posts publicly: needs --yes)  [paid]
+zebracat post cancel              Cancel a scheduled post
+zebracat post connect             Connect a social account: answers the link to open in your browser
+zebracat post connected           List your connected social accounts
+zebracat post disconnect          Disconnect a social account
+zebracat post get                 Show one post and how it went on each platform
+zebracat post list                List your posts
+zebracat post schedule            Post a video now or at a time (posts publicly: needs --yes)  [paid]
 
 # Account
-zebracat account pricing         Show pay-as-you-go pricing
-zebracat account show            Show your account, plan and credit balances
-zebracat account usage           Show API usage: per key, or every charge with --detail
-zebracat auth login              Log in with your Zebracat API key
-zebracat auth logout             Remove stored credentials
-zebracat auth status             Show whether a key is set (no network call; whoami checks it)
-zebracat auth whoami             Show the logged-in account and balances
+zebracat account pricing          Show pay-as-you-go pricing
+zebracat account show             Show your account, plan and credit balances
+zebracat account usage            Show API usage: per key, or every charge with --detail
+zebracat auth login               Log in with your Zebracat API key
+zebracat auth logout              Remove stored credentials
+zebracat auth status              Show whether a key is set (no network call; whoami checks it)
+zebracat auth whoami              Show the logged-in account and balances
 
 # Webhooks
-zebracat webhook create          Create a webhook
-zebracat webhook delete          Delete a webhook
-zebracat webhook get             Show one webhook
-zebracat webhook list            List webhooks
-zebracat webhook test            Send a signed sample event to a webhook
-zebracat webhook update          Change a webhook (URL, name, events, on/off, new secret)
+zebracat webhook create           Create a webhook
+zebracat webhook delete           Delete a webhook
+zebracat webhook get              Show one webhook
+zebracat webhook list             List webhooks
+zebracat webhook test             Send a signed sample event to a webhook
+zebracat webhook update           Change a webhook (URL, name, events, on/off, new secret)
 
 # Legacy
-zebracat image                   Make an AI image from a prompt (spends API balance; --dry-run for the price)  [paid]
-zebracat script                  Write a voice-over script from an idea (old call; spends API balance)  [paid]
-zebracat video prompt-styles     List narration styles of the old script command
+zebracat image                    Make an AI image from a prompt (spends API balance; --dry-run for the price)  [paid]
+zebracat script                   Write a voice-over script from an idea (old call; spends API balance)  [paid]
+zebracat video prompt-styles      List narration styles of the old script command
 
 # This CLI
-zebracat api                     Call any public API route with your key (raw JSON in and out)
-zebracat commands                List every command, its flags and whether it spends (--json for agents)
-zebracat config list             Show current settings
-zebracat config set              Set a setting (base_url | mcp_url | output)
-zebracat doctor                  Check this install: which zebracat runs, other copies on PATH, sign-in, updates
-zebracat update                  Update the CLI to the latest release
-zebracat version                 Print the CLI version, commit and install path
+zebracat api                      Call any public API route with your key (raw JSON in and out)
+zebracat commands                 List every command, its flags and whether it spends (--json for agents)
+zebracat config list              Show current settings
+zebracat config set               Set a setting (base_url | mcp_url | output)
+zebracat doctor                   Check this install: which zebracat runs, other copies on PATH, sign-in, updates
+zebracat update                   Update the CLI to the latest release
+zebracat version                  Print the CLI version, commit and install path
 ```
 <!-- commands:end -->
 

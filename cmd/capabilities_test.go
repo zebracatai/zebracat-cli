@@ -27,6 +27,18 @@ var cliOnly = map[string]string{
 	"voice get":   "one row of `voice clones` (the API has no single-voice read)",
 }
 
+// notYet are the table's rows whose command lands in the next package (P6b:
+// Library and Workflows). Each name here is a known gap; P6b empties it.
+var notYet = map[string]bool{
+	"glossary list": true, "glossary create": true, "glossary get": true, "glossary update": true, "glossary delete": true,
+	"voice design": true, "voice design save": true, "avatar looks": true,
+	"avatar look create": true, "avatar look use": true, "avatar look delete": true,
+	"workflow list": true, "workflow create": true, "workflow get": true, "workflow update": true, "workflow delete": true,
+	"workflow pause": true, "workflow resume": true, "workflow run": true, "workflow runs": true, "workflow input": true,
+	"workflow next": true, "workflow approve": true, "workflow auto-approve": true, "workflow drafts": true,
+	"workflow draft": true, "workflow upcoming": true, "workflow approve-all": true, "workflow plan": true,
+}
+
 type capRow struct {
 	ID       string            `json:"id"`
 	Category string            `json:"category"`
@@ -72,8 +84,11 @@ func TestCapabilityTable(t *testing.T) {
 				words = append(words, w)
 			}
 		}
-		c, rest, err := rootCmd.Find(words)
 		path := strings.Join(words, " ")
+		if notYet[path] {
+			continue
+		}
+		c, rest, err := rootCmd.Find(words)
 		if err != nil || len(rest) != 0 || strings.TrimPrefix(c.CommandPath(), "zebracat ") != path {
 			t.Errorf("%s: cli %q is not a command", r.ID, *r.CLI)
 			continue

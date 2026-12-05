@@ -39,11 +39,10 @@
       "path": "/videos/from-link",
       "api": "plan_ad_variants",
       "mcp": "plan_ad_variants",
-      "cli": null,
+      "cli": "video from-link",
       "guide": null,
       "since": "v1",
       "why": {
-        "cli": "not in the CLI yet",
         "guide": "described in the reference only"
       }
     },
@@ -55,11 +54,10 @@
       "path": "/videos/from-link/{job_id}",
       "api": "get_ad_variants",
       "mcp": "get_ad_variants",
-      "cli": null,
+      "cli": "video from-link status",
       "guide": null,
       "since": "v1",
       "why": {
-        "cli": "not in the CLI yet",
         "guide": "described in the reference only"
       }
     },
@@ -134,11 +132,10 @@
       "path": "/videos/{task_id}/edits",
       "api": "get_video_edits",
       "mcp": "get_video_edits",
-      "cli": null,
+      "cli": "video edits",
       "guide": null,
       "since": "v1",
       "why": {
-        "cli": "not in the CLI yet",
         "guide": "described in the reference only"
       }
     },
@@ -150,11 +147,10 @@
       "path": "/videos/{task_id}/edits",
       "api": "edit_video",
       "mcp": "edit_video",
-      "cli": null,
+      "cli": "video edit",
       "guide": null,
       "since": "v1",
       "why": {
-        "cli": "not in the CLI yet",
         "guide": "described in the reference only"
       }
     },
@@ -287,12 +283,11 @@
       "path": "/projects/{project_id}",
       "api": "rename_project",
       "mcp": null,
-      "cli": null,
+      "cli": "video rename",
       "guide": null,
       "since": "v1",
       "why": {
         "mcp": "not offered to agents yet",
-        "cli": "not in the CLI yet",
         "guide": "described in the reference only"
       }
     },
@@ -304,12 +299,11 @@
       "path": "/projects/{project_id}",
       "api": "delete_project",
       "mcp": null,
-      "cli": null,
+      "cli": "video delete",
       "guide": null,
       "since": "v1",
       "why": {
         "mcp": "deleting a video is left to the dashboard and the API",
-        "cli": "not in the CLI yet",
         "guide": "described in the reference only"
       }
     },
@@ -486,12 +480,9 @@
       "path": "/media/models",
       "api": "list_media_models",
       "mcp": "list_media_models",
-      "cli": null,
+      "cli": "media models",
       "guide": "media-tools",
-      "since": "v2",
-      "why": {
-        "cli": "not in the CLI yet"
-      }
+      "since": "v2"
     },
     {
       "id": "media.image",
@@ -501,12 +492,9 @@
       "path": "/images/generate",
       "api": "create_image",
       "mcp": "generate_image",
-      "cli": null,
+      "cli": "media image",
       "guide": "media-tools",
-      "since": "v2",
-      "why": {
-        "cli": "not in the CLI yet"
-      }
+      "since": "v2"
     },
     {
       "id": "media.clip",
@@ -516,12 +504,9 @@
       "path": "/clips/generate",
       "api": "create_clip",
       "mcp": "generate_clip",
-      "cli": null,
+      "cli": "media clip",
       "guide": "media-tools",
-      "since": "v2",
-      "why": {
-        "cli": "not in the CLI yet"
-      }
+      "since": "v2"
     },
     {
       "id": "media.reframe",
@@ -531,12 +516,9 @@
       "path": "/media/reframe",
       "api": "reframe_video",
       "mcp": "reframe_video",
-      "cli": null,
+      "cli": "media reframe",
       "guide": "media-tools",
-      "since": "v2",
-      "why": {
-        "cli": "not in the CLI yet"
-      }
+      "since": "v2"
     },
     {
       "id": "media.upscale",
@@ -546,12 +528,11 @@
       "path": "/media/upscale",
       "api": "upscale_media",
       "mcp": null,
-      "cli": null,
+      "cli": "media upscale",
       "guide": null,
       "since": "2026-12-01",
       "why": {
         "mcp": "not offered to agents yet",
-        "cli": "not in the CLI yet",
         "guide": "described in the reference only"
       }
     },
@@ -563,12 +544,11 @@
       "path": "/media/remove-background",
       "api": "remove_background",
       "mcp": null,
-      "cli": null,
+      "cli": "media remove-background",
       "guide": "media-tools",
       "since": "2026-12-01",
       "why": {
-        "mcp": "not offered to agents yet",
-        "cli": "not in the CLI yet"
+        "mcp": "not offered to agents yet"
       }
     },
     {
@@ -579,11 +559,10 @@
       "path": "/avatars/talk",
       "api": "create_avatar_video",
       "mcp": "create_avatar_video",
-      "cli": null,
+      "cli": "media avatar-talk",
       "guide": null,
       "since": "2026-12-01",
       "why": {
-        "cli": "not in the CLI yet",
         "guide": "described in the reference only"
       }
     },
@@ -595,11 +574,10 @@
       "path": "/media/lipsync",
       "api": "lipsync_video",
       "mcp": "lipsync_video",
-      "cli": null,
+      "cli": "media lipsync",
       "guide": null,
       "since": "2026-12-01",
       "why": {
-        "cli": "not in the CLI yet",
         "guide": "described in the reference only"
       }
     },
@@ -611,12 +589,9 @@
       "path": "/media/reactions",
       "api": "list_reactions",
       "mcp": "list_reactions",
-      "cli": null,
+      "cli": "media reactions",
       "guide": "media-tools",
-      "since": "v2",
-      "why": {
-        "cli": "not in the CLI yet"
-      }
+      "since": "v2"
     },
     {
       "id": "media.reaction",
@@ -626,12 +601,9 @@
       "path": "/media/reaction",
       "api": "create_reaction_video",
       "mcp": "create_reaction_video",
-      "cli": null,
+      "cli": "media reaction",
       "guide": "media-tools",
-      "since": "v2",
-      "why": {
-        "cli": "not in the CLI yet"
-      }
+      "since": "v2"
     },
     {
       "id": "media.clips",
@@ -641,12 +613,9 @@
       "path": "/videos/clips",
       "api": "create_clips",
       "mcp": "create_clips",
-      "cli": null,
+      "cli": "media clips",
       "guide": "media-tools",
-      "since": "v2",
-      "why": {
-        "cli": "not in the CLI yet"
-      }
+      "since": "v2"
     },
     {
       "id": "media.captions",
@@ -656,12 +625,9 @@
       "path": "/media/captions",
       "api": "add_captions",
       "mcp": "add_captions",
-      "cli": null,
+      "cli": "media captions",
       "guide": "media-tools",
-      "since": "v2",
-      "why": {
-        "cli": "not in the CLI yet"
-      }
+      "since": "v2"
     },
     {
       "id": "media.transcribe",
@@ -671,12 +637,9 @@
       "path": "/media/transcribe",
       "api": "transcribe_media",
       "mcp": "transcribe_media",
-      "cli": null,
+      "cli": "media transcribe",
       "guide": "media-tools",
-      "since": "v2",
-      "why": {
-        "cli": "not in the CLI yet"
-      }
+      "since": "v2"
     },
     {
       "id": "media.remove_fillers",
@@ -686,12 +649,9 @@
       "path": "/media/remove-fillers",
       "api": "remove_filler_words",
       "mcp": "remove_filler_words",
-      "cli": null,
+      "cli": "media remove-fillers",
       "guide": "media-tools",
-      "since": "v2",
-      "why": {
-        "cli": "not in the CLI yet"
-      }
+      "since": "v2"
     },
     {
       "id": "audio.music",
@@ -701,12 +661,9 @@
       "path": "/audio/music",
       "api": "generate_music",
       "mcp": "generate_music",
-      "cli": null,
+      "cli": "media music",
       "guide": "media-tools",
-      "since": "v2",
-      "why": {
-        "cli": "not in the CLI yet"
-      }
+      "since": "v2"
     },
     {
       "id": "audio.sound_effect",
@@ -716,12 +673,9 @@
       "path": "/audio/sound-effects",
       "api": "generate_sound_effect",
       "mcp": "generate_sound_effect",
-      "cli": null,
+      "cli": "media sound-effect",
       "guide": "media-tools",
-      "since": "v2",
-      "why": {
-        "cli": "not in the CLI yet"
-      }
+      "since": "v2"
     },
     {
       "id": "media.get",
@@ -731,12 +685,9 @@
       "path": "/media/{media_id}",
       "api": "get_media",
       "mcp": "get_media",
-      "cli": null,
+      "cli": "media get",
       "guide": "media-tools",
-      "since": "v2",
-      "why": {
-        "cli": "not in the CLI yet"
-      }
+      "since": "v2"
     },
     {
       "id": "media.virality",
@@ -746,12 +697,9 @@
       "path": "/virality",
       "api": "score_virality",
       "mcp": "score_virality",
-      "cli": null,
+      "cli": "media virality",
       "guide": "media-tools",
-      "since": "v2",
-      "why": {
-        "cli": "not in the CLI yet"
-      }
+      "since": "v2"
     },
     {
       "id": "media.virality.video",
@@ -761,12 +709,11 @@
       "path": "/videos/{task_id}/virality",
       "api": "get_video_virality",
       "mcp": null,
-      "cli": null,
+      "cli": "video virality",
       "guide": "media-tools",
       "since": "v2",
       "why": {
-        "mcp": "score_virality takes task_id",
-        "cli": "not in the CLI yet"
+        "mcp": "score_virality takes task_id"
       }
     },
     {
@@ -1341,12 +1288,11 @@
       "path": "/voices/design",
       "api": "design_voice",
       "mcp": null,
-      "cli": null,
+      "cli": "voice design",
       "guide": null,
       "since": "v2",
       "why": {
         "mcp": "not in MCP yet (ZEB-714 shipped the API and the dashboard first)",
-        "cli": "not in the CLI yet",
         "guide": "no guide for this category yet (gap-docs G31 adds it)"
       }
     },
@@ -1358,12 +1304,11 @@
       "path": "/voices/design/{media_id}/save",
       "api": "save_designed_voice",
       "mcp": null,
-      "cli": null,
+      "cli": "voice design save",
       "guide": null,
       "since": "v2",
       "why": {
         "mcp": "not in MCP yet (ZEB-714 shipped the API and the dashboard first)",
-        "cli": "not in the CLI yet",
         "guide": "no guide for this category yet (gap-docs G31 adds it)"
       }
     },
@@ -1437,11 +1382,10 @@
       "path": "/avatars/{avatar_id}/looks",
       "api": "list_avatar_looks",
       "mcp": "list_avatar_looks",
-      "cli": null,
+      "cli": "avatar looks",
       "guide": null,
       "since": "v2",
       "why": {
-        "cli": "not in the CLI yet",
         "guide": "no guide for this category yet (gap-docs G31 adds it)"
       }
     },
@@ -1453,11 +1397,10 @@
       "path": "/avatars/{avatar_id}/looks",
       "api": "create_avatar_look",
       "mcp": "create_avatar_look",
-      "cli": null,
+      "cli": "avatar look create",
       "guide": null,
       "since": "v2",
       "why": {
-        "cli": "not in the CLI yet",
         "guide": "no guide for this category yet (gap-docs G31 adds it)"
       }
     },
@@ -1469,11 +1412,10 @@
       "path": "/avatars/{avatar_id}/looks/current",
       "api": "set_avatar_look",
       "mcp": "set_avatar_look",
-      "cli": null,
+      "cli": "avatar look use",
       "guide": null,
       "since": "v2",
       "why": {
-        "cli": "not in the CLI yet",
         "guide": "no guide for this category yet (gap-docs G31 adds it)"
       }
     },
@@ -1485,12 +1427,11 @@
       "path": "/avatars/{avatar_id}/looks/{look_id}",
       "api": "delete_avatar_look",
       "mcp": null,
-      "cli": null,
+      "cli": "avatar look delete",
       "guide": null,
       "since": "v2",
       "why": {
         "mcp": "looks are deleted on the Avatars page or by the API",
-        "cli": "not in the CLI yet",
         "guide": "no guide for this category yet (gap-docs G31 adds it)"
       }
     },
@@ -1553,11 +1494,10 @@
       "path": "/glossaries",
       "api": "list_glossaries",
       "mcp": "list_glossaries",
-      "cli": null,
+      "cli": "glossary list",
       "guide": null,
       "since": "v1",
       "why": {
-        "cli": "the zebracat CLI has no glossary command yet (ZEB-709 ships API + MCP)",
         "guide": "no guide for this category yet (gap-docs G31 adds it)"
       }
     },
@@ -1569,11 +1509,10 @@
       "path": "/glossaries",
       "api": "create_glossary",
       "mcp": "create_glossary",
-      "cli": null,
+      "cli": "glossary create",
       "guide": null,
       "since": "v1",
       "why": {
-        "cli": "the zebracat CLI has no glossary command yet (ZEB-709 ships API + MCP)",
         "guide": "no guide for this category yet (gap-docs G31 adds it)"
       }
     },
@@ -1585,11 +1524,10 @@
       "path": "/glossaries/{glossary_id}",
       "api": "get_glossary",
       "mcp": null,
-      "cli": null,
+      "cli": "glossary get",
       "guide": null,
       "since": "v1",
       "why": {
-        "cli": "the zebracat CLI has no glossary command yet (ZEB-709 ships API + MCP)",
         "guide": "no guide for this category yet (gap-docs G31 adds it)",
         "mcp": "`list_glossaries` answers every glossary with its terms"
       }
@@ -1602,11 +1540,10 @@
       "path": "/glossaries/{glossary_id}",
       "api": "update_glossary",
       "mcp": "update_glossary",
-      "cli": null,
+      "cli": "glossary update",
       "guide": null,
       "since": "v1",
       "why": {
-        "cli": "the zebracat CLI has no glossary command yet (ZEB-709 ships API + MCP)",
         "guide": "no guide for this category yet (gap-docs G31 adds it)"
       }
     },
@@ -1618,11 +1555,10 @@
       "path": "/glossaries/{glossary_id}",
       "api": "delete_glossary",
       "mcp": "delete_glossary",
-      "cli": null,
+      "cli": "glossary delete",
       "guide": null,
       "since": "v1",
       "why": {
-        "cli": "the zebracat CLI has no glossary command yet (ZEB-709 ships API + MCP)",
         "guide": "no guide for this category yet (gap-docs G31 adds it)"
       }
     },
@@ -2163,6 +2099,225 @@
       "why": {
         "mcp": "not on MCP"
       }
+    },
+    {
+      "id": "workflows.list_workflows",
+      "category": "Workflows",
+      "section": "Set up",
+      "method": "GET",
+      "path": "/workflows",
+      "api": "list_workflows",
+      "mcp": "list_workflows",
+      "cli": "workflow list",
+      "guide": "workflows",
+      "since": "v2"
+    },
+    {
+      "id": "workflows.create_workflow",
+      "category": "Workflows",
+      "section": "Set up",
+      "method": "POST",
+      "path": "/workflows",
+      "api": "create_workflow",
+      "mcp": "create_workflow",
+      "cli": "workflow create",
+      "guide": "workflows",
+      "since": "v2"
+    },
+    {
+      "id": "workflows.get_workflow",
+      "category": "Workflows",
+      "section": "Set up",
+      "method": "GET",
+      "path": "/workflows/{workflow_id}",
+      "api": "get_workflow",
+      "mcp": "get_workflow",
+      "cli": "workflow get",
+      "guide": "workflows",
+      "since": "v2"
+    },
+    {
+      "id": "workflows.update_workflow",
+      "category": "Workflows",
+      "section": "Set up",
+      "method": "PATCH",
+      "path": "/workflows/{workflow_id}",
+      "api": "update_workflow",
+      "mcp": "update_workflow",
+      "cli": "workflow update",
+      "guide": "workflows",
+      "since": "v2"
+    },
+    {
+      "id": "workflows.delete_workflow",
+      "category": "Workflows",
+      "section": "Set up",
+      "method": "DELETE",
+      "path": "/workflows/{workflow_id}",
+      "api": "delete_workflow",
+      "mcp": null,
+      "cli": "workflow delete",
+      "guide": "workflows",
+      "since": "v2",
+      "why": {
+        "mcp": "deleting is left to the dashboard, the API and the CLI"
+      }
+    },
+    {
+      "id": "workflows.pause_workflow",
+      "category": "Workflows",
+      "section": "Run and pause",
+      "method": "POST",
+      "path": "/workflows/{workflow_id}/pause",
+      "api": "pause_workflow",
+      "mcp": "pause_workflow",
+      "cli": "workflow pause",
+      "guide": "workflows",
+      "since": "v2"
+    },
+    {
+      "id": "workflows.resume_workflow",
+      "category": "Workflows",
+      "section": "Run and pause",
+      "method": "POST",
+      "path": "/workflows/{workflow_id}/resume",
+      "api": "resume_workflow",
+      "mcp": "resume_workflow",
+      "cli": "workflow resume",
+      "guide": "workflows",
+      "since": "v2"
+    },
+    {
+      "id": "workflows.run_workflow",
+      "category": "Workflows",
+      "section": "Run and pause",
+      "method": "POST",
+      "path": "/workflows/{workflow_id}/run",
+      "api": "run_workflow",
+      "mcp": "run_workflow",
+      "cli": "workflow run",
+      "guide": "workflows",
+      "since": "v2"
+    },
+    {
+      "id": "workflows.list_workflow_runs",
+      "category": "Workflows",
+      "section": "Run and pause",
+      "method": "GET",
+      "path": "/workflows/{workflow_id}/runs",
+      "api": "list_workflow_runs",
+      "mcp": "list_workflow_runs",
+      "cli": "workflow runs",
+      "guide": "workflows",
+      "since": "v2"
+    },
+    {
+      "id": "workflows.add_workflow_input",
+      "category": "Workflows",
+      "section": "Ideas and approval",
+      "method": "POST",
+      "path": "/workflows/{workflow_id}/input",
+      "api": "add_workflow_input",
+      "mcp": "add_workflow_input",
+      "cli": "workflow input",
+      "guide": "workflows",
+      "since": "v2"
+    },
+    {
+      "id": "workflows.change_workflow_next_video",
+      "category": "Workflows",
+      "section": "Ideas and approval",
+      "method": "POST",
+      "path": "/workflows/{workflow_id}/next",
+      "api": "change_workflow_next_video",
+      "mcp": "change_workflow_next_video",
+      "cli": "workflow next",
+      "guide": "workflows",
+      "since": "v2"
+    },
+    {
+      "id": "workflows.decide_workflow_plan",
+      "category": "Workflows",
+      "section": "Ideas and approval",
+      "method": "POST",
+      "path": "/workflows/{workflow_id}/approval",
+      "api": "decide_workflow_plan",
+      "mcp": "decide_workflow_plan",
+      "cli": "workflow approve",
+      "guide": "workflows",
+      "since": "v2"
+    },
+    {
+      "id": "workflows.set_workflow_auto_approve",
+      "category": "Workflows",
+      "section": "Ideas and approval",
+      "method": "POST",
+      "path": "/workflows/{workflow_id}/auto-approve",
+      "api": "set_workflow_auto_approve",
+      "mcp": "set_workflow_auto_approve",
+      "cli": "workflow auto-approve",
+      "guide": "workflows",
+      "since": "v2"
+    },
+    {
+      "id": "workflows.list_workflow_drafts",
+      "category": "Workflows",
+      "section": "Ideas and approval",
+      "method": "GET",
+      "path": "/workflows/{workflow_id}/drafts",
+      "api": "list_workflow_drafts",
+      "mcp": "list_workflow_drafts",
+      "cli": "workflow drafts",
+      "guide": "workflows",
+      "since": "v2"
+    },
+    {
+      "id": "workflows.act_on_workflow_draft",
+      "category": "Workflows",
+      "section": "Ideas and approval",
+      "method": "POST",
+      "path": "/workflows/{workflow_id}/drafts/{draft_id}",
+      "api": "act_on_workflow_draft",
+      "mcp": "act_on_workflow_draft",
+      "cli": "workflow draft",
+      "guide": "workflows",
+      "since": "v2"
+    },
+    {
+      "id": "workflows.list_upcoming_videos",
+      "category": "Workflows",
+      "section": "Ideas and approval",
+      "method": "GET",
+      "path": "/workflows/drafts",
+      "api": "list_upcoming_videos",
+      "mcp": "list_upcoming_videos",
+      "cli": "workflow upcoming",
+      "guide": "workflows",
+      "since": "v2"
+    },
+    {
+      "id": "workflows.approve_workflow_drafts",
+      "category": "Workflows",
+      "section": "Ideas and approval",
+      "method": "POST",
+      "path": "/workflows/drafts",
+      "api": "approve_workflow_drafts",
+      "mcp": "approve_workflow_drafts",
+      "cli": "workflow approve-all",
+      "guide": "workflows",
+      "since": "v2"
+    },
+    {
+      "id": "workflows.plan_videos",
+      "category": "Workflows",
+      "section": "Ideas and approval",
+      "method": "POST",
+      "path": "/workflows/plan",
+      "api": "plan_videos",
+      "mcp": "plan_videos",
+      "cli": "workflow plan",
+      "guide": "workflows",
+      "since": "v2"
     }
   ]
 }

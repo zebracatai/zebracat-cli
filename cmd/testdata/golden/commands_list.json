@@ -198,6 +198,114 @@
     "needs_yes": false
   },
   {
+    "name": "media avatar-talk",
+    "group": "media",
+    "paid": true,
+    "needs_yes": true
+  },
+  {
+    "name": "media captions",
+    "group": "media",
+    "paid": true,
+    "needs_yes": true
+  },
+  {
+    "name": "media clip",
+    "group": "media",
+    "paid": true,
+    "needs_yes": true
+  },
+  {
+    "name": "media clips",
+    "group": "media",
+    "paid": true,
+    "needs_yes": true
+  },
+  {
+    "name": "media get",
+    "group": "media",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "media image",
+    "group": "media",
+    "paid": true,
+    "needs_yes": true
+  },
+  {
+    "name": "media lipsync",
+    "group": "media",
+    "paid": true,
+    "needs_yes": true
+  },
+  {
+    "name": "media models",
+    "group": "media",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "media music",
+    "group": "media",
+    "paid": true,
+    "needs_yes": true
+  },
+  {
+    "name": "media reaction",
+    "group": "media",
+    "paid": true,
+    "needs_yes": true
+  },
+  {
+    "name": "media reactions",
+    "group": "media",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "media reframe",
+    "group": "media",
+    "paid": true,
+    "needs_yes": true
+  },
+  {
+    "name": "media remove-background",
+    "group": "media",
+    "paid": true,
+    "needs_yes": true
+  },
+  {
+    "name": "media remove-fillers",
+    "group": "media",
+    "paid": true,
+    "needs_yes": true
+  },
+  {
+    "name": "media sound-effect",
+    "group": "media",
+    "paid": true,
+    "needs_yes": true
+  },
+  {
+    "name": "media transcribe",
+    "group": "media",
+    "paid": true,
+    "needs_yes": true
+  },
+  {
+    "name": "media upscale",
+    "group": "media",
+    "paid": true,
+    "needs_yes": true
+  },
+  {
+    "name": "media virality",
+    "group": "media",
+    "paid": true,
+    "needs_yes": true
+  },
+  {
     "name": "model list",
     "group": "catalogs",
     "paid": false,
@@ -378,7 +486,37 @@
     "needs_yes": true
   },
   {
+    "name": "video delete",
+    "group": "videos",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
     "name": "video download",
+    "group": "videos",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "video edit",
+    "group": "videos",
+    "paid": true,
+    "needs_yes": true
+  },
+  {
+    "name": "video edits",
+    "group": "videos",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "video from-link",
+    "group": "videos",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "video from-link status",
     "group": "videos",
     "paid": false,
     "needs_yes": false
@@ -414,6 +552,12 @@
     "needs_yes": false
   },
   {
+    "name": "video rename",
+    "group": "videos",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
     "name": "video status",
     "group": "videos",
     "paid": false,
@@ -428,6 +572,12 @@
   {
     "name": "video types",
     "group": "catalogs",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "video virality",
+    "group": "media",
     "paid": false,
     "needs_yes": false
   },

@@ -301,6 +301,23 @@ func TestEveryPaidCommandNeedsYes(t *testing.T) {
 		{"post", "schedule", "--platform", "tiktok", "--caption", "hi", "--video-url", clip},
 		{"create", "--audio-file", "https://example.com/a.mp3"},
 		{"api", "POST", "/videos", "-d", "{}"},
+		// P6a: every paid media tool and the video edit.
+		{"media", "image", "a cat"},
+		{"media", "clip", "a boat"},
+		{"media", "reframe", "--task-id", gapTask},
+		{"media", "upscale", "--url", clip},
+		{"media", "remove-background", "--upload-id", "9"},
+		{"media", "captions", "--task-id", gapTask},
+		{"media", "transcribe", "--url", clip},
+		{"media", "remove-fillers", "--task-id", gapTask},
+		{"media", "lipsync", "--task-id", gapTask, "--script", "hi", "--voice", "v1"},
+		{"media", "avatar-talk", "--avatar", "12", "--script", "hi", "--voice", "v1"},
+		{"media", "reaction", "--recipe", "r1", "--hook", "wait", "--task-id", gapTask},
+		{"media", "clips", "--url", clip},
+		{"media", "music", "calm piano"},
+		{"media", "sound-effect", "a door"},
+		{"media", "virality", "--url", clip},
+		{"video", "edit", gapTask, "--ops", "[]"},
 	} {
 		srv, _ := setup(t)
 		r := run(t, args...)
@@ -374,6 +391,19 @@ func TestNewCommandsCallTheirRoutes(t *testing.T) {
 	body := func(k string, v any) func(apitest.Call) bool {
 		return func(c apitest.Call) bool { return fmt.Sprint(c.Body[k]) == fmt.Sprint(v) }
 	}
+	absent := func(k string) func(apitest.Call) bool {
+		return func(c apitest.Call) bool { _, has := c.Body[k]; return !has }
+	}
+	both := func(checks ...func(apitest.Call) bool) func(apitest.Call) bool {
+		return func(c apitest.Call) bool {
+			for _, ch := range checks {
+				if !ch(c) {
+					return false
+				}
+			}
+			return true
+		}
+	}
 	cases := []call{
 		{[]string{"inspiration", "search", "skincare", "routine", "--platform", "tiktok"}, "GET", "/inspiration", func(c apitest.Call) bool {
 			return strings.Contains(c.Query, "keyword=skincare+routine") && strings.Contains(c.Query, "platforms=tiktok")
@@ -422,6 +452,39 @@ func TestNewCommandsCallTheirRoutes(t *testing.T) {
 		{[]string{"video", "list", "--offset", "20", "--status", "completed"}, "GET", "/projects", func(c apitest.Call) bool {
 			return strings.Contains(c.Query, "offset=20") && strings.Contains(c.Query, "status=completed")
 		}},
+		// P6a: Media tools and the video extras.
+		{[]string{"media", "models"}, "GET", "/media/models", ok},
+		// media image: TestMediaImageIsImage (it needs the route in the server's schema).
+		{[]string{"media", "clip", "a", "boat", "--seconds", "5", "--ref", "https://cdata.zebracat.ai/r.png", "--yes"}, "POST", "/clips/generate",
+			both(body("prompt", "a boat"), body("seconds", 5), body("refs", []string{"https://cdata.zebracat.ai/r.png"}))},
+		{[]string{"media", "reframe", "--task-id", gapTask, "--aspect", "1:1", "--yes"}, "POST", "/media/reframe", both(body("task_id", gapTask), body("aspect_ratio", "1:1"))},
+		{[]string{"media", "upscale", "--upload-id", "9", "--target", "1080p", "--yes"}, "POST", "/media/upscale", both(body("upload_id", 9), body("target", "1080p"))},
+		{[]string{"media", "remove-background", "--url", "https://cdata.zebracat.ai/p.png", "--yes"}, "POST", "/media/remove-background", body("url", "https://cdata.zebracat.ai/p.png")},
+		{[]string{"media", "captions", "--task-id", gapTask, "--style", "box", "--position", "top", "--yes"}, "POST", "/media/captions", both(body("style", "box"), body("position", "top"))},
+		{[]string{"media", "transcribe", "--url", "https://cdata.zebracat.ai/a.mp3", "--language", "es", "--yes"}, "POST", "/media/transcribe", body("language", "es")},
+		{[]string{"media", "remove-fillers", "--task-id", gapTask, "--pauses", "keep", "--yes"}, "POST", "/media/remove-fillers", body("pauses", "keep")},
+		{[]string{"media", "lipsync", "--task-id", gapTask, "--script", "hi", "--voice", "v1", "--consent", "--yes"}, "POST", "/media/lipsync",
+			both(body("script", "hi"), body("voice_id", "v1"), body("consent", true))},
+		{[]string{"media", "avatar-talk", "--avatar", "12", "--audio-upload-id", "5", "--one-speaker", "--yes"}, "POST", "/avatars/talk",
+			both(body("avatar_id", 12), body("audio_upload_id", 5), body("one_speaker", true))},
+		{[]string{"media", "reactions"}, "GET", "/media/reactions", ok},
+		{[]string{"media", "reaction", "--recipe", "r1", "--hook", "wait for it", "--task-id", gapTask, "--still-seconds", "3", "--yes"}, "POST", "/media/reaction",
+			both(body("recipe_id", "r1"), body("hook_line", "wait for it"), body("still_seconds", 3))},
+		{[]string{"media", "clips", "--url", "https://youtu.be/x", "--count", "3", "--max-seconds", "45", "--yes"}, "POST", "/videos/clips", both(body("count", 3), body("max_seconds", 45))},
+		{[]string{"media", "music", "calm", "piano", "--seconds", "60", "--instrumental", "--yes"}, "POST", "/audio/music",
+			both(body("description", "calm piano"), body("seconds", 60), body("instrumental", true))},
+		{[]string{"media", "sound-effect", "a", "door", "--seconds", "2.5", "--yes"}, "POST", "/audio/sound-effects", both(body("description", "a door"), body("seconds", 2.5))},
+		{[]string{"media", "get", "m1"}, "GET", "/media/m1", ok},
+		{[]string{"media", "virality", "--url", "https://www.tiktok.com/@a/video/1", "--yes"}, "POST", "/virality", body("url", "https://www.tiktok.com/@a/video/1")},
+		{[]string{"video", "virality", gapTask}, "GET", "/videos/" + gapTask + "/virality", ok},
+		{[]string{"video", "rename", "42", "Spring", "launch"}, "PUT", "/projects/42", body("name", "Spring launch")},
+		{[]string{"video", "delete", "42", "--yes"}, "DELETE", "/projects/42", ok},
+		{[]string{"video", "edits", gapTask}, "GET", "/videos/" + gapTask + "/edits", ok},
+		{[]string{"video", "edit", gapTask, "--ops", `[{"op":"captions","on":false}]`, "--base-rev", "r3", "--yes"}, "POST", "/videos/" + gapTask + "/edits",
+			both(body("base_rev", "r3"), body("ops", []any{map[string]any{"op": "captions", "on": false}}), absent("dry_run"))},
+		{[]string{"video", "from-link", "https://brand.com/p", "--variants", "2", "--no-plans"}, "POST", "/videos/from-link",
+			both(body("url", "https://brand.com/p"), body("variants", 2), body("start_plans", false))},
+		{[]string{"video", "from-link", "status", "j1"}, "GET", "/videos/from-link/j1", ok},
 	}
 	for _, c := range cases {
 		srv, _ := setup(t)

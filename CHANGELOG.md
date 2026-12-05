@@ -2,6 +2,21 @@
 
 ## v0.8.0 (unreleased)
 
+### Added
+- **Media tools** (new help group, the API's category): `media models`, `media image`
+  (the same command as `image`), `media clip`, `media reframe`, `media upscale`,
+  `media remove-background`, `media captions`, `media transcribe`, `media remove-fillers`,
+  `media lipsync`, `media avatar-talk`, `media reactions`, `media reaction`, `media clips`,
+  `media music`, `media sound-effect`, `media virality` and `media get <media_id> [--wait]`.
+  Every paid tool has `--dry-run` (the price, nothing spent), needs `--yes` off a terminal,
+  sends an `Idempotency-Key` and can `--wait` on its `media_id`. A tool's file is
+  `--task-id`, `--upload-id` or `--url` (a local file is uploaded first).
+- **Video extras:** `video virality <task_id>`, `video rename <project_id> <name>`,
+  `video delete <project_id>` (asks; `--yes` off a terminal), `video edits <task_id>`,
+  `video edit <task_id> --ops <json|@file>` (reads the current rev with a dry run unless
+  `--base-rev` is given; paid edits need `--yes`), `video from-link <url>` and
+  `video from-link status <job_id>`.
+
 ### Changed
 - **Schema and capability table from PROD** (157 operations, was 122). The help text's
   allowed values follow it.

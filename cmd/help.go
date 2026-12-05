@@ -14,6 +14,7 @@ import (
 var helpGroups = []cobra.Group{
 	{ID: "videos", Title: "Videos:"},
 	{ID: "remake", Title: "Remake a video:"},
+	{ID: "media", Title: "Media tools:"},
 	{ID: "inspiration", Title: "Inspiration:"},
 	{ID: "catalogs", Title: "Catalogs:"},
 	{ID: "library", Title: "Library:"},
@@ -44,12 +45,32 @@ var commandTable = []struct {
 	{Command: "video create", Paid: true},
 	{Command: "video generate", Paid: true},
 	{Command: "plan", Group: "videos"},
+	{Command: "video edit", Paid: true},
 
 	// Remake a video
 	{Command: "video clone", Group: "remake", Paid: true},
 	{Command: "video translate", Group: "remake", Paid: true},
 	{Command: "swap", Group: "remake", Paid: true},
 	{Command: "swap options", Group: "remake"},
+
+	// Media tools: one call, one file
+	{Command: "media", Group: "media"},
+	{Command: "media image", Paid: true},
+	{Command: "media clip", Paid: true},
+	{Command: "media reframe", Paid: true},
+	{Command: "media upscale", Paid: true},
+	{Command: "media remove-background", Paid: true},
+	{Command: "media captions", Paid: true},
+	{Command: "media transcribe", Paid: true},
+	{Command: "media remove-fillers", Paid: true},
+	{Command: "media lipsync", Paid: true},
+	{Command: "media avatar-talk", Paid: true},
+	{Command: "media reaction", Paid: true},
+	{Command: "media clips", Paid: true},
+	{Command: "media music", Paid: true},
+	{Command: "media sound-effect", Paid: true},
+	{Command: "media virality", Paid: true},
+	{Command: "video virality", Group: "media"},
 
 	// Inspiration
 	{Command: "inspiration", Group: "inspiration"},
