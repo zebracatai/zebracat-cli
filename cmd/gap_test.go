@@ -301,6 +301,31 @@ func TestEveryPaidCommandNeedsYes(t *testing.T) {
 		{"post", "schedule", "--platform", "tiktok", "--caption", "hi", "--video-url", clip},
 		{"create", "--audio-file", "https://example.com/a.mp3"},
 		{"api", "POST", "/videos", "-d", "{}"},
+		// P6a: every paid media tool and the video edit.
+		{"media", "image", "a cat"},
+		{"media", "clip", "a boat"},
+		{"media", "reframe", "--task-id", gapTask},
+		{"media", "upscale", "--url", clip},
+		{"media", "remove-background", "--upload-id", "9"},
+		{"media", "captions", "--task-id", gapTask},
+		{"media", "transcribe", "--url", clip},
+		{"media", "remove-fillers", "--task-id", gapTask},
+		{"media", "lipsync", "--task-id", gapTask, "--script", "hi", "--voice", "v1"},
+		{"media", "avatar-talk", "--avatar", "12", "--script", "hi", "--voice", "v1"},
+		{"media", "reaction", "--recipe", "r1", "--hook", "wait", "--task-id", gapTask},
+		{"media", "clips", "--url", clip},
+		{"media", "music", "calm piano"},
+		{"media", "sound-effect", "a door"},
+		{"media", "virality", "--url", clip},
+		{"video", "edit", gapTask, "--ops", "[]"},
+		// P6b: paid Library tools and the Workflows commands that start a video now.
+		{"voice", "design", "a warm narrator"},
+		{"avatar", "look", "create", "812", "navy suit"},
+		{"workflow", "run", "12"},
+		{"workflow", "approve", "12", "make"},
+		{"workflow", "auto-approve", "12", "on"},
+		{"workflow", "draft", "12", "d-3", "approve"},
+		{"workflow", "approve-all", "--draft", "12:d-3"},
 	} {
 		srv, _ := setup(t)
 		r := run(t, args...)
@@ -374,6 +399,19 @@ func TestNewCommandsCallTheirRoutes(t *testing.T) {
 	body := func(k string, v any) func(apitest.Call) bool {
 		return func(c apitest.Call) bool { return fmt.Sprint(c.Body[k]) == fmt.Sprint(v) }
 	}
+	absent := func(k string) func(apitest.Call) bool {
+		return func(c apitest.Call) bool { _, has := c.Body[k]; return !has }
+	}
+	both := func(checks ...func(apitest.Call) bool) func(apitest.Call) bool {
+		return func(c apitest.Call) bool {
+			for _, ch := range checks {
+				if !ch(c) {
+					return false
+				}
+			}
+			return true
+		}
+	}
 	cases := []call{
 		{[]string{"inspiration", "search", "skincare", "routine", "--platform", "tiktok"}, "GET", "/inspiration", func(c apitest.Call) bool {
 			return strings.Contains(c.Query, "keyword=skincare+routine") && strings.Contains(c.Query, "platforms=tiktok")
@@ -422,6 +460,85 @@ func TestNewCommandsCallTheirRoutes(t *testing.T) {
 		{[]string{"video", "list", "--offset", "20", "--status", "completed"}, "GET", "/projects", func(c apitest.Call) bool {
 			return strings.Contains(c.Query, "offset=20") && strings.Contains(c.Query, "status=completed")
 		}},
+		// P6a: Media tools and the video extras.
+		{[]string{"media", "models"}, "GET", "/media/models", ok},
+		// media image: TestMediaImageIsImage (it needs the route in the server's schema).
+		{[]string{"media", "clip", "a", "boat", "--seconds", "5", "--ref", "https://cdata.zebracat.ai/r.png", "--yes"}, "POST", "/clips/generate",
+			both(body("prompt", "a boat"), body("seconds", 5), body("refs", []string{"https://cdata.zebracat.ai/r.png"}))},
+		{[]string{"media", "reframe", "--task-id", gapTask, "--aspect", "1:1", "--yes"}, "POST", "/media/reframe", both(body("task_id", gapTask), body("aspect_ratio", "1:1"))},
+		{[]string{"media", "upscale", "--upload-id", "9", "--target", "1080p", "--yes"}, "POST", "/media/upscale", both(body("upload_id", 9), body("target", "1080p"))},
+		{[]string{"media", "remove-background", "--url", "https://cdata.zebracat.ai/p.png", "--yes"}, "POST", "/media/remove-background", body("url", "https://cdata.zebracat.ai/p.png")},
+		{[]string{"media", "captions", "--task-id", gapTask, "--style", "box", "--position", "top", "--yes"}, "POST", "/media/captions", both(body("style", "box"), body("position", "top"))},
+		{[]string{"media", "transcribe", "--url", "https://cdata.zebracat.ai/a.mp3", "--language", "es", "--yes"}, "POST", "/media/transcribe", body("language", "es")},
+		{[]string{"media", "remove-fillers", "--task-id", gapTask, "--pauses", "keep", "--yes"}, "POST", "/media/remove-fillers", body("pauses", "keep")},
+		{[]string{"media", "lipsync", "--task-id", gapTask, "--script", "hi", "--voice", "v1", "--consent", "--yes"}, "POST", "/media/lipsync",
+			both(body("script", "hi"), body("voice_id", "v1"), body("consent", true))},
+		{[]string{"media", "avatar-talk", "--avatar", "12", "--audio-upload-id", "5", "--one-speaker", "--yes"}, "POST", "/avatars/talk",
+			both(body("avatar_id", 12), body("audio_upload_id", 5), body("one_speaker", true))},
+		{[]string{"media", "reactions"}, "GET", "/media/reactions", ok},
+		{[]string{"media", "reaction", "--recipe", "r1", "--hook", "wait for it", "--task-id", gapTask, "--still-seconds", "3", "--yes"}, "POST", "/media/reaction",
+			both(body("recipe_id", "r1"), body("hook_line", "wait for it"), body("still_seconds", 3))},
+		{[]string{"media", "clips", "--url", "https://youtu.be/x", "--count", "3", "--max-seconds", "45", "--yes"}, "POST", "/videos/clips", both(body("count", 3), body("max_seconds", 45))},
+		{[]string{"media", "music", "calm", "piano", "--seconds", "60", "--instrumental", "--yes"}, "POST", "/audio/music",
+			both(body("description", "calm piano"), body("seconds", 60), body("instrumental", true))},
+		{[]string{"media", "sound-effect", "a", "door", "--seconds", "2.5", "--yes"}, "POST", "/audio/sound-effects", both(body("description", "a door"), body("seconds", 2.5))},
+		{[]string{"media", "get", "m1"}, "GET", "/media/m1", ok},
+		{[]string{"media", "virality", "--url", "https://www.tiktok.com/@a/video/1", "--yes"}, "POST", "/virality", body("url", "https://www.tiktok.com/@a/video/1")},
+		{[]string{"video", "virality", gapTask}, "GET", "/videos/" + gapTask + "/virality", ok},
+		{[]string{"video", "rename", "42", "Spring", "launch"}, "PUT", "/projects/42", body("name", "Spring launch")},
+		{[]string{"video", "delete", "42", "--yes"}, "DELETE", "/projects/42", ok},
+		{[]string{"video", "edits", gapTask}, "GET", "/videos/" + gapTask + "/edits", ok},
+		{[]string{"video", "edit", gapTask, "--ops", `[{"op":"captions","on":false}]`, "--base-rev", "r3", "--yes"}, "POST", "/videos/" + gapTask + "/edits",
+			both(body("base_rev", "r3"), body("ops", []any{map[string]any{"op": "captions", "on": false}}), absent("dry_run"))},
+		{[]string{"video", "from-link", "https://brand.com/p", "--variants", "2", "--no-plans"}, "POST", "/videos/from-link",
+			both(body("url", "https://brand.com/p"), body("variants", 2), body("start_plans", false))},
+		{[]string{"video", "from-link", "status", "j1"}, "GET", "/videos/from-link/j1", ok},
+		// P6b: Library and Workflows.
+		{[]string{"glossary", "list"}, "GET", "/glossaries", ok},
+		{[]string{"glossary", "create", "--name", "Brand", "--term", "Zebracat", "--term", "Bean Co"}, "POST", "/glossaries",
+			both(body("name", "Brand"), body("terms", []string{"Zebracat", "Bean Co"}))},
+		{[]string{"glossary", "get", "7"}, "GET", "/glossaries/7", ok},
+		{[]string{"glossary", "update", "7", "--name", "Brands"}, "PUT", "/glossaries/7", both(body("name", "Brands"), absent("terms"))},
+		{[]string{"glossary", "delete", "7"}, "DELETE", "/glossaries/7", ok},
+		{[]string{"voice", "design", "a", "warm", "narrator", "--language", "en", "--yes"}, "POST", "/voices/design",
+			both(body("description", "a warm narrator"), body("language", "en"))},
+		{[]string{"voice", "design", "save", "m7", "--candidate", "c2", "--name", "Narrator"}, "POST", "/voices/design/m7/save",
+			both(body("candidate_id", "c2"), body("name", "Narrator"))},
+		{[]string{"avatar", "looks", "812"}, "GET", "/avatars/812/looks", ok},
+		{[]string{"avatar", "look", "create", "812", "navy", "suit", "--count", "2", "--yes"}, "POST", "/avatars/812/looks",
+			both(body("description", "navy suit"), body("count", 2))},
+		{[]string{"avatar", "look", "use", "812", "31"}, "POST", "/avatars/812/looks/current", body("look_id", 31)},
+		{[]string{"avatar", "look", "use", "812", "none"}, "POST", "/avatars/812/looks/current", func(c apitest.Call) bool {
+			v, has := c.Body["look_id"]
+			return has && v == nil
+		}},
+		{[]string{"avatar", "look", "delete", "812", "31"}, "DELETE", "/avatars/812/looks/31", ok},
+		{[]string{"workflow", "list"}, "GET", "/workflows", ok},
+		{[]string{"workflow", "create", "--name", "Ours", "--settings", `{"source":"ideas"}`, "--paused"}, "POST", "/workflows",
+			both(body("name", "Ours"), body("settings", map[string]any{"source": "ideas"}), body("active", false))},
+		{[]string{"workflow", "get", "12"}, "GET", "/workflows/12", ok},
+		{[]string{"workflow", "update", "12", "--name", "Tips"}, "PATCH", "/workflows/12", both(body("name", "Tips"), absent("settings"))},
+		{[]string{"workflow", "delete", "12", "--yes"}, "DELETE", "/workflows/12", ok},
+		{[]string{"workflow", "pause", "12"}, "POST", "/workflows/12/pause", ok},
+		{[]string{"workflow", "resume", "12"}, "POST", "/workflows/12/resume", ok},
+		{[]string{"workflow", "run", "12", "--yes"}, "POST", "/workflows/12/run", ok},
+		{[]string{"workflow", "runs", "12", "--page", "2"}, "GET", "/workflows/12/runs", q("page=2")},
+		{[]string{"workflow", "input", "12", "cold", "brew", "tips", "--kind", "idea"}, "POST", "/workflows/12/input",
+			both(body("text", "cold brew tips"), body("kind", "idea"))},
+		{[]string{"workflow", "next", "12", "edit", "--text", "about latte art"}, "POST", "/workflows/12/next",
+			both(body("action", "edit"), body("text", "about latte art"))},
+		{[]string{"workflow", "approve", "12", "skip"}, "POST", "/workflows/12/approval", body("decision", "skip")},
+		{[]string{"workflow", "auto-approve", "12", "off"}, "POST", "/workflows/12/auto-approve", body("on", false)},
+		{[]string{"workflow", "drafts", "12"}, "GET", "/workflows/12/drafts", ok},
+		{[]string{"workflow", "draft", "12", "d-3", "edit", "--text", "open on the cup"}, "POST", "/workflows/12/drafts/d-3",
+			both(body("action", "edit"), body("text", "open on the cup"))},
+		{[]string{"workflow", "upcoming"}, "GET", "/workflows/drafts", ok},
+		{[]string{"workflow", "approve-all", "--draft", "12:d-3", "--draft", "14:d-1", "--yes"}, "POST", "/workflows/drafts", func(c apitest.Call) bool {
+			items, _ := c.Body["items"].([]any)
+			return len(items) == 2 && fmt.Sprint(items[1]) == fmt.Sprint(map[string]any{"workflow_id": 14, "draft_id": "d-1"})
+		}},
+		{[]string{"workflow", "plan", "TikToks", "for", "my", "shop", "--day", "mon", "--day", "FRI", "--time", "09:30", "--delivery", `{"mode":"approve"}`}, "POST", "/workflows/plan",
+			both(body("ask", "TikToks for my shop"), body("days", []string{"MON", "FRI"}), body("time", "09:30"), body("delivery", map[string]any{"mode": "approve"}))},
 	}
 	for _, c := range cases {
 		srv, _ := setup(t)

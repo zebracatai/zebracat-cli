@@ -100,7 +100,8 @@ var imageCmd = &cobra.Command{
 	Short: "Make an AI image from a prompt (spends API balance; --dry-run for the price)",
 	Long: `Draw one image from a prompt and save it to your library. The CLI waits for
 the image and prints its URL; --no-wait answers the media_id at once (read it
-later with ` + "`zebracat api GET /media/<media_id>`" + `).
+later with ` + "`zebracat media get <media_id> --wait`" + `). The same command
+is ` + "`zebracat media image`" + `.
 
   zebracat image "a neon city skyline at dusk" --aspect 16:9 --yes
   zebracat image "the same cat, in snow" --ref https://…/cat.png --dry-run
@@ -172,13 +173,21 @@ the old image call.`,
 // printMediaHuman prints a media job: its file when done, its error when failed.
 func printMediaHuman(out map[string]any) {
 	res, _ := out["result"].(map[string]any)
+	kind := fmt.Sprint(out["kind"])
+	if out["kind"] == nil {
+		kind = "media"
+	}
 	switch fmt.Sprint(out["status"]) {
 	case "done":
-		ui.Success("Image ready: %v", res["url"])
+		if u, _ := res["url"].(string); u != "" {
+			ui.Success("%s ready: %s", kind, u)
+		} else {
+			ui.Success("%s ready.", kind)
+		}
 	case "failed":
-		ui.Info("The image failed: %v. Nothing was charged.", out["error"])
+		ui.Info("The %s job failed: %v. Nothing was charged.", kind, out["error"])
 	default:
-		ui.Info("Image %v is %v. Read it with: zebracat api GET /media/%v", out["media_id"], out["status"], out["media_id"])
+		ui.Info("%s %v is %v. Follow it: zebracat media get %v --wait", kind, out["media_id"], out["status"], out["media_id"])
 	}
 }
 
@@ -243,7 +252,15 @@ func init() {
 	sf.BoolVar(&legacyYes, "yes", false, "Don't ask; required when not on a terminal")
 	sf.StringVar(&sgLanguage, "language", "", "Language")
 
-	gf := imageCmd.Flags()
+	addImageFlags(imageCmd)
+
+	rootCmd.AddCommand(scriptCmd, imageCmd)
+}
+
+// addImageFlags gives `image` and `media image` the same flags (one command
+// under two names); the old call's flags are hidden under media.
+func addImageFlags(c *cobra.Command) {
+	gf := c.Flags()
 	gf.StringVar(&imgModel, "model", "", "Image model key from GET /media/models; your plan's model when omitted")
 	gf.StringVar(&imgAspect, "aspect", "", "Aspect ratio: 9:16|1:1|16:9 (default 9:16)")
 	gf.StringArrayVar(&imgRefs, "ref", nil, "URL of an image in your library to draw from (repeatable, up to 4)")
@@ -256,6 +273,9 @@ func init() {
 	gf.IntVar(&imgHeight, "height", 0, "Old call: height in px")
 	gf.IntVar(&imgCount, "n", 0, "Old call: number of images")
 	gf.BoolVar(&legacyYes, "yes", false, "Don't ask; required when not on a terminal")
-
-	rootCmd.AddCommand(scriptCmd, imageCmd)
+	if c != imageCmd {
+		for _, n := range []string{"style", "width", "height", "n"} {
+			_ = gf.MarkHidden(n)
+		}
+	}
 }

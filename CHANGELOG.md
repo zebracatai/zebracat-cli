@@ -2,6 +2,33 @@
 
 ## v0.8.0 (unreleased)
 
+### Added
+- **Media tools** (new help group, the API's category): `media models`, `media image`
+  (the same command as `image`), `media clip`, `media reframe`, `media upscale`,
+  `media remove-background`, `media captions`, `media transcribe`, `media remove-fillers`,
+  `media lipsync`, `media avatar-talk`, `media reactions`, `media reaction`, `media clips`,
+  `media music`, `media sound-effect`, `media virality` and `media get <media_id> [--wait]`.
+  Every paid tool has `--dry-run` (the price, nothing spent), needs `--yes` off a terminal,
+  sends an `Idempotency-Key` and can `--wait` on its `media_id`. A tool's file is
+  `--task-id`, `--upload-id` or `--url` (a local file is uploaded first).
+- **Video extras:** `video virality <task_id>`, `video rename <project_id> <name>`,
+  `video delete <project_id>` (asks; `--yes` off a terminal), `video edits <task_id>`,
+  `video edit <task_id> --ops <json|@file>` (reads the current rev with a dry run unless
+  `--base-rev` is given; paid edits need `--yes`), `video from-link <url>` and
+  `video from-link status <job_id>`.
+- **Library:** `glossary list|create|get|update|delete` (terms from `--term` or
+  `--terms-file`), `voice design <description>` (paid; `--dry-run`, `--wait`) and
+  `voice design save <media_id> --candidate <id> --name <name>`, `avatar looks <avatar_id>`,
+  `avatar look create <avatar_id> <description>` (paid), `avatar look use <avatar_id>
+  <look_id|none>`, `avatar look delete <avatar_id> <look_id>`.
+- **Workflows** (new help group): `workflow list|create|get|update|delete|pause|resume|run|
+  runs|input|next|approve|auto-approve|drafts|draft|upcoming|approve-all|plan`, one per
+  route of the API's Workflows category. The commands that can start a video now
+  (`run`, `approve … make`, `auto-approve … on`, `draft … approve`, `approve-all`) ask on a
+  terminal and need `--yes` off one; `workflow delete` too.
+- The capability table copy maps every new command (`TestCapabilityTable` holds every row
+  to a real command and every command to a row).
+
 ### Changed
 - **Schema and capability table from PROD** (157 operations, was 122). The help text's
   allowed values follow it.

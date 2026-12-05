@@ -279,7 +279,11 @@ func TestEveryCommandIsInTheTable(t *testing.T) {
 		}
 	}
 	sort.Strings(paid)
-	want := "create image post schedule script swap video clone video create video generate video translate voice clone"
+	want := "avatar look create create image media avatar-talk media captions media clip media clips media image " +
+		"media lipsync media music media reaction media reframe media remove-background media remove-fillers " +
+		"media sound-effect media transcribe media upscale media virality post schedule script swap video clone " +
+		"video create video edit video generate video translate voice clone voice design workflow approve " +
+		"workflow approve-all workflow auto-approve workflow draft workflow run"
 	if got := strings.Join(paid, " "); got != want {
 		t.Fatalf("paid = %s", got)
 	}
@@ -291,8 +295,8 @@ func TestRootHelpIsGrouped(t *testing.T) {
 	setup(t)
 	r := run(t, "--help")
 	at := -1
-	for _, g := range []string{"Videos:", "Remake a video:", "Inspiration:", "Catalogs:", "Library:", "Publish:",
-		"Account:", "Webhooks:", "Legacy:", "This CLI:"} {
+	for _, g := range []string{"Videos:", "Remake a video:", "Media tools:", "Inspiration:", "Catalogs:", "Library:", "Publish:",
+		"Account:", "Webhooks:", "Workflows:", "Legacy:", "This CLI:"} {
 		i := strings.Index(r.stdout, "\n"+g+"\n")
 		if i < 0 || i < at {
 			t.Fatalf("group %q missing or out of order:\n%s", g, r.stdout)
