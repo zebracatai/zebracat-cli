@@ -1,10 +1,11 @@
 {
   "version": 1,
-  "updated": "2026-11-20",
+  "updated": "2026-11-23",
   "about": "Every public capability once, with its name on each surface: `api` (the OpenAPI operationId under /api/v1/public), `mcp` (the MCP tool), `cli` (the `zebracat` command), `guide` (/docs/guides/<slug>.md). A null side says why in `why`. `category` is one of the nine categories every surface groups by; `pending` names the package that adds a side still in flight. Tests on each surface hold it to this table.",
   "categories": [
     "Videos",
     "Remake a video",
+    "Media tools",
     "Inspiration",
     "Catalogs",
     "Library",
@@ -29,6 +30,38 @@
       "cli": "video create",
       "guide": "video-lifecycle",
       "since": "v1"
+    },
+    {
+      "id": "videos.from_link",
+      "category": "Videos",
+      "section": "Make a video",
+      "method": "POST",
+      "path": "/videos/from-link",
+      "api": "plan_ad_variants",
+      "mcp": "plan_ad_variants",
+      "cli": null,
+      "guide": null,
+      "since": "v1",
+      "why": {
+        "cli": "not in the CLI yet",
+        "guide": "described in the reference only"
+      }
+    },
+    {
+      "id": "videos.from_link_get",
+      "category": "Videos",
+      "section": "Make a video",
+      "method": "GET",
+      "path": "/videos/from-link/{job_id}",
+      "api": "get_ad_variants",
+      "mcp": "get_ad_variants",
+      "cli": null,
+      "guide": null,
+      "since": "v1",
+      "why": {
+        "cli": "not in the CLI yet",
+        "guide": "described in the reference only"
+      }
     },
     {
       "id": "videos.plan_and_wait",
@@ -92,6 +125,72 @@
       "cli": "plan undo",
       "guide": "video-lifecycle",
       "since": "v1"
+    },
+    {
+      "id": "videos.edit.read",
+      "category": "Videos",
+      "section": "Edit a made video",
+      "method": "GET",
+      "path": "/videos/{task_id}/edits",
+      "api": "get_video_edits",
+      "mcp": "get_video_edits",
+      "cli": null,
+      "guide": null,
+      "since": "v1",
+      "why": {
+        "cli": "not in the CLI yet",
+        "guide": "described in the reference only"
+      }
+    },
+    {
+      "id": "videos.edit",
+      "category": "Videos",
+      "section": "Edit a made video",
+      "method": "POST",
+      "path": "/videos/{task_id}/edits",
+      "api": "edit_video",
+      "mcp": "edit_video",
+      "cli": null,
+      "guide": null,
+      "since": "v1",
+      "why": {
+        "cli": "not in the CLI yet",
+        "guide": "described in the reference only"
+      }
+    },
+    {
+      "id": "videos.edit.undo",
+      "category": "Videos",
+      "section": "Edit a made video",
+      "method": null,
+      "path": null,
+      "api": null,
+      "mcp": "undo_video_edit",
+      "cli": null,
+      "guide": null,
+      "since": "v1",
+      "why": {
+        "api": "GET /videos/{task_id}/edits answers the render; undo is an MCP tool for now",
+        "cli": "not in the CLI yet",
+        "guide": "described in the reference only"
+      }
+    },
+    {
+      "id": "videos.edit.result",
+      "category": "Videos",
+      "section": "Edit a made video",
+      "method": null,
+      "path": null,
+      "api": null,
+      "mcp": "get_edited_video",
+      "cli": null,
+      "guide": null,
+      "since": "v1",
+      "why": {
+        "api": "GET /videos/{task_id}/edits answers the render; undo is an MCP tool for now",
+        "cli": "not in the CLI yet",
+        "guide": "described in the reference only"
+      }
     },
     {
       "id": "videos.answer",
@@ -378,6 +477,297 @@
       "cli": "swap status",
       "guide": "character-swap",
       "since": "v1"
+    },
+    {
+      "id": "media.models",
+      "category": "Media tools",
+      "section": "Images and clips",
+      "method": "GET",
+      "path": "/media/models",
+      "api": "list_media_models",
+      "mcp": "list_media_models",
+      "cli": null,
+      "guide": "media-tools",
+      "since": "v2",
+      "why": {
+        "cli": "not in the CLI yet"
+      }
+    },
+    {
+      "id": "media.image",
+      "category": "Media tools",
+      "section": "Images and clips",
+      "method": "POST",
+      "path": "/images/generate",
+      "api": "create_image",
+      "mcp": "generate_image",
+      "cli": null,
+      "guide": "media-tools",
+      "since": "v2",
+      "why": {
+        "cli": "not in the CLI yet"
+      }
+    },
+    {
+      "id": "media.clip",
+      "category": "Media tools",
+      "section": "Images and clips",
+      "method": "POST",
+      "path": "/clips/generate",
+      "api": "create_clip",
+      "mcp": "generate_clip",
+      "cli": null,
+      "guide": "media-tools",
+      "since": "v2",
+      "why": {
+        "cli": "not in the CLI yet"
+      }
+    },
+    {
+      "id": "media.reframe",
+      "category": "Media tools",
+      "section": "Reframe",
+      "method": "POST",
+      "path": "/media/reframe",
+      "api": "reframe_video",
+      "mcp": "reframe_video",
+      "cli": null,
+      "guide": "media-tools",
+      "since": "v2",
+      "why": {
+        "cli": "not in the CLI yet"
+      }
+    },
+    {
+      "id": "media.upscale",
+      "category": "Media tools",
+      "section": "Upscale",
+      "method": "POST",
+      "path": "/media/upscale",
+      "api": "upscale_media",
+      "mcp": null,
+      "cli": null,
+      "guide": null,
+      "since": "2026-12-01",
+      "why": {
+        "mcp": "not offered to agents yet",
+        "cli": "not in the CLI yet",
+        "guide": "described in the reference only"
+      }
+    },
+    {
+      "id": "media.remove_background",
+      "category": "Media tools",
+      "section": "Remove the background",
+      "method": "POST",
+      "path": "/media/remove-background",
+      "api": "remove_background",
+      "mcp": null,
+      "cli": null,
+      "guide": "media-tools",
+      "since": "2026-12-01",
+      "why": {
+        "mcp": "not offered to agents yet",
+        "cli": "not in the CLI yet"
+      }
+    },
+    {
+      "id": "media.avatar_talk",
+      "category": "Media tools",
+      "section": "Talking photo",
+      "method": "POST",
+      "path": "/avatars/talk",
+      "api": "create_avatar_video",
+      "mcp": "create_avatar_video",
+      "cli": null,
+      "guide": null,
+      "since": "2026-12-01",
+      "why": {
+        "cli": "not in the CLI yet",
+        "guide": "described in the reference only"
+      }
+    },
+    {
+      "id": "media.lipsync",
+      "category": "Media tools",
+      "section": "Lip-sync",
+      "method": "POST",
+      "path": "/media/lipsync",
+      "api": "lipsync_video",
+      "mcp": "lipsync_video",
+      "cli": null,
+      "guide": null,
+      "since": "2026-12-01",
+      "why": {
+        "cli": "not in the CLI yet",
+        "guide": "described in the reference only"
+      }
+    },
+    {
+      "id": "media.reactions",
+      "category": "Media tools",
+      "section": "Reaction videos",
+      "method": "GET",
+      "path": "/media/reactions",
+      "api": "list_reactions",
+      "mcp": "list_reactions",
+      "cli": null,
+      "guide": "media-tools",
+      "since": "v2",
+      "why": {
+        "cli": "not in the CLI yet"
+      }
+    },
+    {
+      "id": "media.reaction",
+      "category": "Media tools",
+      "section": "Reaction videos",
+      "method": "POST",
+      "path": "/media/reaction",
+      "api": "create_reaction_video",
+      "mcp": "create_reaction_video",
+      "cli": null,
+      "guide": "media-tools",
+      "since": "v2",
+      "why": {
+        "cli": "not in the CLI yet"
+      }
+    },
+    {
+      "id": "media.clips",
+      "category": "Media tools",
+      "section": "Clips from a long video",
+      "method": "POST",
+      "path": "/videos/clips",
+      "api": "create_clips",
+      "mcp": "create_clips",
+      "cli": null,
+      "guide": "media-tools",
+      "since": "v2",
+      "why": {
+        "cli": "not in the CLI yet"
+      }
+    },
+    {
+      "id": "media.captions",
+      "category": "Media tools",
+      "section": "Add captions",
+      "method": "POST",
+      "path": "/media/captions",
+      "api": "add_captions",
+      "mcp": "add_captions",
+      "cli": null,
+      "guide": "media-tools",
+      "since": "v2",
+      "why": {
+        "cli": "not in the CLI yet"
+      }
+    },
+    {
+      "id": "media.transcribe",
+      "category": "Media tools",
+      "section": "Video to text",
+      "method": "POST",
+      "path": "/media/transcribe",
+      "api": "transcribe_media",
+      "mcp": "transcribe_media",
+      "cli": null,
+      "guide": "media-tools",
+      "since": "v2",
+      "why": {
+        "cli": "not in the CLI yet"
+      }
+    },
+    {
+      "id": "media.remove_fillers",
+      "category": "Media tools",
+      "section": "Remove filler words",
+      "method": "POST",
+      "path": "/media/remove-fillers",
+      "api": "remove_filler_words",
+      "mcp": "remove_filler_words",
+      "cli": null,
+      "guide": "media-tools",
+      "since": "v2",
+      "why": {
+        "cli": "not in the CLI yet"
+      }
+    },
+    {
+      "id": "audio.music",
+      "category": "Media tools",
+      "section": "Music and sound effects",
+      "method": "POST",
+      "path": "/audio/music",
+      "api": "generate_music",
+      "mcp": "generate_music",
+      "cli": null,
+      "guide": "media-tools",
+      "since": "v2",
+      "why": {
+        "cli": "not in the CLI yet"
+      }
+    },
+    {
+      "id": "audio.sound_effect",
+      "category": "Media tools",
+      "section": "Music and sound effects",
+      "method": "POST",
+      "path": "/audio/sound-effects",
+      "api": "generate_sound_effect",
+      "mcp": "generate_sound_effect",
+      "cli": null,
+      "guide": "media-tools",
+      "since": "v2",
+      "why": {
+        "cli": "not in the CLI yet"
+      }
+    },
+    {
+      "id": "media.get",
+      "category": "Media tools",
+      "section": "Media jobs",
+      "method": "GET",
+      "path": "/media/{media_id}",
+      "api": "get_media",
+      "mcp": "get_media",
+      "cli": null,
+      "guide": "media-tools",
+      "since": "v2",
+      "why": {
+        "cli": "not in the CLI yet"
+      }
+    },
+    {
+      "id": "media.virality",
+      "category": "Media tools",
+      "section": "Virality score",
+      "method": "POST",
+      "path": "/virality",
+      "api": "score_virality",
+      "mcp": "score_virality",
+      "cli": null,
+      "guide": "media-tools",
+      "since": "v2",
+      "why": {
+        "cli": "not in the CLI yet"
+      }
+    },
+    {
+      "id": "media.virality.video",
+      "category": "Media tools",
+      "section": "Virality score",
+      "method": "GET",
+      "path": "/videos/{task_id}/virality",
+      "api": "get_video_virality",
+      "mcp": null,
+      "cli": null,
+      "guide": "media-tools",
+      "since": "v2",
+      "why": {
+        "mcp": "score_virality takes task_id",
+        "cli": "not in the CLI yet"
+      }
     },
     {
       "id": "inspiration.search",
@@ -944,6 +1334,40 @@
       }
     },
     {
+      "id": "library.voices.design",
+      "category": "Library",
+      "section": "Designed voices",
+      "method": "POST",
+      "path": "/voices/design",
+      "api": "design_voice",
+      "mcp": null,
+      "cli": null,
+      "guide": null,
+      "since": "v2",
+      "why": {
+        "mcp": "not in MCP yet (ZEB-714 shipped the API and the dashboard first)",
+        "cli": "not in the CLI yet",
+        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+      }
+    },
+    {
+      "id": "library.voices.design.save",
+      "category": "Library",
+      "section": "Designed voices",
+      "method": "POST",
+      "path": "/voices/design/{media_id}/save",
+      "api": "save_designed_voice",
+      "mcp": null,
+      "cli": null,
+      "guide": null,
+      "since": "v2",
+      "why": {
+        "mcp": "not in MCP yet (ZEB-714 shipped the API and the dashboard first)",
+        "cli": "not in the CLI yet",
+        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+      }
+    },
+    {
       "id": "library.voices.rename",
       "category": "Library",
       "section": "Cloned voices",
@@ -1006,6 +1430,71 @@
       }
     },
     {
+      "id": "library.avatars.looks",
+      "category": "Library",
+      "section": "Own avatars",
+      "method": "GET",
+      "path": "/avatars/{avatar_id}/looks",
+      "api": "list_avatar_looks",
+      "mcp": "list_avatar_looks",
+      "cli": null,
+      "guide": null,
+      "since": "v2",
+      "why": {
+        "cli": "not in the CLI yet",
+        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+      }
+    },
+    {
+      "id": "library.avatars.looks.create",
+      "category": "Library",
+      "section": "Own avatars",
+      "method": "POST",
+      "path": "/avatars/{avatar_id}/looks",
+      "api": "create_avatar_look",
+      "mcp": "create_avatar_look",
+      "cli": null,
+      "guide": null,
+      "since": "v2",
+      "why": {
+        "cli": "not in the CLI yet",
+        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+      }
+    },
+    {
+      "id": "library.avatars.looks.current",
+      "category": "Library",
+      "section": "Own avatars",
+      "method": "POST",
+      "path": "/avatars/{avatar_id}/looks/current",
+      "api": "set_avatar_look",
+      "mcp": "set_avatar_look",
+      "cli": null,
+      "guide": null,
+      "since": "v2",
+      "why": {
+        "cli": "not in the CLI yet",
+        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+      }
+    },
+    {
+      "id": "library.avatars.looks.delete",
+      "category": "Library",
+      "section": "Own avatars",
+      "method": "DELETE",
+      "path": "/avatars/{avatar_id}/looks/{look_id}",
+      "api": "delete_avatar_look",
+      "mcp": null,
+      "cli": null,
+      "guide": null,
+      "since": "v2",
+      "why": {
+        "mcp": "looks are deleted on the Avatars page or by the API",
+        "cli": "not in the CLI yet",
+        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+      }
+    },
+    {
       "id": "library.styles.create",
       "category": "Library",
       "section": "Own visual styles",
@@ -1053,6 +1542,87 @@
       "why": {
         "mcp": "later (own styles are not on MCP yet)",
         "cli": "later (own styles are not in the CLI yet)",
+        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+      }
+    },
+    {
+      "id": "library.glossaries.list",
+      "category": "Library",
+      "section": "Glossaries",
+      "method": "GET",
+      "path": "/glossaries",
+      "api": "list_glossaries",
+      "mcp": "list_glossaries",
+      "cli": null,
+      "guide": null,
+      "since": "v1",
+      "why": {
+        "cli": "the zebracat CLI has no glossary command yet (ZEB-709 ships API + MCP)",
+        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+      }
+    },
+    {
+      "id": "library.glossaries.create",
+      "category": "Library",
+      "section": "Glossaries",
+      "method": "POST",
+      "path": "/glossaries",
+      "api": "create_glossary",
+      "mcp": "create_glossary",
+      "cli": null,
+      "guide": null,
+      "since": "v1",
+      "why": {
+        "cli": "the zebracat CLI has no glossary command yet (ZEB-709 ships API + MCP)",
+        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+      }
+    },
+    {
+      "id": "library.glossaries.get",
+      "category": "Library",
+      "section": "Glossaries",
+      "method": "GET",
+      "path": "/glossaries/{glossary_id}",
+      "api": "get_glossary",
+      "mcp": null,
+      "cli": null,
+      "guide": null,
+      "since": "v1",
+      "why": {
+        "cli": "the zebracat CLI has no glossary command yet (ZEB-709 ships API + MCP)",
+        "guide": "no guide for this category yet (gap-docs G31 adds it)",
+        "mcp": "`list_glossaries` answers every glossary with its terms"
+      }
+    },
+    {
+      "id": "library.glossaries.update",
+      "category": "Library",
+      "section": "Glossaries",
+      "method": "PUT",
+      "path": "/glossaries/{glossary_id}",
+      "api": "update_glossary",
+      "mcp": "update_glossary",
+      "cli": null,
+      "guide": null,
+      "since": "v1",
+      "why": {
+        "cli": "the zebracat CLI has no glossary command yet (ZEB-709 ships API + MCP)",
+        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+      }
+    },
+    {
+      "id": "library.glossaries.delete",
+      "category": "Library",
+      "section": "Glossaries",
+      "method": "DELETE",
+      "path": "/glossaries/{glossary_id}",
+      "api": "delete_glossary",
+      "mcp": "delete_glossary",
+      "cli": null,
+      "guide": null,
+      "since": "v1",
+      "why": {
+        "cli": "the zebracat CLI has no glossary command yet (ZEB-709 ships API + MCP)",
         "guide": "no guide for this category yet (gap-docs G31 adds it)"
       }
     },
@@ -1285,6 +1855,22 @@
       "method": "GET",
       "path": "/api_keys/{key_id}",
       "api": "get_api_key",
+      "mcp": null,
+      "cli": null,
+      "guide": "auth-and-billing",
+      "since": "v1",
+      "why": {
+        "mcp": "dashboard only (owner D2: keys and top-ups are managed signed in to zebracat.ai)",
+        "cli": "dashboard only (owner D2: keys and top-ups are managed signed in to zebracat.ai)"
+      }
+    },
+    {
+      "id": "account.keys.update",
+      "category": "Account",
+      "section": "API keys and top-up",
+      "method": "PATCH",
+      "path": "/api_keys/{key_id}",
+      "api": "update_api_key",
       "mcp": null,
       "cli": null,
       "guide": "auth-and-billing",
