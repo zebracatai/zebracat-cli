@@ -265,7 +265,7 @@ func init() {
 	lf := videoFromLinkCmd.Flags()
 	lf.IntVar(&flVariant, "variants", 5, "How many ad variants, 1-5 (a free plan makes one)")
 	lf.BoolVar(&flNoPlans, "no-plans", false, "Answer the briefs only; start no plans")
-	lf.IntVar(&flBrand, "brand", 0, "A brand kit id (from `zebracat brand list`)")
+	lf.IntVar(&flBrand, "brand", 0, "A brand kit id (from zebracat brand list)")
 	videoFromLinkCmd.AddCommand(videoFromLinkStatusCmd)
 	videoCmd.AddCommand(videoViralityCmd, videoRenameCmd, videoDeleteCmd, videoEditsCmd, videoEditCmd, videoFromLinkCmd)
 }

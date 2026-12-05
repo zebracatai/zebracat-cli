@@ -29,6 +29,7 @@ type jobField struct {
 type jobSpec struct {
 	use, short, long, example string
 	path                      string
+	ids                       []string   // the first arguments fill these {names} of path, in order
 	argKey                    string     // the positional words, joined, fill this key ("" = no arguments)
 	fields                    []jobField // its own flags
 	oneOf                     []string   // at least one of these flags is required
@@ -40,7 +41,7 @@ type jobSpec struct {
 func sourceFields(what string) []jobField {
 	return []jobField{
 		{flag: "task-id", key: "task_id", kind: "str", usage: "One of your Zebracat videos (its task_id)"},
-		{flag: "upload-id", key: "upload_id", kind: "int", usage: what + " in your library (id from `zebracat upload list`)"},
+		{flag: "upload-id", key: "upload_id", kind: "int", usage: what + " in your library (id from zebracat upload list)"},
 		{flag: "url", key: "url", kind: "file", usage: "The url of " + strings.ToLower(what[:1]) + what[1:] + " in your library or of a Zebracat video, or a local file (uploaded first)"},
 	}
 }
@@ -50,10 +51,10 @@ var sourceFlags = []string{"task-id", "upload-id", "url"}
 // speechFields are the words a face says: a script in a voice, or an audio.
 var speechFields = []jobField{
 	{flag: "script", key: "script", kind: "str", usage: "What the person says, voiced in --voice (up to about 2 minutes)"},
-	{flag: "voice", key: "voice_id", kind: "str", usage: "The voice for --script (voice_id from `zebracat voice list` or `voice clones`)"},
+	{flag: "voice", key: "voice_id", kind: "str", usage: "The voice for --script (voice_id from zebracat voice list or voice clones)"},
 	{flag: "language", key: "language", kind: "str", usage: "The script's language name (english when omitted)"},
 	{flag: "audio-url", key: "audio_url", kind: "file", usage: "An audio to use as it is: its library url, or a local file (uploaded first)"},
-	{flag: "audio-upload-id", key: "audio_upload_id", kind: "int", usage: "An audio in your library (id from `zebracat upload list`)"},
+	{flag: "audio-upload-id", key: "audio_upload_id", kind: "int", usage: "An audio in your library (id from zebracat upload list)"},
 	{flag: "one-speaker", key: "one_speaker", kind: "bool", usage: "With an audio: only one person speaks in it"},
 	{flag: "consent", key: "consent", kind: "bool", usage: "This is me, or I have the permission of the person shown (required for a real face)"},
 }
@@ -62,9 +63,12 @@ var speechFields = []jobField{
 // --wait (or --no-wait), --timeout and --idempotency-key.
 func newJobCmd(s jobSpec) *cobra.Command {
 	c := &cobra.Command{Use: s.use, Short: s.short, Long: s.long, Example: s.example}
-	if s.argKey != "" {
-		c.Args = cobra.MinimumNArgs(1)
-	} else {
+	switch {
+	case s.argKey != "":
+		c.Args = cobra.MinimumNArgs(len(s.ids) + 1)
+	case len(s.ids) > 0:
+		c.Args = cobra.ExactArgs(len(s.ids))
+	default:
 		c.Args = cobra.NoArgs
 	}
 	f := c.Flags()
@@ -87,7 +91,7 @@ func newJobCmd(s jobSpec) *cobra.Command {
 	if s.noWait {
 		f.Bool("no-wait", false, "Answer the media_id at once instead of waiting for the result")
 	} else {
-		f.Bool("wait", false, "Block until the job is finished (else follow it with `zebracat media get <media_id> --wait`)")
+		f.Bool("wait", false, "Block until the job is finished (else follow it with zebracat media get <media_id> --wait)")
 	}
 	f.Duration("timeout", 30*time.Minute, "Max time to wait")
 	f.String("idempotency-key", "", "Reuse a key to retry without paying twice (default: a new key)")
@@ -98,6 +102,11 @@ func newJobCmd(s jobSpec) *cobra.Command {
 func runJob(cmd *cobra.Command, s jobSpec, args []string) error {
 	f := cmd.Flags()
 	body := map[string]any{}
+	path := s.path
+	for i, name := range s.ids {
+		path = strings.Replace(path, "{"+name+"}", esc(args[i]), 1)
+	}
+	args = args[len(s.ids):]
 	if s.argKey != "" {
 		v := strings.TrimSpace(strings.Join(args, " "))
 		if v == "" {
@@ -167,7 +176,7 @@ func runJob(cmd *cobra.Command, s jobSpec, args []string) error {
 	}
 	timeout, _ := f.GetDuration("timeout")
 	key, _ := f.GetString("idempotency-key")
-	return postJob(c, s.path, body, key, wait, timeout)
+	return postJob(c, path, body, key, wait, timeout)
 }
 
 // postJob POSTs a job with an Idempotency-Key and, under wait, follows its
@@ -309,7 +318,7 @@ var mediaJobs = []jobSpec{
 		path: pub + "/clips/generate", argKey: "prompt", what: "the clip",
 		example: `  zebracat media clip "a paper boat on a rainy street" --seconds 5 --dry-run`,
 		fields: []jobField{
-			{flag: "model", key: "model", kind: "str", usage: "A clip model key from `zebracat media models`; your plan's default when omitted"},
+			{flag: "model", key: "model", kind: "str", usage: "A clip model key from zebracat media models; your plan's default when omitted"},
 			{flag: "seconds", key: "seconds", kind: "int", usage: "Whole seconds, inside the model's range (default 5)"},
 			{flag: "aspect", key: "aspect_ratio", kind: "str", usage: "Aspect ratio: 9:16|1:1|16:9 (default 9:16)"},
 			{flag: "ref", key: "refs", kind: "list", usage: "URL of an image in your library the clip starts from"},
@@ -376,8 +385,8 @@ var mediaJobs = []jobSpec{
 		example: `  zebracat media avatar-talk --image me.jpg --script "Welcome!" --voice <voice_id> --consent --yes --wait`,
 		fields: append([]jobField{
 			{flag: "image", key: "image_url", kind: "file", usage: "A photo: its library url, or a local file (uploaded first)"},
-			{flag: "upload-id", key: "upload_id", kind: "int", usage: "A photo in your library (id from `zebracat upload list`)"},
-			{flag: "avatar", key: "avatar_id", kind: "int", usage: "An avatar (id from `zebracat avatar list`): one of ours or your own"},
+			{flag: "upload-id", key: "upload_id", kind: "int", usage: "A photo in your library (id from zebracat upload list)"},
+			{flag: "avatar", key: "avatar_id", kind: "int", usage: "An avatar (id from zebracat avatar list): one of ours or your own"},
 			{flag: "quality", key: "quality", kind: "str", usage: "high|low"},
 		}, speechFields...),
 	},
@@ -386,13 +395,13 @@ var mediaJobs = []jobSpec{
 		path: mediaBase + "/reaction", what: "the reaction video", oneOf: []string{"recipe"},
 		example: `  zebracat media reaction --recipe <recipe_id> --person <person_id> --hook "Wait for it…" --task-id <task_id> --dry-run`,
 		fields: append([]jobField{
-			{flag: "recipe", key: "recipe_id", kind: "str", usage: "The reaction (recipes[].id of `zebracat media reactions`, required)"},
+			{flag: "recipe", key: "recipe_id", kind: "str", usage: "The reaction (recipes[].id of zebracat media reactions, required)"},
 			{flag: "hook", key: "hook_line", kind: "str", usage: "The line written on the reaction, under 120 characters (required)"},
 			{flag: "person", key: "person_id", kind: "str", usage: "A person from the library (people[].id)"},
 			{flag: "character", key: "character_id", kind: "str", usage: "One of your characters (mine[].id)"},
 			{flag: "product", key: "product", kind: "str", usage: "Your product video: an upload id, its library url or a task_id"},
 			{flag: "still-seconds", key: "still_seconds", kind: "float", usage: "How long the reaction shows: 1.5 to 5 seconds (default 2.5)"},
-			{flag: "music-url", key: "music_url", kind: "str", usage: "A track of the music library (path from `zebracat music list`)"},
+			{flag: "music-url", key: "music_url", kind: "str", usage: "A track of the music library (path from zebracat music list)"},
 			{flag: "music-id", key: "music_id", kind: "str", usage: "Same as --music-url"},
 		}, sourceFields("A video")...),
 	},
@@ -402,7 +411,7 @@ var mediaJobs = []jobSpec{
 		example: `  zebracat media clips --url https://youtu.be/… --count 3 --max-seconds 45 --yes --wait`,
 		fields: []jobField{
 			{flag: "url", key: "url", kind: "file", usage: "A YouTube, TikTok, Instagram, X or Vimeo link, a library url, or a local file (uploaded first)"},
-			{flag: "upload-id", key: "upload_id", kind: "int", usage: "A video in your library (id from `zebracat upload list`)"},
+			{flag: "upload-id", key: "upload_id", kind: "int", usage: "A video in your library (id from zebracat upload list)"},
 			{flag: "count", key: "count", kind: "int", usage: "How many clips at most, 1-10 (default 5)"},
 			{flag: "max-seconds", key: "max_seconds", kind: "int", usage: "The longest a clip may be, 15-90 seconds (default 60)"},
 			{flag: "aspect", key: "aspect_ratio", kind: "str", usage: "Aspect ratio: 9:16|1:1 (default 9:16)"},
@@ -432,7 +441,7 @@ var mediaJobs = []jobSpec{
   zebracat video virality <task_id>    # one of your Zebracat videos`,
 		fields: []jobField{
 			{flag: "url", key: "url", kind: "file", usage: "A video link, a library url, or a local file (uploaded first)"},
-			{flag: "upload-id", key: "upload_id", kind: "int", usage: "A video in your library (id from `zebracat upload list`)"},
+			{flag: "upload-id", key: "upload_id", kind: "int", usage: "A video in your library (id from zebracat upload list)"},
 		},
 	},
 }

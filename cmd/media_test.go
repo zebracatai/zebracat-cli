@@ -2,6 +2,7 @@ package cmd
 
 import (
 	"encoding/json"
+	"fmt"
 	"net/http"
 	"strings"
 	"testing"
@@ -132,6 +133,7 @@ func TestVideoEditReadsTheRevFirst(t *testing.T) {
 func TestDeleteNeedsYes(t *testing.T) {
 	for _, args := range [][]string{
 		{"video", "delete", "42"},
+		{"workflow", "delete", "12"},
 	} {
 		srv, _ := setup(t)
 		r := run(t, args...)
@@ -145,5 +147,40 @@ func TestDeleteNeedsYes(t *testing.T) {
 		if r := run(t, args...); r.exit() != 0 || len(srv.Calls()) != 0 || !strings.Contains(q, "for good") {
 			t.Fatalf("%v declined: exit %d, %d calls, asked %q", args, r.exit(), len(srv.Calls()), q)
 		}
+	}
+}
+
+// Usage errors in the Library and Workflows commands stop before any call.
+func TestLibraryAndWorkflowUsageErrors(t *testing.T) {
+	for _, args := range [][]string{
+		{"glossary", "create", "--name", "Brand"},
+		{"glossary", "update", "7"},
+		{"voice", "design", "save", "m7", "--name", "x"},
+		{"avatar", "look", "use", "812", "latest"},
+		{"workflow", "get", "abc"},
+		{"workflow", "create"},
+		{"workflow", "create", "--settings", "{not json"},
+		{"workflow", "approve", "12", "maybe", "--yes"},
+		{"workflow", "next", "12", "later"},
+		{"workflow", "auto-approve", "12", "yes"},
+		{"workflow", "approve-all", "--draft", "d-3", "--yes"},
+	} {
+		srv, _ := setup(t)
+		r := run(t, args...)
+		if r.exit() != 2 || len(srv.Calls()) != 0 {
+			t.Errorf("%v: exit %d, %d calls", args, r.exit(), len(srv.Calls()))
+		}
+	}
+}
+
+// Glossary terms come from --term and --terms-file, one a line.
+func TestGlossaryTermsFile(t *testing.T) {
+	srv, _ := setup(t)
+	srv.Handle("/api/v1/public/glossaries", func(w http.ResponseWriter, r *http.Request) { _, _ = w.Write([]byte(`{}`)) })
+	file := tmpFile(t, "terms.txt", []byte("Zebracat\n\n  Bean Co  \n"))
+	r := run(t, "glossary", "create", "--name", "Brand", "--term", "Omni", "--terms-file", file)
+	c, _ := srv.Last("POST", "/api/v1/public/glossaries")
+	if r.exit() != 0 || fmt.Sprint(c.Body["terms"]) != "[Omni Zebracat Bean Co]" {
+		t.Fatalf("exit %d body %v %s", r.exit(), c.Body, r.stderr)
 	}
 }

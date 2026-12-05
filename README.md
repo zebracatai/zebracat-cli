@@ -336,6 +336,10 @@ zebracat voice list               List voices (50 by default; --search, --all)
 # Library
 zebracat avatar clone             Make your own avatar from a photo or a video
 zebracat avatar clone status      Show whether your avatar is ready
+zebracat avatar look create       Make new looks of your avatar: an outfit and a place (paid; --dry-run)  [paid]
+zebracat avatar look delete       Delete one of your avatar's looks
+zebracat avatar look use          Choose the look your avatar is filmed in (none = its own photos)
+zebracat avatar looks             List one of your avatars' looks (outfits and places)
 zebracat brand create             Create a brand kit
 zebracat brand delete             Delete a brand kit
 zebracat brand get                Show one brand kit
@@ -347,11 +351,18 @@ zebracat character get            Show one saved character
 zebracat character list           List your saved characters
 zebracat character suggest        Suggest characters for a video idea
 zebracat character update         Change a saved character
+zebracat glossary create          Create a glossary
+zebracat glossary delete          Delete a glossary
+zebracat glossary get             Show one glossary and its terms
+zebracat glossary list            List your glossaries
+zebracat glossary update          Rename a glossary or replace its terms
 zebracat upload                   Upload a picture, video or audio file; answers its URL
 zebracat upload list              List your uploads
 zebracat voice clone              Clone a voice from an audio sample (counts against your plan's voices)  [paid]
 zebracat voice clones             List your cloned voices
 zebracat voice delete             Delete one of your cloned voices
+zebracat voice design             Design a voice from a description: a few candidates to listen to (paid; --dry-run)  [paid]
+zebracat voice design save        Keep one designed candidate as your own voice (no credits; uses a voice slot)
 zebracat voice get                Show one of your cloned voices
 zebracat voice rename             Rename one of your cloned voices
 
@@ -380,6 +391,26 @@ zebracat webhook get              Show one webhook
 zebracat webhook list             List webhooks
 zebracat webhook test             Send a signed sample event to a webhook
 zebracat webhook update           Change a webhook (URL, name, events, on/off, new secret)
+
+# Workflows
+zebracat workflow approve         Make or skip the plan waiting for you (make spends credits: needs --yes)  [paid]
+zebracat workflow approve-all     Approve many drafts at once (a due one starts now: needs --yes)  [paid]
+zebracat workflow auto-approve    Make drafts at their time without asking (on can start a due draft now: needs --yes)  [paid]
+zebracat workflow create          Create a workflow (its source, schedule and delivery as JSON)
+zebracat workflow delete          Delete a workflow for good (asks; --yes off a terminal)
+zebracat workflow draft           Approve, skip, regenerate or edit one draft (approve can start it now: needs --yes)  [paid]
+zebracat workflow drafts          A workflow's upcoming videos (drafts)
+zebracat workflow get             Show one workflow: its settings, state and next video
+zebracat workflow input           Give an input workflow its next link, idea or script
+zebracat workflow list            List your workflows
+zebracat workflow next            Swap the next video for another idea, or edit it in your words
+zebracat workflow pause           Pause a workflow
+zebracat workflow plan            Plan my videos: a week of drafts from one ask (writing the plan is free)
+zebracat workflow resume          Resume a workflow (the next run is the next slot from now)
+zebracat workflow run             Run a workflow now: makes a real video and spends credits (needs --yes)  [paid]
+zebracat workflow runs            List a workflow's runs
+zebracat workflow upcoming        Upcoming videos across all your workflows
+zebracat workflow update          Rename a workflow or change its settings
 
 # Legacy
 zebracat image                    Make an AI image from a prompt (spends API balance; --dry-run for the price)  [paid]

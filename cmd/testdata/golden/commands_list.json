@@ -66,6 +66,30 @@
     "needs_yes": false
   },
   {
+    "name": "avatar look create",
+    "group": "library",
+    "paid": true,
+    "needs_yes": true
+  },
+  {
+    "name": "avatar look delete",
+    "group": "library",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "avatar look use",
+    "group": "library",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "avatar looks",
+    "group": "library",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
     "name": "background list",
     "group": "catalogs",
     "paid": false,
@@ -170,6 +194,36 @@
   {
     "name": "doctor",
     "group": "cli",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "glossary create",
+    "group": "library",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "glossary delete",
+    "group": "library",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "glossary get",
+    "group": "library",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "glossary list",
+    "group": "library",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "glossary update",
+    "group": "library",
     "paid": false,
     "needs_yes": false
   },
@@ -600,6 +654,18 @@
     "needs_yes": false
   },
   {
+    "name": "voice design",
+    "group": "library",
+    "paid": true,
+    "needs_yes": true
+  },
+  {
+    "name": "voice design save",
+    "group": "library",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
     "name": "voice get",
     "group": "library",
     "paid": false,
@@ -650,6 +716,114 @@
   {
     "name": "webhook update",
     "group": "webhooks",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "workflow approve",
+    "group": "workflows",
+    "paid": true,
+    "needs_yes": true
+  },
+  {
+    "name": "workflow approve-all",
+    "group": "workflows",
+    "paid": true,
+    "needs_yes": true
+  },
+  {
+    "name": "workflow auto-approve",
+    "group": "workflows",
+    "paid": true,
+    "needs_yes": true
+  },
+  {
+    "name": "workflow create",
+    "group": "workflows",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "workflow delete",
+    "group": "workflows",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "workflow draft",
+    "group": "workflows",
+    "paid": true,
+    "needs_yes": true
+  },
+  {
+    "name": "workflow drafts",
+    "group": "workflows",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "workflow get",
+    "group": "workflows",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "workflow input",
+    "group": "workflows",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "workflow list",
+    "group": "workflows",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "workflow next",
+    "group": "workflows",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "workflow pause",
+    "group": "workflows",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "workflow plan",
+    "group": "workflows",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "workflow resume",
+    "group": "workflows",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "workflow run",
+    "group": "workflows",
+    "paid": true,
+    "needs_yes": true
+  },
+  {
+    "name": "workflow runs",
+    "group": "workflows",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "workflow upcoming",
+    "group": "workflows",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "workflow update",
+    "group": "workflows",
     "paid": false,
     "needs_yes": false
   }
