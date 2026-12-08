@@ -1,0 +1,4 @@
+# gitleaks false positives. Format: <commit>:<file>:<rule>:<line> (no secret values).
+# A new false positive: copy the Fingerprint from the failed gitleaks job log onto a new line here.
+# The API docs' placeholder key sk-1a2b3c4d5e6f7890abcdef1234567890 (backend public_apis/views.py) in the schema copy:
+cd2054f056e07cde4222674f2ec84a96761577ed:internal/openapi/openapi.json:generic-api-key:795
