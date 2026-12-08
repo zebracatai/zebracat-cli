@@ -9,7 +9,7 @@
 #
 # Env overrides:
 #   ZEBRACAT_BIN_DIR          install dir (default: %LOCALAPPDATA%\Programs\zebracat)
-#   ZEBRACAT_INSTALL_VERSION  pin a release tag (e.g. v0.7.0; default: latest)
+#   ZEBRACAT_INSTALL_VERSION  pin a release tag (e.g. v0.8.0; default: latest)
 #   ZEBRACAT_NO_MODIFY_PATH   set to 1 to leave your PATH as it is
 #   ZEBRACAT_RELEASES_URL     releases host (default: https://github.com; for tests)
 

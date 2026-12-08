@@ -29,7 +29,7 @@ terminal, your CI pipeline, or an AI coding agent. JSON in, JSON out.
 curl -fsSL https://cli.zebracat.ai | bash
 
 # pin a specific version
-curl -fsSL https://cli.zebracat.ai | ZEBRACAT_INSTALL_VERSION=v0.7.0 bash
+curl -fsSL https://cli.zebracat.ai | ZEBRACAT_INSTALL_VERSION=v0.8.0 bash
 
 # or with npm (Node.js 18+; macOS, Linux, Windows)
 npm install -g @zebracat/cli
@@ -54,7 +54,7 @@ change it **in plain words**, and nothing is spent until you choose **Generate**
 ```
  ▙               ▟
  █ ▖           ▗ █
- █ █           █ █    Zebracat v0.7.0
+ █ █           █ █    Zebracat v0.8.0
  █ █ █ █ █ █ █ █ █    you@example.com · $208.25 API balance
  █ █ █ █ █ █ █ █ █    ~/projects/coffee
  █ █ █ █ █ █ █ █ █
@@ -98,7 +98,7 @@ footer: what you can do now, then your **plan, balance, credits, account and ver
 › Describe your video, paste a script or a link
 ───────────────────────────────────────────────────────────────────────────────
   / for commands · alt+enter new line · ↑ history
-  Cat Mode · $208.25 API balance · 1,240 credits · you@example.com · v0.7.0
+  Cat Mode · $208.25 API balance · 1,240 credits · you@example.com · v0.8.0
 ```
 
 - **Type an idea, paste a script, or paste a link.** A TikTok / YouTube / Reel link is

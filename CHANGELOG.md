@@ -1,6 +1,6 @@
 # Changelog
 
-## v0.8.0 (unreleased)
+## v0.8.0 (2026-12-08)
 
 ### Added
 - **Media tools** (new help group, the API's category): `media models`, `media image`
@@ -32,6 +32,8 @@
 ### Changed
 - **Schema and capability table from PROD** (157 operations, was 122). The help text's
   allowed values follow it.
+  Refreshed again from PROD on 2026-12-08: the paid `POST`s document `Idempotency-Key`,
+  `GET /videos` its `limit`/`offset`/`status`, and the error codes the API answers.
 - **Out of money says where to add it.** A `402` carries the server's `topup_url` /
   `upgrade_url` into the error envelope and the hint; without them the hint names
   `https://studio.zebracat.ai/developers` (where API credit is added), not the plan
@@ -50,7 +52,7 @@
 - **`zebracat video list --offset`** pages the list; the human view says where the next page
   starts. `--limit` is checked (1–100).
 - README: the Commands block is generated from the binary (`make readme-commands`, kept
-  equal by a test), npm install line, pin example `v0.7.0`, no Homebrew, Go 1.24+.
+  equal by a test), npm install line, pin example `v0.8.0`, no Homebrew, Go 1.24+.
 - `go.mod` says Go 1.24: Go 1.22 builds don't start on macOS 26.
 
 ## v0.7.0 (2026-11-20)

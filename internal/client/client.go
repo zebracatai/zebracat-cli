@@ -33,7 +33,7 @@ type Client struct {
 }
 
 // UserAgent names the CLI, its version and platform, e.g.
-// "zebracat-cli/0.7.0 (linux; amd64)".
+// "zebracat-cli/0.8.0 (linux; amd64)".
 func UserAgent() string {
 	return fmt.Sprintf("zebracat-cli/%s (%s; %s)", version.Version, runtime.GOOS, runtime.GOARCH)
 }

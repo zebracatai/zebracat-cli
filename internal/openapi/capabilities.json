@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "updated": "2026-11-23",
+  "updated": "2026-12-05",
   "about": "Every public capability once, with its name on each surface: `api` (the OpenAPI operationId under /api/v1/public), `mcp` (the MCP tool), `cli` (the `zebracat` command), `guide` (/docs/guides/<slug>.md). A null side says why in `why`. `category` is one of the nine categories every surface groups by; `pending` names the package that adds a side still in flight. Tests on each surface hold it to this table.",
   "categories": [
     "Videos",
@@ -16,7 +16,7 @@
     "Legacy"
   ],
   "own_tags": {
-    "Workflows": "Workflows (category 9) is on DEV only; its operations join this table when Workflows ships (owner O10)."
+    "Workflows": "Workflows (category 9) is served only where its routes are on: a server without them lists neither the category nor its rows."
   },
   "capabilities": [
     {
@@ -44,7 +44,8 @@
       "since": "v1",
       "why": {
         "guide": "described in the reference only"
-      }
+      },
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6a)"
     },
     {
       "id": "videos.from_link_get",
@@ -59,7 +60,8 @@
       "since": "v1",
       "why": {
         "guide": "described in the reference only"
-      }
+      },
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6a)"
     },
     {
       "id": "videos.plan_and_wait",
@@ -137,7 +139,8 @@
       "since": "v1",
       "why": {
         "guide": "described in the reference only"
-      }
+      },
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6a)"
     },
     {
       "id": "videos.edit",
@@ -152,7 +155,8 @@
       "since": "v1",
       "why": {
         "guide": "described in the reference only"
-      }
+      },
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6a)"
     },
     {
       "id": "videos.edit.undo",
@@ -289,7 +293,8 @@
       "why": {
         "mcp": "not offered to agents yet",
         "guide": "described in the reference only"
-      }
+      },
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6a)"
     },
     {
       "id": "videos.delete",
@@ -305,7 +310,8 @@
       "why": {
         "mcp": "deleting a video is left to the dashboard and the API",
         "guide": "described in the reference only"
-      }
+      },
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6a)"
     },
     {
       "id": "videos.list_projects",
@@ -482,7 +488,8 @@
       "mcp": "list_media_models",
       "cli": "media models",
       "guide": "media-tools",
-      "since": "v2"
+      "since": "v2",
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6a)"
     },
     {
       "id": "media.image",
@@ -494,7 +501,8 @@
       "mcp": "generate_image",
       "cli": "media image",
       "guide": "media-tools",
-      "since": "v2"
+      "since": "v2",
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6a)"
     },
     {
       "id": "media.clip",
@@ -506,7 +514,8 @@
       "mcp": "generate_clip",
       "cli": "media clip",
       "guide": "media-tools",
-      "since": "v2"
+      "since": "v2",
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6a)"
     },
     {
       "id": "media.reframe",
@@ -518,7 +527,8 @@
       "mcp": "reframe_video",
       "cli": "media reframe",
       "guide": "media-tools",
-      "since": "v2"
+      "since": "v2",
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6a)"
     },
     {
       "id": "media.upscale",
@@ -534,7 +544,8 @@
       "why": {
         "mcp": "not offered to agents yet",
         "guide": "described in the reference only"
-      }
+      },
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6a)"
     },
     {
       "id": "media.remove_background",
@@ -549,7 +560,8 @@
       "since": "2026-12-01",
       "why": {
         "mcp": "not offered to agents yet"
-      }
+      },
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6a)"
     },
     {
       "id": "media.avatar_talk",
@@ -564,7 +576,8 @@
       "since": "2026-12-01",
       "why": {
         "guide": "described in the reference only"
-      }
+      },
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6a)"
     },
     {
       "id": "media.lipsync",
@@ -579,7 +592,8 @@
       "since": "2026-12-01",
       "why": {
         "guide": "described in the reference only"
-      }
+      },
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6a)"
     },
     {
       "id": "media.reactions",
@@ -591,7 +605,8 @@
       "mcp": "list_reactions",
       "cli": "media reactions",
       "guide": "media-tools",
-      "since": "v2"
+      "since": "v2",
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6a)"
     },
     {
       "id": "media.reaction",
@@ -603,7 +618,8 @@
       "mcp": "create_reaction_video",
       "cli": "media reaction",
       "guide": "media-tools",
-      "since": "v2"
+      "since": "v2",
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6a)"
     },
     {
       "id": "media.clips",
@@ -615,7 +631,8 @@
       "mcp": "create_clips",
       "cli": "media clips",
       "guide": "media-tools",
-      "since": "v2"
+      "since": "v2",
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6a)"
     },
     {
       "id": "media.captions",
@@ -627,7 +644,8 @@
       "mcp": "add_captions",
       "cli": "media captions",
       "guide": "media-tools",
-      "since": "v2"
+      "since": "v2",
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6a)"
     },
     {
       "id": "media.transcribe",
@@ -639,7 +657,8 @@
       "mcp": "transcribe_media",
       "cli": "media transcribe",
       "guide": "media-tools",
-      "since": "v2"
+      "since": "v2",
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6a)"
     },
     {
       "id": "media.remove_fillers",
@@ -651,7 +670,8 @@
       "mcp": "remove_filler_words",
       "cli": "media remove-fillers",
       "guide": "media-tools",
-      "since": "v2"
+      "since": "v2",
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6a)"
     },
     {
       "id": "audio.music",
@@ -663,7 +683,8 @@
       "mcp": "generate_music",
       "cli": "media music",
       "guide": "media-tools",
-      "since": "v2"
+      "since": "v2",
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6a)"
     },
     {
       "id": "audio.sound_effect",
@@ -675,7 +696,8 @@
       "mcp": "generate_sound_effect",
       "cli": "media sound-effect",
       "guide": "media-tools",
-      "since": "v2"
+      "since": "v2",
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6a)"
     },
     {
       "id": "media.get",
@@ -687,7 +709,8 @@
       "mcp": "get_media",
       "cli": "media get",
       "guide": "media-tools",
-      "since": "v2"
+      "since": "v2",
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6a)"
     },
     {
       "id": "media.virality",
@@ -699,7 +722,8 @@
       "mcp": "score_virality",
       "cli": "media virality",
       "guide": "media-tools",
-      "since": "v2"
+      "since": "v2",
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6a)"
     },
     {
       "id": "media.virality.video",
@@ -714,7 +738,8 @@
       "since": "v2",
       "why": {
         "mcp": "score_virality takes task_id"
-      }
+      },
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6a)"
     },
     {
       "id": "inspiration.search",
@@ -979,6 +1004,23 @@
       "cli": "upload list",
       "guide": "uploads",
       "since": "2026-11-20"
+    },
+    {
+      "id": "library.media.list",
+      "category": "Library",
+      "section": "Uploads",
+      "method": null,
+      "path": null,
+      "api": null,
+      "mcp": "list_media",
+      "cli": null,
+      "guide": null,
+      "since": "v1",
+      "why": {
+        "api": "use `list_uploads` (`GET /uploads`)",
+        "cli": "use `zebracat upload list`",
+        "guide": "deprecated MCP tool; `list_uploads` replaces it"
+      }
     },
     {
       "id": "library.uploads.send_to_link",
@@ -1294,7 +1336,8 @@
       "why": {
         "mcp": "not in MCP yet (ZEB-714 shipped the API and the dashboard first)",
         "guide": "no guide for this category yet (gap-docs G31 adds it)"
-      }
+      },
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6b)"
     },
     {
       "id": "library.voices.design.save",
@@ -1310,7 +1353,8 @@
       "why": {
         "mcp": "not in MCP yet (ZEB-714 shipped the API and the dashboard first)",
         "guide": "no guide for this category yet (gap-docs G31 adds it)"
-      }
+      },
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6b)"
     },
     {
       "id": "library.voices.rename",
@@ -1387,7 +1431,8 @@
       "since": "v2",
       "why": {
         "guide": "no guide for this category yet (gap-docs G31 adds it)"
-      }
+      },
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6b)"
     },
     {
       "id": "library.avatars.looks.create",
@@ -1402,7 +1447,8 @@
       "since": "v2",
       "why": {
         "guide": "no guide for this category yet (gap-docs G31 adds it)"
-      }
+      },
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6b)"
     },
     {
       "id": "library.avatars.looks.current",
@@ -1417,7 +1463,8 @@
       "since": "v2",
       "why": {
         "guide": "no guide for this category yet (gap-docs G31 adds it)"
-      }
+      },
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6b)"
     },
     {
       "id": "library.avatars.looks.delete",
@@ -1433,7 +1480,8 @@
       "why": {
         "mcp": "looks are deleted on the Avatars page or by the API",
         "guide": "no guide for this category yet (gap-docs G31 adds it)"
-      }
+      },
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6b)"
     },
     {
       "id": "library.styles.create",
@@ -1499,7 +1547,8 @@
       "since": "v1",
       "why": {
         "guide": "no guide for this category yet (gap-docs G31 adds it)"
-      }
+      },
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6b)"
     },
     {
       "id": "library.glossaries.create",
@@ -1514,7 +1563,8 @@
       "since": "v1",
       "why": {
         "guide": "no guide for this category yet (gap-docs G31 adds it)"
-      }
+      },
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6b)"
     },
     {
       "id": "library.glossaries.get",
@@ -1530,7 +1580,8 @@
       "why": {
         "guide": "no guide for this category yet (gap-docs G31 adds it)",
         "mcp": "`list_glossaries` answers every glossary with its terms"
-      }
+      },
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6b)"
     },
     {
       "id": "library.glossaries.update",
@@ -1545,7 +1596,8 @@
       "since": "v1",
       "why": {
         "guide": "no guide for this category yet (gap-docs G31 adds it)"
-      }
+      },
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6b)"
     },
     {
       "id": "library.glossaries.delete",
@@ -1560,7 +1612,8 @@
       "since": "v1",
       "why": {
         "guide": "no guide for this category yet (gap-docs G31 adds it)"
-      }
+      },
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6b)"
     },
     {
       "id": "publish.accounts.connect",
@@ -1987,6 +2040,243 @@
       }
     },
     {
+      "id": "workflows.list",
+      "category": "Workflows",
+      "section": "Set up",
+      "method": "GET",
+      "path": "/workflows",
+      "api": "list_workflows",
+      "mcp": "list_workflows",
+      "cli": "workflow list",
+      "guide": "workflows",
+      "since": "2026-12-05",
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6b)"
+    },
+    {
+      "id": "workflows.create",
+      "category": "Workflows",
+      "section": "Set up",
+      "method": "POST",
+      "path": "/workflows",
+      "api": "create_workflow",
+      "mcp": "create_workflow",
+      "cli": "workflow create",
+      "guide": "workflows",
+      "since": "2026-12-05",
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6b)"
+    },
+    {
+      "id": "workflows.get",
+      "category": "Workflows",
+      "section": "Set up",
+      "method": "GET",
+      "path": "/workflows/{workflow_id}",
+      "api": "get_workflow",
+      "mcp": "get_workflow",
+      "cli": "workflow get",
+      "guide": "workflows",
+      "since": "2026-12-05",
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6b)"
+    },
+    {
+      "id": "workflows.update",
+      "category": "Workflows",
+      "section": "Set up",
+      "method": "PATCH",
+      "path": "/workflows/{workflow_id}",
+      "api": "update_workflow",
+      "mcp": "update_workflow",
+      "cli": "workflow update",
+      "guide": "workflows",
+      "since": "2026-12-05",
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6b)"
+    },
+    {
+      "id": "workflows.delete",
+      "category": "Workflows",
+      "section": "Set up",
+      "method": "DELETE",
+      "path": "/workflows/{workflow_id}",
+      "api": "delete_workflow",
+      "mcp": null,
+      "cli": "workflow delete",
+      "guide": "workflows",
+      "since": "2026-12-05",
+      "why": {
+        "mcp": "deleting is left to the dashboard, the API and the CLI"
+      },
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6b)"
+    },
+    {
+      "id": "workflows.pause",
+      "category": "Workflows",
+      "section": "Run and pause",
+      "method": "POST",
+      "path": "/workflows/{workflow_id}/pause",
+      "api": "pause_workflow",
+      "mcp": "pause_workflow",
+      "cli": "workflow pause",
+      "guide": "workflows",
+      "since": "2026-12-05",
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6b)"
+    },
+    {
+      "id": "workflows.resume",
+      "category": "Workflows",
+      "section": "Run and pause",
+      "method": "POST",
+      "path": "/workflows/{workflow_id}/resume",
+      "api": "resume_workflow",
+      "mcp": "resume_workflow",
+      "cli": "workflow resume",
+      "guide": "workflows",
+      "since": "2026-12-05",
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6b)"
+    },
+    {
+      "id": "workflows.run",
+      "category": "Workflows",
+      "section": "Run and pause",
+      "method": "POST",
+      "path": "/workflows/{workflow_id}/run",
+      "api": "run_workflow",
+      "mcp": "run_workflow",
+      "cli": "workflow run",
+      "guide": "workflows",
+      "since": "2026-12-05",
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6b)"
+    },
+    {
+      "id": "workflows.runs",
+      "category": "Workflows",
+      "section": "Run and pause",
+      "method": "GET",
+      "path": "/workflows/{workflow_id}/runs",
+      "api": "list_workflow_runs",
+      "mcp": "list_workflow_runs",
+      "cli": "workflow runs",
+      "guide": "workflows",
+      "since": "2026-12-05",
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6b)"
+    },
+    {
+      "id": "workflows.input",
+      "category": "Workflows",
+      "section": "Run and pause",
+      "method": "POST",
+      "path": "/workflows/{workflow_id}/input",
+      "api": "add_workflow_input",
+      "mcp": "add_workflow_input",
+      "cli": "workflow input",
+      "guide": "workflows",
+      "since": "2026-12-05",
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6b)"
+    },
+    {
+      "id": "workflows.next",
+      "category": "Workflows",
+      "section": "Run and pause",
+      "method": "POST",
+      "path": "/workflows/{workflow_id}/next",
+      "api": "change_workflow_next_video",
+      "mcp": "change_workflow_next_video",
+      "cli": "workflow next",
+      "guide": "workflows",
+      "since": "2026-12-05",
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6b)"
+    },
+    {
+      "id": "workflows.approval",
+      "category": "Workflows",
+      "section": "Ideas and approval",
+      "method": "POST",
+      "path": "/workflows/{workflow_id}/approval",
+      "api": "decide_workflow_plan",
+      "mcp": "decide_workflow_plan",
+      "cli": "workflow approve",
+      "guide": "workflows",
+      "since": "2026-12-05",
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6b)"
+    },
+    {
+      "id": "workflows.auto_approve",
+      "category": "Workflows",
+      "section": "Ideas and approval",
+      "method": "POST",
+      "path": "/workflows/{workflow_id}/auto-approve",
+      "api": "set_workflow_auto_approve",
+      "mcp": "set_workflow_auto_approve",
+      "cli": "workflow auto-approve",
+      "guide": "workflows",
+      "since": "2026-12-05",
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6b)"
+    },
+    {
+      "id": "workflows.drafts",
+      "category": "Workflows",
+      "section": "Ideas and approval",
+      "method": "GET",
+      "path": "/workflows/{workflow_id}/drafts",
+      "api": "list_workflow_drafts",
+      "mcp": "list_workflow_drafts",
+      "cli": "workflow drafts",
+      "guide": "workflows",
+      "since": "2026-12-05",
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6b)"
+    },
+    {
+      "id": "workflows.draft",
+      "category": "Workflows",
+      "section": "Ideas and approval",
+      "method": "POST",
+      "path": "/workflows/{workflow_id}/drafts/{draft_id}",
+      "api": "act_on_workflow_draft",
+      "mcp": "act_on_workflow_draft",
+      "cli": "workflow draft",
+      "guide": "workflows",
+      "since": "2026-12-05",
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6b)"
+    },
+    {
+      "id": "workflows.upcoming",
+      "category": "Workflows",
+      "section": "Ideas and approval",
+      "method": "GET",
+      "path": "/workflows/drafts",
+      "api": "list_upcoming_videos",
+      "mcp": "list_upcoming_videos",
+      "cli": "workflow upcoming",
+      "guide": "workflows",
+      "since": "2026-12-05",
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6b)"
+    },
+    {
+      "id": "workflows.approve_all",
+      "category": "Workflows",
+      "section": "Ideas and approval",
+      "method": "POST",
+      "path": "/workflows/drafts",
+      "api": "approve_workflow_drafts",
+      "mcp": "approve_workflow_drafts",
+      "cli": "workflow approve-all",
+      "guide": "workflows",
+      "since": "2026-12-05",
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6b)"
+    },
+    {
+      "id": "workflows.plan",
+      "category": "Workflows",
+      "section": "Ideas and approval",
+      "method": "POST",
+      "path": "/workflows/plan",
+      "api": "plan_videos",
+      "mcp": "plan_videos",
+      "cli": "workflow plan",
+      "guide": "workflows",
+      "since": "2026-12-05",
+      "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6b)"
+    },
+    {
       "id": "legacy.idea",
       "category": "Legacy",
       "section": "v1",
@@ -2099,225 +2389,6 @@
       "why": {
         "mcp": "not on MCP"
       }
-    },
-    {
-      "id": "workflows.list_workflows",
-      "category": "Workflows",
-      "section": "Set up",
-      "method": "GET",
-      "path": "/workflows",
-      "api": "list_workflows",
-      "mcp": "list_workflows",
-      "cli": "workflow list",
-      "guide": "workflows",
-      "since": "v2"
-    },
-    {
-      "id": "workflows.create_workflow",
-      "category": "Workflows",
-      "section": "Set up",
-      "method": "POST",
-      "path": "/workflows",
-      "api": "create_workflow",
-      "mcp": "create_workflow",
-      "cli": "workflow create",
-      "guide": "workflows",
-      "since": "v2"
-    },
-    {
-      "id": "workflows.get_workflow",
-      "category": "Workflows",
-      "section": "Set up",
-      "method": "GET",
-      "path": "/workflows/{workflow_id}",
-      "api": "get_workflow",
-      "mcp": "get_workflow",
-      "cli": "workflow get",
-      "guide": "workflows",
-      "since": "v2"
-    },
-    {
-      "id": "workflows.update_workflow",
-      "category": "Workflows",
-      "section": "Set up",
-      "method": "PATCH",
-      "path": "/workflows/{workflow_id}",
-      "api": "update_workflow",
-      "mcp": "update_workflow",
-      "cli": "workflow update",
-      "guide": "workflows",
-      "since": "v2"
-    },
-    {
-      "id": "workflows.delete_workflow",
-      "category": "Workflows",
-      "section": "Set up",
-      "method": "DELETE",
-      "path": "/workflows/{workflow_id}",
-      "api": "delete_workflow",
-      "mcp": null,
-      "cli": "workflow delete",
-      "guide": "workflows",
-      "since": "v2",
-      "why": {
-        "mcp": "deleting is left to the dashboard, the API and the CLI"
-      }
-    },
-    {
-      "id": "workflows.pause_workflow",
-      "category": "Workflows",
-      "section": "Run and pause",
-      "method": "POST",
-      "path": "/workflows/{workflow_id}/pause",
-      "api": "pause_workflow",
-      "mcp": "pause_workflow",
-      "cli": "workflow pause",
-      "guide": "workflows",
-      "since": "v2"
-    },
-    {
-      "id": "workflows.resume_workflow",
-      "category": "Workflows",
-      "section": "Run and pause",
-      "method": "POST",
-      "path": "/workflows/{workflow_id}/resume",
-      "api": "resume_workflow",
-      "mcp": "resume_workflow",
-      "cli": "workflow resume",
-      "guide": "workflows",
-      "since": "v2"
-    },
-    {
-      "id": "workflows.run_workflow",
-      "category": "Workflows",
-      "section": "Run and pause",
-      "method": "POST",
-      "path": "/workflows/{workflow_id}/run",
-      "api": "run_workflow",
-      "mcp": "run_workflow",
-      "cli": "workflow run",
-      "guide": "workflows",
-      "since": "v2"
-    },
-    {
-      "id": "workflows.list_workflow_runs",
-      "category": "Workflows",
-      "section": "Run and pause",
-      "method": "GET",
-      "path": "/workflows/{workflow_id}/runs",
-      "api": "list_workflow_runs",
-      "mcp": "list_workflow_runs",
-      "cli": "workflow runs",
-      "guide": "workflows",
-      "since": "v2"
-    },
-    {
-      "id": "workflows.add_workflow_input",
-      "category": "Workflows",
-      "section": "Ideas and approval",
-      "method": "POST",
-      "path": "/workflows/{workflow_id}/input",
-      "api": "add_workflow_input",
-      "mcp": "add_workflow_input",
-      "cli": "workflow input",
-      "guide": "workflows",
-      "since": "v2"
-    },
-    {
-      "id": "workflows.change_workflow_next_video",
-      "category": "Workflows",
-      "section": "Ideas and approval",
-      "method": "POST",
-      "path": "/workflows/{workflow_id}/next",
-      "api": "change_workflow_next_video",
-      "mcp": "change_workflow_next_video",
-      "cli": "workflow next",
-      "guide": "workflows",
-      "since": "v2"
-    },
-    {
-      "id": "workflows.decide_workflow_plan",
-      "category": "Workflows",
-      "section": "Ideas and approval",
-      "method": "POST",
-      "path": "/workflows/{workflow_id}/approval",
-      "api": "decide_workflow_plan",
-      "mcp": "decide_workflow_plan",
-      "cli": "workflow approve",
-      "guide": "workflows",
-      "since": "v2"
-    },
-    {
-      "id": "workflows.set_workflow_auto_approve",
-      "category": "Workflows",
-      "section": "Ideas and approval",
-      "method": "POST",
-      "path": "/workflows/{workflow_id}/auto-approve",
-      "api": "set_workflow_auto_approve",
-      "mcp": "set_workflow_auto_approve",
-      "cli": "workflow auto-approve",
-      "guide": "workflows",
-      "since": "v2"
-    },
-    {
-      "id": "workflows.list_workflow_drafts",
-      "category": "Workflows",
-      "section": "Ideas and approval",
-      "method": "GET",
-      "path": "/workflows/{workflow_id}/drafts",
-      "api": "list_workflow_drafts",
-      "mcp": "list_workflow_drafts",
-      "cli": "workflow drafts",
-      "guide": "workflows",
-      "since": "v2"
-    },
-    {
-      "id": "workflows.act_on_workflow_draft",
-      "category": "Workflows",
-      "section": "Ideas and approval",
-      "method": "POST",
-      "path": "/workflows/{workflow_id}/drafts/{draft_id}",
-      "api": "act_on_workflow_draft",
-      "mcp": "act_on_workflow_draft",
-      "cli": "workflow draft",
-      "guide": "workflows",
-      "since": "v2"
-    },
-    {
-      "id": "workflows.list_upcoming_videos",
-      "category": "Workflows",
-      "section": "Ideas and approval",
-      "method": "GET",
-      "path": "/workflows/drafts",
-      "api": "list_upcoming_videos",
-      "mcp": "list_upcoming_videos",
-      "cli": "workflow upcoming",
-      "guide": "workflows",
-      "since": "v2"
-    },
-    {
-      "id": "workflows.approve_workflow_drafts",
-      "category": "Workflows",
-      "section": "Ideas and approval",
-      "method": "POST",
-      "path": "/workflows/drafts",
-      "api": "approve_workflow_drafts",
-      "mcp": "approve_workflow_drafts",
-      "cli": "workflow approve-all",
-      "guide": "workflows",
-      "since": "v2"
-    },
-    {
-      "id": "workflows.plan_videos",
-      "category": "Workflows",
-      "section": "Ideas and approval",
-      "method": "POST",
-      "path": "/workflows/plan",
-      "api": "plan_videos",
-      "mcp": "plan_videos",
-      "cli": "workflow plan",
-      "guide": "workflows",
-      "since": "v2"
     }
   ]
 }

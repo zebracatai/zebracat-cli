@@ -1,6 +1,6 @@
 ---
 name: zebracat-cli
-version: 0.7.0
+version: 0.8.0
 description: |
   Make AI videos from the terminal with the Zebracat CLI. Use when the user wants to
   generate, plan, edit, price, translate, clone, list or download Zebracat videos, swap a
