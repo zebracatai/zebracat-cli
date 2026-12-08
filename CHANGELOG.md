@@ -1,5 +1,60 @@
 # Changelog
 
+## v0.8.0 (2026-12-08)
+
+### Added
+- **Media tools** (new help group, the API's category): `media models`, `media image`
+  (the same command as `image`), `media clip`, `media reframe`, `media upscale`,
+  `media remove-background`, `media captions`, `media transcribe`, `media remove-fillers`,
+  `media lipsync`, `media avatar-talk`, `media reactions`, `media reaction`, `media clips`,
+  `media music`, `media sound-effect`, `media virality` and `media get <media_id> [--wait]`.
+  Every paid tool has `--dry-run` (the price, nothing spent), needs `--yes` off a terminal,
+  sends an `Idempotency-Key` and can `--wait` on its `media_id`. A tool's file is
+  `--task-id`, `--upload-id` or `--url` (a local file is uploaded first).
+- **Video extras:** `video virality <task_id>`, `video rename <project_id> <name>`,
+  `video delete <project_id>` (asks; `--yes` off a terminal), `video edits <task_id>`,
+  `video edit <task_id> --ops <json|@file>` (reads the current rev with a dry run unless
+  `--base-rev` is given; paid edits need `--yes`), `video from-link <url>` and
+  `video from-link status <job_id>`.
+- **Library:** `glossary list|create|get|update|delete` (terms from `--term` or
+  `--terms-file`), `voice design <description>` (paid; `--dry-run`, `--wait`) and
+  `voice design save <media_id> --candidate <id> --name <name>`, `avatar looks <avatar_id>`,
+  `avatar look create <avatar_id> <description>` (paid), `avatar look use <avatar_id>
+  <look_id|none>`, `avatar look delete <avatar_id> <look_id>`.
+- **Workflows** (new help group): `workflow list|create|get|update|delete|pause|resume|run|
+  runs|input|next|approve|auto-approve|drafts|draft|upcoming|approve-all|plan`, one per
+  route of the API's Workflows category. The commands that can start a video now
+  (`run`, `approve … make`, `auto-approve … on`, `draft … approve`, `approve-all`) ask on a
+  terminal and need `--yes` off one; `workflow delete` too.
+- The capability table copy maps every new command (`TestCapabilityTable` holds every row
+  to a real command and every command to a row).
+
+### Changed
+- **Schema and capability table from PROD** (157 operations, was 122). The help text's
+  allowed values follow it.
+  Refreshed again from PROD on 2026-12-08: the paid `POST`s document `Idempotency-Key`,
+  `GET /videos` its `limit`/`offset`/`status`, and the error codes the API answers.
+- **Out of money says where to add it.** A `402` carries the server's `topup_url` /
+  `upgrade_url` into the error envelope and the hint; without them the hint names
+  `https://studio.zebracat.ai/developers` (where API credit is added), not the plan
+  billing page. The conversation uses the same link.
+- **A refused key says so.** The server's "Authentication failed. Please log in." and
+  "Authentication credentials were not provided." print "The API key was not accepted."
+  with a hint to check `ZEBRACAT_API_KEY` or run `zebracat auth login`. A typed answer from
+  the server keeps its own words.
+- **Keys are made at `https://studio.zebracat.ai/developers`**: login, the conversation's
+  `/login`, the README and SKILL.md point there.
+- **`zebracat image` uses `POST /images/generate`** when the server lists it, waits on
+  `GET /media/{media_id}` and prints the image URL (`--no-wait` answers the `media_id`).
+  New `--model`, `--aspect`, `--ref`, `--dry-run`, `--idempotency-key`, `--timeout`. The old
+  flags (`--style`, `--width`, `--height`, `--n`) and an older server use `POST
+  /generate_image`. Every image call sends an `Idempotency-Key`.
+- **`zebracat video list --offset`** pages the list; the human view says where the next page
+  starts. `--limit` is checked (1–100).
+- README: the Commands block is generated from the binary (`make readme-commands`, kept
+  equal by a test), npm install line, pin example `v0.8.0`, no Homebrew, Go 1.24+.
+- `go.mod` says Go 1.24: Go 1.22 builds don't start on macOS 26.
+
 ## v0.7.0 (2026-11-20)
 
 ### Changed

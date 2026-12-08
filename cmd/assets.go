@@ -13,6 +13,7 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 	"time"
 
@@ -822,6 +823,93 @@ var videoPromptStylesCmd = &cobra.Command{
 	RunE:    func(cmd *cobra.Command, args []string) error { return getAndEmit(pub + "/video/prompt_styles") },
 }
 
+// ---- voice design and avatar looks (Library) ----------------------------------
+
+var (
+	vdsCandidate string
+	vdsName      string
+)
+
+// voiceDesignCmd designs a voice from words: a paid media job whose result
+// holds candidates; `voice design save` keeps one as your voice.
+var voiceDesignCmd = newJobCmd(jobSpec{
+	use:   "design <description>",
+	short: "Design a voice from a description: a few candidates to listen to (paid; --dry-run)",
+	long: `Describe the voice (age, gender, tone, accent, pace, where it would be heard)
+and get a few candidates to listen to. Keep one with
+` + "`zebracat voice design save <media_id> --candidate <id> --name <name>`" + `.`,
+	example: `  zebracat voice design "a warm, slow, older British narrator" --yes --wait`,
+	path:    pub + "/voices/design", argKey: "description", what: "the voice candidates",
+	fields: []jobField{
+		{flag: "sample-text", key: "sample_text", kind: "str", usage: "What the candidates read (2-3 sentences make a better voice)"},
+		{flag: "language", key: "language", kind: "str", usage: "A two-letter code (en, es, fr, de, …)"},
+	},
+})
+
+var voiceDesignSaveCmd = &cobra.Command{
+	Use:     "save <media_id> --candidate <id> --name <name>",
+	Short:   "Keep one designed candidate as your own voice (no credits; uses a voice slot)",
+	Example: `  zebracat voice design save 7c3a… --candidate c2 --name "Narrator"`,
+	Args:    cobra.ExactArgs(1),
+	RunE: func(cmd *cobra.Command, args []string) error {
+		if vdsCandidate == "" || strings.TrimSpace(vdsName) == "" {
+			return clierr.Usage("pass --candidate (result.candidates[].id of the design) and --name")
+		}
+		return postAndEmit(pub+"/voices/design/"+esc(args[0])+"/save", map[string]any{"candidate_id": vdsCandidate, "name": vdsName})
+	},
+}
+
+var avatarLooksCmd = &cobra.Command{
+	Use:     "looks <avatar_id>",
+	Short:   "List one of your avatars' looks (outfits and places)",
+	Example: `  zebracat avatar looks 812`,
+	Args:    cobra.ExactArgs(1),
+	RunE: func(cmd *cobra.Command, args []string) error {
+		return getAndEmit(pub + "/avatars/" + esc(args[0]) + "/looks")
+	},
+}
+
+var avatarLookCmd = &cobra.Command{Use: "look", Short: "Make, choose or delete your avatar's looks"}
+
+var avatarLookCreateCmd = newJobCmd(jobSpec{
+	use:     "create <avatar_id> <description>",
+	short:   "Make new looks of your avatar: an outfit and a place (paid; --dry-run)",
+	example: `  zebracat avatar look create 812 "navy suit, city rooftop at dusk" --count 2 --yes --wait`,
+	path:    pub + "/avatars/{avatar_id}/looks", ids: []string{"avatar_id"}, argKey: "description", what: "the new looks",
+	fields: []jobField{
+		{flag: "count", key: "count", kind: "int", usage: "How many looks to make, 1-4 (default 1)"},
+	},
+})
+
+var avatarLookUseCmd = &cobra.Command{
+	Use:   "use <avatar_id> <look_id|none>",
+	Short: "Choose the look your avatar is filmed in (none = its own photos)",
+	Example: `  zebracat avatar look use 812 31
+  zebracat avatar look use 812 none`,
+	Args: cobra.ExactArgs(2),
+	RunE: func(cmd *cobra.Command, args []string) error {
+		var look any
+		if args[1] != "none" {
+			n, err := strconv.Atoi(args[1])
+			if err != nil {
+				return clierr.Usage("look_id must be a number (from `zebracat avatar looks`) or none, got %q", args[1])
+			}
+			look = n
+		}
+		return postAndEmit(pub+"/avatars/"+esc(args[0])+"/looks/current", map[string]any{"look_id": look})
+	},
+}
+
+var avatarLookDeleteCmd = &cobra.Command{
+	Use:     "delete <avatar_id> <look_id>",
+	Short:   "Delete one of your avatar's looks",
+	Example: `  zebracat avatar look delete 812 31`,
+	Args:    cobra.ExactArgs(2),
+	RunE: func(cmd *cobra.Command, args []string) error {
+		return deleteAndEmit(pub+"/avatars/"+esc(args[0])+"/looks/"+esc(args[1]), args[1])
+	},
+}
+
 func init() {
 	vl := voiceListCmd.Flags()
 	vl.StringVar(&aLanguage, "language", "", "Only this language (e.g. english)")
@@ -836,7 +924,10 @@ func init() {
 	vc.StringVar(&cloneURL, "audio", "", "The voice sample: a local MP3/WAV file or a public URL (required)")
 	vc.StringVar(&cloneDesc, "description", "", "A description (default: the name)")
 	vc.BoolVar(&cloneYes, "yes", false, "Don't ask; required when not on a terminal")
-	voiceCmd.AddCommand(voiceListCmd, voiceClonesCmd, voiceGetCmd, voiceRenameCmd, voiceDeleteCmd, voiceCloneCmd)
+	voiceDesignSaveCmd.Flags().StringVar(&vdsCandidate, "candidate", "", "The candidate to keep: result.candidates[].id of the design (required)")
+	voiceDesignSaveCmd.Flags().StringVar(&vdsName, "name", "", "The voice's name in your voice list (required)")
+	voiceDesignCmd.AddCommand(voiceDesignSaveCmd)
+	voiceCmd.AddCommand(voiceListCmd, voiceClonesCmd, voiceGetCmd, voiceRenameCmd, voiceDeleteCmd, voiceCloneCmd, voiceDesignCmd)
 
 	avatarListCmd.Flags().StringVar(&aMode, "mode", "", "video|custom")
 	ac := avatarCloneCmd.Flags()
@@ -846,7 +937,8 @@ func init() {
 	ac.StringVar(&avGender, "gender", "", "male|female")
 	ac.StringVar(&avDesc, "description", "", "A description")
 	avatarCloneCmd.AddCommand(avatarStatusCmd)
-	avatarCmd.AddCommand(avatarListCmd, avatarCloneCmd)
+	avatarLookCmd.AddCommand(avatarLookCreateCmd, avatarLookUseCmd, avatarLookDeleteCmd)
+	avatarCmd.AddCommand(avatarListCmd, avatarCloneCmd, avatarLooksCmd, avatarLookCmd)
 
 	styleCmd.AddCommand(styleListCmd)
 

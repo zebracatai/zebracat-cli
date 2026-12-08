@@ -1,6 +1,6 @@
 ---
 name: zebracat-cli
-version: 0.7.0
+version: 0.8.0
 description: |
   Make AI videos from the terminal with the Zebracat CLI. Use when the user wants to
   generate, plan, edit, price, translate, clone, list or download Zebracat videos, swap a
@@ -26,7 +26,7 @@ metadata:
    `curl -fsSL https://raw.githubusercontent.com/zebracatai/zebracat-cli/main/install.sh | bash`
 2. Are we authenticated? `zebracat auth status`. The CLI uses an API key: ensure
    `ZEBRACAT_API_KEY` is set (paid from the API dollar balance). Otherwise stop and ask
-   the user for a key (studio.zebracat.ai → API Keys).
+   the user for a key (https://studio.zebracat.ai/developers).
 
 ## Make a video: plan first, one command (preferred)
 

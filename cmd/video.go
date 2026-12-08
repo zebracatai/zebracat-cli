@@ -25,6 +25,7 @@ var (
 	vWait      bool
 	vTimeout   time.Duration
 	vLimit     int
+	vOffset    int
 	vStatus    string
 	vURL       string
 	vTo        string
@@ -49,7 +50,16 @@ var videoListCmd = &cobra.Command{
 		if err != nil {
 			return err
 		}
+		if vLimit < 1 || vLimit > 100 {
+			return clierr.Usage("--limit must be between 1 and 100")
+		}
+		if vOffset < 0 {
+			return clierr.Usage("--offset can't be negative")
+		}
 		q := url.Values{"limit": {fmt.Sprint(vLimit)}}
+		if vOffset > 0 {
+			q.Set("offset", fmt.Sprint(vOffset))
+		}
 		if vStatus != "" {
 			q.Set("status", vStatus)
 		}
@@ -478,6 +488,12 @@ func printProjectsDashboard(out map[string]any) {
 		fmt.Printf("  %s  %s %s %s\n", badge, kind, when, tail)
 	}
 	fmt.Println()
+	total, _ := out["total"].(float64)
+	offset, _ := out["offset"].(float64)
+	if next := int(offset) + len(vids); float64(next) < total {
+		ui.Info("%d–%d of %d · next page: --offset %d", int(offset)+1, next, int(total), next)
+		return
+	}
 	ui.Info("%v total", out["total"])
 }
 
@@ -565,8 +581,9 @@ func onInterrupt(fn func()) (stop func()) {
 }
 
 func init() {
-	videoListCmd.Flags().IntVar(&vLimit, "limit", 20, "Max rows")
-	videoListCmd.Flags().StringVar(&vStatus, "status", "", "Filter by status")
+	videoListCmd.Flags().IntVar(&vLimit, "limit", 20, "Max rows (1-100)")
+	videoListCmd.Flags().IntVar(&vOffset, "offset", 0, "Skip this many videos (the next page starts at offset + limit)")
+	videoListCmd.Flags().StringVar(&vStatus, "status", "", "Filter by status (e.g. completed, pending, failed)")
 
 	videoStatusCmd.Flags().BoolVar(&vWait, "wait", false, "Block until plan_ready, needs_input or finished")
 	videoStatusCmd.Flags().DurationVar(&vTimeout, "timeout", 30*time.Minute, "Max time to wait with --wait")

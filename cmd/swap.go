@@ -211,6 +211,12 @@ var swapStatusCmd = &cobra.Command{
 
 // waitSwapJob polls a job until it finishes, honouring Retry-After on a 429.
 func waitSwapJob(c *client.Client, path string, timeout time.Duration) (map[string]any, error) {
+	return waitJob(c, path, timeout, swapJobDone)
+}
+
+// waitJob polls a job's route until its status is one of done (a swap job, a
+// media job), riding out transient errors, until timeout.
+func waitJob(c *client.Client, path string, timeout time.Duration, done map[string]bool) (map[string]any, error) {
 	sp := ui.StartSpinner("Working…")
 	defer sp.Stop()
 	deadline := clock.Now().Add(timeout)
@@ -232,7 +238,7 @@ func waitSwapJob(c *client.Client, path string, timeout time.Duration) (map[stri
 		} else {
 			fails = 0
 			last = out
-			if s, _ := out["status"].(string); swapJobDone[s] {
+			if s, _ := out["status"].(string); done[s] {
 				return out, nil
 			}
 		}

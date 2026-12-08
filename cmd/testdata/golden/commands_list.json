@@ -66,6 +66,30 @@
     "needs_yes": false
   },
   {
+    "name": "avatar look create",
+    "group": "library",
+    "paid": true,
+    "needs_yes": true
+  },
+  {
+    "name": "avatar look delete",
+    "group": "library",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "avatar look use",
+    "group": "library",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "avatar looks",
+    "group": "library",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
     "name": "background list",
     "group": "catalogs",
     "paid": false,
@@ -174,6 +198,36 @@
     "needs_yes": false
   },
   {
+    "name": "glossary create",
+    "group": "library",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "glossary delete",
+    "group": "library",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "glossary get",
+    "group": "library",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "glossary list",
+    "group": "library",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "glossary update",
+    "group": "library",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
     "name": "image",
     "group": "legacy",
     "paid": true,
@@ -196,6 +250,114 @@
     "group": "catalogs",
     "paid": false,
     "needs_yes": false
+  },
+  {
+    "name": "media avatar-talk",
+    "group": "media",
+    "paid": true,
+    "needs_yes": true
+  },
+  {
+    "name": "media captions",
+    "group": "media",
+    "paid": true,
+    "needs_yes": true
+  },
+  {
+    "name": "media clip",
+    "group": "media",
+    "paid": true,
+    "needs_yes": true
+  },
+  {
+    "name": "media clips",
+    "group": "media",
+    "paid": true,
+    "needs_yes": true
+  },
+  {
+    "name": "media get",
+    "group": "media",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "media image",
+    "group": "media",
+    "paid": true,
+    "needs_yes": true
+  },
+  {
+    "name": "media lipsync",
+    "group": "media",
+    "paid": true,
+    "needs_yes": true
+  },
+  {
+    "name": "media models",
+    "group": "media",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "media music",
+    "group": "media",
+    "paid": true,
+    "needs_yes": true
+  },
+  {
+    "name": "media reaction",
+    "group": "media",
+    "paid": true,
+    "needs_yes": true
+  },
+  {
+    "name": "media reactions",
+    "group": "media",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "media reframe",
+    "group": "media",
+    "paid": true,
+    "needs_yes": true
+  },
+  {
+    "name": "media remove-background",
+    "group": "media",
+    "paid": true,
+    "needs_yes": true
+  },
+  {
+    "name": "media remove-fillers",
+    "group": "media",
+    "paid": true,
+    "needs_yes": true
+  },
+  {
+    "name": "media sound-effect",
+    "group": "media",
+    "paid": true,
+    "needs_yes": true
+  },
+  {
+    "name": "media transcribe",
+    "group": "media",
+    "paid": true,
+    "needs_yes": true
+  },
+  {
+    "name": "media upscale",
+    "group": "media",
+    "paid": true,
+    "needs_yes": true
+  },
+  {
+    "name": "media virality",
+    "group": "media",
+    "paid": true,
+    "needs_yes": true
   },
   {
     "name": "model list",
@@ -378,7 +540,37 @@
     "needs_yes": true
   },
   {
+    "name": "video delete",
+    "group": "videos",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
     "name": "video download",
+    "group": "videos",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "video edit",
+    "group": "videos",
+    "paid": true,
+    "needs_yes": true
+  },
+  {
+    "name": "video edits",
+    "group": "videos",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "video from-link",
+    "group": "videos",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "video from-link status",
     "group": "videos",
     "paid": false,
     "needs_yes": false
@@ -414,6 +606,12 @@
     "needs_yes": false
   },
   {
+    "name": "video rename",
+    "group": "videos",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
     "name": "video status",
     "group": "videos",
     "paid": false,
@@ -432,6 +630,12 @@
     "needs_yes": false
   },
   {
+    "name": "video virality",
+    "group": "media",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
     "name": "voice clone",
     "group": "library",
     "paid": true,
@@ -445,6 +649,18 @@
   },
   {
     "name": "voice delete",
+    "group": "library",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "voice design",
+    "group": "library",
+    "paid": true,
+    "needs_yes": true
+  },
+  {
+    "name": "voice design save",
     "group": "library",
     "paid": false,
     "needs_yes": false
@@ -500,6 +716,114 @@
   {
     "name": "webhook update",
     "group": "webhooks",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "workflow approve",
+    "group": "workflows",
+    "paid": true,
+    "needs_yes": true
+  },
+  {
+    "name": "workflow approve-all",
+    "group": "workflows",
+    "paid": true,
+    "needs_yes": true
+  },
+  {
+    "name": "workflow auto-approve",
+    "group": "workflows",
+    "paid": true,
+    "needs_yes": true
+  },
+  {
+    "name": "workflow create",
+    "group": "workflows",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "workflow delete",
+    "group": "workflows",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "workflow draft",
+    "group": "workflows",
+    "paid": true,
+    "needs_yes": true
+  },
+  {
+    "name": "workflow drafts",
+    "group": "workflows",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "workflow get",
+    "group": "workflows",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "workflow input",
+    "group": "workflows",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "workflow list",
+    "group": "workflows",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "workflow next",
+    "group": "workflows",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "workflow pause",
+    "group": "workflows",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "workflow plan",
+    "group": "workflows",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "workflow resume",
+    "group": "workflows",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "workflow run",
+    "group": "workflows",
+    "paid": true,
+    "needs_yes": true
+  },
+  {
+    "name": "workflow runs",
+    "group": "workflows",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "workflow upcoming",
+    "group": "workflows",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "workflow update",
+    "group": "workflows",
     "paid": false,
     "needs_yes": false
   }

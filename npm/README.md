@@ -25,12 +25,12 @@ Output is JSON on stdout (add `--human` for tables). Pattern is `zebracat <noun>
 ## Notes
 
 - The npm package is a thin wrapper: the binary is fetched on install and re-fetched lazily on first run if install was run with `--ignore-scripts`.
-- The npm version tracks the CLI release of the same number (e.g. `@zebracat/cli@0.7.0` installs `v0.7.0`). Update with `npm install -g @zebracat/cli@latest`; `zebracat doctor` shows which copy runs if you also used the curl installer..
+- The npm version tracks the CLI release of the same number (e.g. `@zebracat/cli@0.8.0` installs `v0.8.0`). Update with `npm install -g @zebracat/cli@latest`; `zebracat doctor` shows which copy runs if you also used the curl installer.
 - Requires Node.js ≥ 18 and `tar` on your PATH (bundled on macOS, Linux, and Windows 10+).
 
 ## Links
 
-- [Zebracat](https://zebracat.ai) · [API docs](https://docs.zebracat.ai) · [Skills](https://mcp.zebracat.ai/skills)
+- [Zebracat](https://zebracat.ai) · [API docs](https://api.zebracat.ai/docs) · [Skills](https://mcp.zebracat.ai/skills)
 - [CLI repository](https://github.com/zebracatai/zebracat-cli)
 
 MIT © Zebracat

@@ -6,20 +6,22 @@ import (
 	"github.com/spf13/cobra"
 )
 
-// helpGroups are the sections of `zebracat --help`, in order. The first eight
+// helpGroups are the sections of `zebracat --help`, in order. The first ten
 // are the product's categories, the same words the API reference, the MCP
-// tools and the docs use (api-gap-audit §1, owner O1, 2026-11-20); Workflows,
-// the ninth, joins when it ships (O10). "Legacy" holds the old v1-shaped
-// commands and "This CLI" the commands about the CLI itself.
+// tools and the docs use (api-gap-audit §1, owner O1, 2026-11-20; Media tools
+// and Workflows since 0.8.0). "Legacy" holds the old v1-shaped commands and
+// "This CLI" the commands about the CLI itself.
 var helpGroups = []cobra.Group{
 	{ID: "videos", Title: "Videos:"},
 	{ID: "remake", Title: "Remake a video:"},
+	{ID: "media", Title: "Media tools:"},
 	{ID: "inspiration", Title: "Inspiration:"},
 	{ID: "catalogs", Title: "Catalogs:"},
 	{ID: "library", Title: "Library:"},
 	{ID: "publish", Title: "Publish:"},
 	{ID: "account", Title: "Account:"},
 	{ID: "webhooks", Title: "Webhooks:"},
+	{ID: "workflows", Title: "Workflows:"},
 	{ID: "legacy", Title: "Legacy:"},
 	{ID: "cli", Title: "This CLI:"},
 }
@@ -44,12 +46,32 @@ var commandTable = []struct {
 	{Command: "video create", Paid: true},
 	{Command: "video generate", Paid: true},
 	{Command: "plan", Group: "videos"},
+	{Command: "video edit", Paid: true},
 
 	// Remake a video
 	{Command: "video clone", Group: "remake", Paid: true},
 	{Command: "video translate", Group: "remake", Paid: true},
 	{Command: "swap", Group: "remake", Paid: true},
 	{Command: "swap options", Group: "remake"},
+
+	// Media tools: one call, one file
+	{Command: "media", Group: "media"},
+	{Command: "media image", Paid: true},
+	{Command: "media clip", Paid: true},
+	{Command: "media reframe", Paid: true},
+	{Command: "media upscale", Paid: true},
+	{Command: "media remove-background", Paid: true},
+	{Command: "media captions", Paid: true},
+	{Command: "media transcribe", Paid: true},
+	{Command: "media remove-fillers", Paid: true},
+	{Command: "media lipsync", Paid: true},
+	{Command: "media avatar-talk", Paid: true},
+	{Command: "media reaction", Paid: true},
+	{Command: "media clips", Paid: true},
+	{Command: "media music", Paid: true},
+	{Command: "media sound-effect", Paid: true},
+	{Command: "media virality", Paid: true},
+	{Command: "video virality", Group: "media"},
 
 	// Inspiration
 	{Command: "inspiration", Group: "inspiration"},
@@ -77,6 +99,12 @@ var commandTable = []struct {
 	{Command: "voice delete", Group: "library"},
 	{Command: "avatar clone", Group: "library"},
 	{Command: "avatar clone status", Group: "library"},
+	{Command: "avatar looks", Group: "library"},
+	{Command: "avatar look", Group: "library"},
+	{Command: "avatar look create", Group: "library", Paid: true},
+	{Command: "voice design", Group: "library", Paid: true},
+	{Command: "voice design save", Group: "library"},
+	{Command: "glossary", Group: "library"},
 
 	// Publish
 	{Command: "post", Group: "publish"},
@@ -89,6 +117,14 @@ var commandTable = []struct {
 
 	// Webhooks
 	{Command: "webhook", Group: "webhooks"},
+
+	// Workflows: the commands that can start a video now are paid
+	{Command: "workflow", Group: "workflows"},
+	{Command: "workflow run", Paid: true},
+	{Command: "workflow approve", Paid: true},
+	{Command: "workflow auto-approve", Paid: true},
+	{Command: "workflow draft", Paid: true},
+	{Command: "workflow approve-all", Paid: true},
 
 	// Legacy: v1-shaped calls, kept working
 	{Command: "script", Group: "legacy", Paid: true},

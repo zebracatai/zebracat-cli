@@ -83,7 +83,14 @@ func Load() (*Doc, error) { return Parse(Raw) }
 
 // Find returns the operation for method on the first path ending in suffix
 // (the live schema may or may not carry the /api/v1/public prefix).
+// An exact path wins over a longer one that only ends the same way:
+// "/music" is /api/v1/public/music, not /api/v1/public/audio/music.
 func (d *Doc) Find(method, suffix string) (string, *Operation) {
+	for _, p := range []string{suffix, "/api/v1/public" + suffix} {
+		if op := d.Paths[p][strings.ToLower(method)]; op != nil {
+			return p, op
+		}
+	}
 	keys := make([]string, 0, len(d.Paths))
 	for k := range d.Paths {
 		keys = append(keys, k)
