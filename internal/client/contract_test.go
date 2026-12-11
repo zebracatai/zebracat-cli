@@ -28,11 +28,11 @@ func TestHTML5xxSaysTryAgain(t *testing.T) {
 // 403 is "this key may not do that", not "your key was rejected".
 func TestUntyped403IsPermissionNot401(t *testing.T) {
 	e403 := apiError(403, []byte(`{"detail":"You do not have permission to perform this action."}`), http.Header{})
-	if e403.Exit != 3 || e403.Type != "permission" || e403.Code != "permission_denied" || strings.Contains(e403.Hint, "auth login") {
+	if e403.Exit != 3 || e403.Type != "permission" || e403.Code != "permission_denied" || strings.Contains(e403.Hint, "zebracat login") {
 		t.Fatalf("403: %+v", e403)
 	}
 	e401 := apiError(401, []byte(`{"detail":"Invalid API key."}`), http.Header{})
-	if e401.Exit != 3 || e401.Type != "authentication" || !strings.Contains(e401.Hint, "auth login") {
+	if e401.Exit != 3 || e401.Type != "authentication" || !strings.Contains(e401.Hint, "zebracat login") {
 		t.Fatalf("401: %+v", e401)
 	}
 }

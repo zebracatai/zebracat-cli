@@ -169,10 +169,12 @@ func TestCheckIsSkipped(t *testing.T) {
 
 func TestMethodOf(t *testing.T) {
 	cases := map[string]string{
-		"/usr/local/lib/node_modules/@zebracat/cli/bin/zebracat": "npm",
-		"/opt/homebrew/bin/zebracat":                             "binary", // no Homebrew tap: a copy put there by hand
-		"/home/me/go/bin/zebracat-cli":                           "go",
-		"/home/me/.local/bin/zebracat":                           "binary",
+		"/usr/local/lib/node_modules/@zebracat/cli/bin/zebracat":        "npm",
+		"/opt/homebrew/bin/zebracat":                                    "binary", // a copy put there by hand (a tap install resolves into Cellar)
+		"/opt/homebrew/Cellar/zebracat/0.9.0/bin/zebracat":              "brew",
+		"/home/linuxbrew/.linuxbrew/Cellar/zebracat/0.9.0/bin/zebracat": "brew",
+		"/home/me/go/bin/zebracat-cli":                                  "go",
+		"/home/me/.local/bin/zebracat":                                  "binary",
 	}
 	for p, want := range cases {
 		if got := methodOf(p); got != want {

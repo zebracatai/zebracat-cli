@@ -303,8 +303,13 @@ func TestRootHelpIsGrouped(t *testing.T) {
 		}
 		at = i
 	}
-	if strings.Contains(r.stdout, "\n  login ") {
-		t.Fatalf("the duplicate login is listed:\n%s", r.stdout)
+	// The account sign-in is the way in: login, logout and whoami are listed
+	// under Account (auth keeps the same three for old scripts).
+	account := r.stdout[strings.Index(r.stdout, "\nAccount:\n"):strings.Index(r.stdout, "\nWebhooks:\n")]
+	for _, c := range []string{"\n  login ", "\n  logout ", "\n  whoami ", "\n  auth "} {
+		if !strings.Contains(account, c) {
+			t.Fatalf("%q is not under Account:\n%s", strings.TrimSpace(c), account)
+		}
 	}
 	if strings.Contains(r.stdout, "Additional Commands:") || strings.Contains(r.stdout, "plan credits") {
 		t.Fatalf("ungrouped commands or stale text:\n%s", r.stdout)

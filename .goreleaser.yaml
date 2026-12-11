@@ -42,3 +42,7 @@ release:
   github:
     owner: zebracatai
     name: zebracat-cli
+  # vX.Y.Z-rc.N is the staging channel: a GitHub pre-release, which install.sh,
+  # install.ps1, `zebracat update` and the Homebrew tap all skip (they follow
+  # /releases/latest); npm gets it under the `next` tag.
+  prerelease: auto

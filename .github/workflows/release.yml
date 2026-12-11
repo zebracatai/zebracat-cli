@@ -98,7 +98,56 @@ jobs:
             echo "@zebracat/cli@${TAG#v} is already on npm."
             echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
+      # A pre-release (v0.9.0-rc.1) goes to the `next` tag: `npx @zebracat/cli@next`
+      # tries it, while `npm install -g @zebracat/cli` keeps the last real release.
       - name: Publish
         if: steps.published.outputs.skip != 'true'
         working-directory: npm
-        run: npm publish --access public
+        run: |
+          case "$TAG" in
+            *-*) npm publish --access public --tag next ;;
+            *) npm publish --access public ;;
+          esac
+
+  # Homebrew: Formula/zebracat.rb in github.com/zebracatai/homebrew-tap, written from
+  # this release's own checksums.txt, so `brew install zebracatai/tap/zebracat` gets
+  # exactly the archives above. Needs the HOMEBREW_TAP_TOKEN secret (a fine-grained
+  # token with contents: write on zebracatai/homebrew-tap only); without it the formula
+  # is printed in the log and nothing is pushed. Pre-releases are skipped.
+  homebrew:
+    needs: goreleaser
+    if: github.event_name == 'push' && !contains(github.ref_name, '-')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      TAG: ${{ github.ref_name }}
+      TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+      - name: Formula from the release's checksums.txt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern checksums.txt --dir "$RUNNER_TEMP/rel"
+          go run ./tools/brewformula -version "${TAG#v}" -checksums "$RUNNER_TEMP/rel/checksums.txt" > "$RUNNER_TEMP/zebracat.rb"
+          cat "$RUNNER_TEMP/zebracat.rb"
+      - name: Push the formula to zebracatai/homebrew-tap
+        if: env.TAP_TOKEN != ''
+        run: |
+          git clone "https://x-access-token:${TAP_TOKEN}@github.com/zebracatai/homebrew-tap.git" "$RUNNER_TEMP/tap"
+          mkdir -p "$RUNNER_TEMP/tap/Formula"
+          cp "$RUNNER_TEMP/zebracat.rb" "$RUNNER_TEMP/tap/Formula/zebracat.rb"
+          cd "$RUNNER_TEMP/tap"
+          git config user.name "zebracat-release"
+          git config user.email "zebracat-release@users.noreply.github.com"
+          git add Formula/zebracat.rb
+          if git diff --cached --quiet; then echo "formula unchanged"; exit 0; fi
+          git commit -m "zebracat ${TAG#v}"
+          git push origin HEAD
+      - name: No tap token
+        if: env.TAP_TOKEN == ''
+        run: echo "::warning::HOMEBREW_TAP_TOKEN is not set, so the formula above was not pushed to zebracatai/homebrew-tap."

@@ -95,7 +95,7 @@ func Usage(msg string, args ...any) *Error {
 
 // Auth returns an authentication error (exit 3).
 func Auth(msg string, args ...any) *Error {
-	return newErr(CodeAuth, "auth_error", TypeAuthentication, fmt.Sprintf(msg, args...), "Run `zebracat auth login` or set ZEBRACAT_API_KEY.")
+	return newErr(CodeAuth, "auth_error", TypeAuthentication, fmt.Sprintf(msg, args...), "Run `zebracat login` or set ZEBRACAT_API_KEY.")
 }
 
 // Timeout returns a timeout error (exit 4). The request may still have

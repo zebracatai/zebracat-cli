@@ -37,12 +37,15 @@ func openImages(specs []string) ([]attach.Image, error) {
 
 // loginCmd is `zebracat login`: the same as `zebracat auth login`.
 var loginCmd = &cobra.Command{
-	Use:   "login",
-	Short: "Log in (same as `zebracat auth login`)",
-	RunE:  func(cmd *cobra.Command, args []string) error { return apiKeyLogin() },
+	Use:     "login",
+	Short:   "Sign in with your Zebracat account (same as `zebracat auth login`)",
+	Long:    loginLong,
+	Example: loginExample,
+	Args:    cobra.NoArgs,
+	RunE:    func(cmd *cobra.Command, args []string) error { return runLogin() },
 }
 
 func init() {
-	loginCmd.Hidden = true // the same as `auth login`, kept for old scripts (G8)
+	addLoginFlags(loginCmd)
 	rootCmd.AddCommand(createCmd, loginCmd)
 }

@@ -172,7 +172,7 @@ var doctorCmd = &cobra.Command{
 			if auth["signed_in"] == true {
 				ui.Success("Signed in (%v) as %v", auth["mode"], auth["email"])
 			} else if _, failed := auth["error"]; !failed {
-				ui.Warn("Not signed in — run `zebracat auth login`")
+				ui.Warn("Not signed in — run `zebracat login`")
 			}
 			if len(problems) == 0 {
 				ui.Success("All good.")

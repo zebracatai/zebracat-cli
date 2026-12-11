@@ -1,5 +1,36 @@
 # Changelog
 
+## v0.9.0 (unreleased)
+
+### Added
+- **Sign in with your Zebracat account:** `zebracat login` opens the browser, you press
+  Allow, and the CLI is signed in. Videos then spend your **plan's credit**, the same as
+  on zebracat.ai (an API key keeps spending the API dollar balance). OAuth 2.1 with PKCE
+  against the API's own sign-in server, the one Claude and ChatGPT connect through.
+  - On SSH or a machine with no display (or `--no-browser`) the CLI prints a link to open
+    on any device and asks for the code that page shows.
+  - The sign-in is renewed on its own before it runs out. Parallel runs share one renewal
+    (a lock file): the server revokes a sign-in whose refresh token is used twice, so
+    eight agents starting at once can't sign you out.
+  - It is only sent to the server it was made for: a DEV sign-in never goes to PROD.
+  - `zebracat logout` revokes it on the server, then removes it here.
+- **`zebracat whoami`** (and `zebracat logout`) at the top level: email, plan, when it
+  renews, plan credit left (`480 of 600`), API $ balance, and which of the two this
+  sign-in spends. JSON adds `auth` (`account`|`api_key`) and `billing`
+  (`plan_credit`|`api_dollar_balance`); `auth status` says the same without a network call.
+- **Homebrew:** `brew install zebracatai/tap/zebracat` (macOS, Linux), with shell
+  completions; the release writes the formula from its own `checksums.txt`
+  (`tools/brewformula`). `zebracat update` on a Homebrew copy says `brew upgrade zebracat`.
+- README: Homebrew, PowerShell (`irm … | iex`) and `npx @zebracat/cli` install lines.
+- `docs/RELEASING.md`: the release steps, the tap and the checks after a release.
+
+### Changed
+- `zebracat login` / `auth login` at a terminal signs in with the account. A key given
+  any way (`--api-key`, `--with-api-key`, piped on stdin, or no terminal) keeps the key
+  login exactly as before, and `ZEBRACAT_API_KEY` still wins over anything stored.
+- Signed in with the account, a refused token says the sign-in ended (`signed_out`, run
+  `zebracat login`), and out of credit points at the plan upgrade page, not API credit.
+
 ## v0.8.0 (2026-12-08)
 
 ### Added

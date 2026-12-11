@@ -19,7 +19,10 @@ billing. Module: `github.com/zebracatai/zebracat-cli`.
   everything else (`insufficient_funds`, `rate_limited`, `conflict`, `not_found`, `engine`,
   `unavailable`) → 1. `video generate`/`swap` without `--yes` off a terminal → 2 `confirmation_required`; `swap`
   without `--consent` → 2 `consent_required`.
-- **Auth**: API key only — `ZEBRACAT_API_KEY` (env) or `zebracat auth login` (paste a key).
+- **Auth**: `ZEBRACAT_API_KEY` (env; wins over everything stored, spends the API $ balance), or
+  the person's `zebracat login` (account sign-in, OAuth 2.1 + PKCE, spends the plan's credit;
+  `--no-browser` pastes a code on SSH). A piped key or `--with-api-key` keeps the key login.
+  `zebracat whoami` → `auth` (`account`|`api_key`) and `billing` (`plan_credit`|`api_dollar_balance`).
 - **Long jobs**: pass `--wait`, or submit and poll `zebracat video status <task_id>` (`.phase`).
   A wait stops at `plan_ready` (plan-only), `needs_input`, or `completed`/`failed`/`cancelled`.
 - **Money**: `--dry-run` quotes without spending; every paid POST sends an `Idempotency-Key`
@@ -48,6 +51,7 @@ Full module map and traces: `docs/ARCHITECTURE.md`.
 main.go                     # entrypoint -> cmd.Execute()
 cmd/                        # cobra commands (root, auth, video, video_create, plan, swap, catalog, assets, …)
 internal/client/            # HTTP client, typed API errors, enums_gen.go, server capabilities
+internal/auth/              # account sign-in: discovery, registration, PKCE, loopback/paste, refresh (locked), revoke
 internal/openapi/           # checked-in OpenAPI copy (openapi.json), enum extraction, enumgen
 internal/videos/            # v2 task lifecycle: fetch (v1 fallback), phases, wait, plan/quote text
 internal/apitest/           # test-only fake API serving the OpenAPI examples
@@ -87,6 +91,8 @@ make openapi    # refresh openapi.json from $(API)/docs/openapi.json, then gener
   (GitHub OIDC, no token or OTP), so bump `npm/package.json` to the same version before tagging:
   the job refuses a mismatch, because `npm/install.js` downloads the release named after it.
   Re-publish an existing release: `gh workflow run release.yml -f tag=vX.Y.Z`.
+  The same workflow writes the Homebrew formula (`tools/brewformula`) and pushes it to
+  `zebracatai/homebrew-tap` when the `HOMEBREW_TAP_TOKEN` secret is set. Full steps: `docs/RELEASING.md`.
 - Keep deps minimal — `spf13/cobra` plus charmbracelet (bubbletea/bubbles/lipgloss) for the TUI.
 
 ## Conventions
