@@ -44,7 +44,6 @@ var (
 	stLabel   = lipgloss.NewStyle().Foreground(cAccent).Bold(true)
 	stHead    = lipgloss.NewStyle().Foreground(cAccent).Bold(true)
 	stBox     = lipgloss.NewStyle().Border(lipgloss.RoundedBorder()).BorderForeground(cAccent).Padding(0, 1)
-	stAsk     = lipgloss.NewStyle().Border(lipgloss.RoundedBorder()).BorderForeground(cAccent).Padding(0, 1)
 )
 
 // bigMark is the real logo (squanchy public/logo.svg), rasterised: 17×10 cells.

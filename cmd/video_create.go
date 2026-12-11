@@ -573,13 +573,6 @@ func warnUnknown(flag, got, key string) {
 	}
 }
 
-// enumUsage is the exit-2 error for a value outside the schema's enum.
-func enumUsage(flag, got, key string) *clierr.Error {
-	e := clierr.Usage("%s %q is not one of: %s", flag, got, strings.Join(client.Enum(key), ", "))
-	e.Code = "invalid_choice"
-	return e
-}
-
 func printCreatedHuman(created map[string]any, taskID string) {
 	ui.Success("Submitted. task_id=%s", taskID)
 	if p := videos.Phase(created); p != "" {

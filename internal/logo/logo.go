@@ -81,40 +81,6 @@ func Render(cols, rows int, solid bool) []string {
 // Period is the stripe spacing in viewBox units.
 const Period = 4.23
 
-// Striped draws the logo rows tall with the stripe period at exactly 2 cells, so
-// every stripe is one full column and every gap one empty column.
-//
-// The SVG is symmetric about its centre stripe (x≈18.1), so the left half is
-// rendered and mirrored: sampling can't make the two ears differ.
-func Striped(rows int) []string {
-	sw := Period / 4
-	cols := 17 // 9 stripes + 8 gaps; the centre stripe is column 8
-	half := render(cols, rows, sw, Height/float64(rows*2), false)
-	out := make([]string, rows)
-	for r, line := range half {
-		cells := []rune(line)
-		for len(cells) < cols {
-			cells = append(cells, ' ')
-		}
-		for c := cols/2 + 1; c < cols; c++ {
-			cells[c] = mirror(cells[cols-1-c])
-		}
-		out[r] = strings.TrimRight(string(cells), " ")
-	}
-	return out
-}
-
-// mirror flips a quadrant character left↔right.
-func mirror(r rune) rune {
-	for i, q := range quadrants {
-		if []rune(q)[0] == r {
-			m := (i&1)<<1 | (i&2)>>1 | (i&4)<<1 | (i&8)>>1
-			return []rune(quadrants[m])[0]
-		}
-	}
-	return r
-}
-
 func render(cols, rows int, sw, sh float64, solid bool) []string {
 	const ss = 6 // samples per sub-pixel edge
 	out := make([]string, rows)
