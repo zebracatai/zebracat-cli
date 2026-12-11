@@ -7,6 +7,11 @@
 [![Release](https://img.shields.io/github/v/release/zebracatai/zebracat-cli?color=7c3aed)](https://github.com/zebracatai/zebracat-cli/releases)
 [![Go](https://img.shields.io/badge/go-1.24+-7c3aed)](https://go.dev)
 [![License](https://img.shields.io/badge/license-MIT-7c3aed)](LICENSE)
+[![GitHub stars](https://img.shields.io/github/stars/zebracatai/zebracat-cli?style=flat&color=7c3aed)](https://github.com/zebracatai/zebracat-cli/stargazers)
+
+<img src="docs/demo.gif" alt="Four short videos made with Zebracat: a product close-up, an anime-style animation, a street interview and a cinematic scene" width="688">
+
+<sub>Example videos made with Zebracat.</sub>
 
 </div>
 
