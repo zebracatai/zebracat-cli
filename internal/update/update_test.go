@@ -207,7 +207,9 @@ func TestMethodOfLinuxPackages(t *testing.T) {
 		if got := methodOf("/usr/local/bin/zebracat", exists); got != "binary" {
 			t.Errorf("%v: /usr/local/bin copy = %s, want binary", files, got)
 		}
-		if c := upgradeCommand(want, "arm64"); c == "zebracat update" || !strings.Contains(c, "zebracat_linux_arm64") {
+		// Download, then install the local file: pacman given a URL also wants a .sig.
+		if c := upgradeCommand(want, "arm64"); !strings.HasPrefix(c, "curl -fsSLO https://github.com/zebracatai/zebracat-cli/releases/latest/download/zebracat_linux_arm64.") ||
+			!strings.Contains(c, " zebracat_linux_arm64.") {
 			t.Errorf("%s upgrade command %q", want, c)
 		}
 	}

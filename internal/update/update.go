@@ -230,11 +230,12 @@ func upgradeCommand(method, arch string) string {
 	case "deb":
 		return "curl -fsSLO " + pkg + ".deb && sudo dpkg -i zebracat_linux_" + arch + ".deb"
 	case "rpm":
-		return "sudo rpm -U --nosignature " + pkg + ".rpm"
+		return "curl -fsSLO " + pkg + ".rpm && sudo rpm -U --nosignature zebracat_linux_" + arch + ".rpm"
 	case "apk":
 		return "curl -fsSLO " + pkg + ".apk && sudo apk add --allow-untrusted zebracat_linux_" + arch + ".apk"
 	case "pacman":
-		return "sudo pacman -U " + pkg + ".pkg.tar.zst"
+		// Not `pacman -U <url>`: given a URL, pacman also fetches <url>.sig, which we don't publish.
+		return "curl -fsSLO " + pkg + ".pkg.tar.zst && sudo pacman -U zebracat_linux_" + arch + ".pkg.tar.zst"
 	}
 	return "zebracat update"
 }
