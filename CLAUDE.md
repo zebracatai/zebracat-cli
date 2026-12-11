@@ -92,7 +92,7 @@ make openapi    # refresh openapi.json from $(API)/docs/openapi.json, then gener
   the job refuses a mismatch, because `npm/install.js` downloads the release named after it.
   Re-publish an existing release: `gh workflow run release.yml -f tag=vX.Y.Z`.
   The same workflow writes the Homebrew formula (`tools/brewformula`) and pushes it to
-  `zebracatai/homebrew-tap` when the `HOMEBREW_TAP_TOKEN` secret is set. Full steps: `docs/RELEASING.md`.
+  `zebracatai/homebrew-tap` over SSH with the `HOMEBREW_TAP_SSH_KEY` deploy key. Full steps: `docs/RELEASING.md`.
 - Keep deps minimal — `spf13/cobra` plus charmbracelet (bubbletea/bubbles/lipgloss) for the TUI.
 
 ## Conventions
