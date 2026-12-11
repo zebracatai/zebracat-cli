@@ -45,6 +45,10 @@ jobs:
           args: release --clean
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # vX.Y.Z goes out on the commit its vX.Y.Z-rc.N was tested on. With two tags on
+          # one commit goreleaser would pick the rc (git sorts "-rc.1" after "") and upload
+          # into the rc's release; the pushed tag is the one to release.
+          GORELEASER_CURRENT_TAG: ${{ github.ref_name }}
       # Signed provenance for every file the installers download. Anyone can check
       # an archive was built by this workflow from this repo:
       #   gh attestation verify zebracat_linux_amd64.tar.gz --repo zebracatai/zebracat-cli
