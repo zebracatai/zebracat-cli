@@ -97,13 +97,6 @@ func PrintErrorEnvelope(env any) {
 	_, _ = os.Stderr.Write(buf.Bytes())
 }
 
-// PrintError writes a plain error envelope (code, message, hint) to stderr.
-func PrintError(code, message, hint string) {
-	e := clierr.API("%s", message)
-	e.Code, e.Hint = code, hint
-	PrintErrorEnvelope(e.Envelope())
-}
-
 // PrintHumanError writes an error for a person on a terminal: "✗ message",
 // then the hint, the offending field and its allowed values, the docs link and
 // the request id, each on its own line. Agents and pipes get the JSON envelope.

@@ -573,26 +573,6 @@ func render(title string, data any) string {
 
 func isTerminal(s string) bool { return videos.IsTerminal(map[string]any{"status": s}) }
 
-// bestLink turns a status payload into a human link: the rendered MP4 if there
-// is one, else the studio project page (never the raw video.json).
-func bestLink(m map[string]any) string {
-	if u, _ := m["video_url"].(string); strings.HasSuffix(u, ".mp4") {
-		return u
-	}
-	switch v := m["project_id"].(type) {
-	case float64:
-		return "https://studio.zebracat.ai/storyboard/" + strconv.FormatInt(int64(v), 10)
-	case string:
-		if v != "" {
-			return "https://studio.zebracat.ai/storyboard/" + v
-		}
-	}
-	if u, _ := m["video_url"].(string); u != "" {
-		return u
-	}
-	return "(no link)"
-}
-
 // fmtCredits prints a credit count with thousands separators (and ≤1 decimal).
 func fmtCredits(f float64) string {
 	if f == float64(int64(f)) {
