@@ -78,6 +78,12 @@ jobs:
           case "$TAG" in v[0-9]*.[0-9]*.[0-9]*) ;; *) echo "not a release tag: $TAG" >&2; exit 1 ;; esac
           want="${TAG#v}"
           have="$(node -p "require('./package.json').version")"
+          # A pre-release tag (v0.9.0-rc.1) on a commit whose package.json says the
+          # coming release (0.9.0) publishes as 0.9.0-rc.1, so install.js fetches the rc.
+          if [ "$have" = "${want%%-*}" ] && [ "$have" != "$want" ]; then
+            npm version --no-git-tag-version "$want"
+            have="$want"
+          fi
           if [ "$have" != "$want" ]; then
             echo "npm/package.json is $have but the tag is $TAG: install.js downloads the release named after this version, so they must match." >&2
             exit 1

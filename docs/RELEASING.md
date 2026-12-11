@@ -30,14 +30,13 @@ What one tag publishes (`.github/workflows/release.yml`):
 2. `make fmt vet test`, `node --test npm/test/install.test.js`; PR, CI green on Linux,
    macOS and Windows (CI runs `install.sh` and `install.ps1` against a fake release).
 3. Merge to `main` (owner's OK).
-4. **Staging first:** set `npm/package.json` to `X.Y.Z-rc.1` on `main` (or tag a commit
-   whose package.json says so), then
-   `git tag vX.Y.Z-rc.1 && git push origin vX.Y.Z-rc.1`. Check it:
+4. **Staging first:** `git tag vX.Y.Z-rc.1 && git push origin vX.Y.Z-rc.1` on the same
+   commit (package.json stays `X.Y.Z`; the npm job publishes it as `X.Y.Z-rc.1`). Check it:
    - `curl -fsSL https://cli.zebracat.ai | ZEBRACAT_INSTALL_VERSION=vX.Y.Z-rc.1 bash && zebracat version`
    - `npx @zebracat/cli@next version`
    - `zebracat login` → Allow → `zebracat whoami` shows the plan and credit left
      (against DEV: `ZEBRACAT_BASE_URL=https://bc-dev.zebracat.ai`).
-5. **Release:** package.json back to `X.Y.Z`, then `git tag vX.Y.Z && git push origin vX.Y.Z`.
+5. **Release:** `git tag vX.Y.Z && git push origin vX.Y.Z` on the same commit.
 6. After the run (all three jobs green):
    - `gh release view vX.Y.Z` lists the six archives and `checksums.txt`.
    - `npm view @zebracat/cli version` is `X.Y.Z`.
