@@ -41,14 +41,15 @@ terminal, your CI pipeline, or an AI coding agent. JSON in, JSON out.
 | Debian, Ubuntu (.deb) | `curl -LO https://github.com/zebracatai/zebracat-cli/releases/latest/download/zebracat_linux_amd64.deb && sudo dpkg -i zebracat_linux_amd64.deb` | the same line again |
 | Fedora, RHEL, openSUSE (.rpm) | `sudo dnf install https://github.com/zebracatai/zebracat-cli/releases/latest/download/zebracat_linux_amd64.rpm` | the same line again |
 | Alpine (.apk) | `curl -LO https://github.com/zebracatai/zebracat-cli/releases/latest/download/zebracat_linux_amd64.apk && sudo apk add --allow-untrusted zebracat_linux_amd64.apk` | the same line again |
-| Arch, Manjaro (.pkg.tar.zst) | `sudo pacman -U https://github.com/zebracatai/zebracat-cli/releases/latest/download/zebracat_linux_amd64.pkg.tar.zst` | the same line again |
+| Arch, Manjaro (.pkg.tar.zst) | `curl -LO https://github.com/zebracatai/zebracat-cli/releases/latest/download/zebracat_linux_amd64.pkg.tar.zst && sudo pacman -U zebracat_linux_amd64.pkg.tar.zst` | the same line again |
 | Docker (amd64, arm64) | `docker run --rm -e ZEBRACAT_API_KEY ghcr.io/zebracatai/zebracat video list` | `docker pull ghcr.io/zebracatai/zebracat` |
 | Go 1.24+ | `go install github.com/zebracatai/zebracat-cli@latest` (the binary is named `zebracat-cli`) | the same line again |
 | Any OS, by hand | a `zebracat_<os>_<arch>` archive from [Releases](https://github.com/zebracatai/zebracat-cli/releases/latest) | `zebracat update` |
 
 On ARM Linux replace `amd64` with `arm64` in the package links. The `.rpm` and `.apk`
 packages are not signed yet: `dnf` installs them with a warning, `apk` needs
-`--allow-untrusted`, and plain `rpm -i` needs `--nosignature`; each package's sum is in
+`--allow-untrusted`, plain `rpm -i` needs `--nosignature`, and `pacman -U` takes the
+downloaded file (given the URL it also looks for a `.sig`); each package's sum is in
 the release's `checksums.txt` and its build provenance is attested
 (`gh attestation verify <file> --repo zebracatai/zebracat-cli`).
 

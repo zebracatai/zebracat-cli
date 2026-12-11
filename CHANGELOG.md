@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### Fixed
+- Arch install line and the `zebracat update` hint for Arch and rpm copies: download the
+  package, then install the file (`pacman -U <url>` also fetches a `.sig` we don't publish).
+
 ## v0.9.1 (2026-12-11)
 
 ### Added
