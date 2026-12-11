@@ -33,8 +33,17 @@ terminal, your CI pipeline, or an AI coding agent. JSON in, JSON out.
 # macOS / Linux / WSL — one line, no dependencies
 curl -fsSL https://cli.zebracat.ai | bash
 
+# Homebrew (macOS, Linux) — `brew upgrade zebracat` updates it
+brew install zebracatai/tap/zebracat
+
+# Windows (PowerShell 5.1 or 7+)
+irm https://raw.githubusercontent.com/zebracatai/zebracat-cli/main/install.ps1 | iex
+
+# no install at all: run it once through npx (Node.js 18+; fetches the right binary)
+npx @zebracat/cli login
+
 # pin a specific version
-curl -fsSL https://cli.zebracat.ai | ZEBRACAT_INSTALL_VERSION=v0.8.0 bash
+curl -fsSL https://cli.zebracat.ai | ZEBRACAT_INSTALL_VERSION=v0.9.0 bash
 
 # or with npm (Node.js 18+; macOS, Linux, Windows)
 npm install -g @zebracat/cli
@@ -170,23 +179,31 @@ Every older command below keeps working unchanged.
 
 ## Authentication
 
-The CLI uses the **public API**, which authenticates with an **API key** (billed
-pay-as-you-go from your API dollar balance). Create one at
-[studio.zebracat.ai/developers](https://studio.zebracat.ai/developers).
+Two ways in, and `zebracat whoami` always says which one pays:
+
+| Sign-in | How | Videos spend |
+|---|---|---|
+| **Your Zebracat account** | `zebracat login` — the browser asks you to Allow | your **plan's credit**, the same as on zebracat.ai |
+| **An API key** | `ZEBRACAT_API_KEY`, or `zebracat login --with-api-key` | the **API dollar balance** (pay-as-you-go; keys at [studio.zebracat.ai/developers](https://studio.zebracat.ai/developers)) |
 
 ```bash
-zebracat login                 # paste your API key (stored at ~/.zebracat, 0600)
+zebracat login                 # sign in with your account (browser, then Allow)
+zebracat login --no-browser    # SSH / no display: open the link on any device, paste the code
+zebracat whoami                # account, plan, plan credit left, API $ balance, what pays
+zebracat logout                # revokes the sign-in on the server and removes it here
+
+zebracat login --with-api-key  # paste an API key instead (hidden)
+echo "$KEY" | zebracat login   # piped key (CI), checked before it is saved
 export ZEBRACAT_API_KEY=sk-…   # …or just set the env var (CI/agents)
-zebracat auth status           # am I logged in?
-zebracat auth whoami           # account + balances
+zebracat auth status           # how am I signed in? (no network call)
 ```
 
-With `ZEBRACAT_API_KEY` set, nothing reads the terminal — the CLI is non-interactive
-by default, which is what scripts and agents should use.
-
-> The **CLI is API-key only**. The **MCP server** (for editors/agents) accepts
-> *either* an API key *or* OAuth sign-in (which bills your plan credits) — see the
-> MCP docs.
+The sign-in is stored in `~/.zebracat/credentials.json` (readable only by you). It is
+renewed on its own before it runs out (parallel runs share one renewal), it is only ever
+sent to the server it was made for, and one sign-in is kept at a time: signing in one
+way replaces the other. `ZEBRACAT_API_KEY` wins over a stored sign-in, so with it set
+nothing reads the terminal — the CLI is non-interactive by default, which is what
+scripts and agents should use.
 
 ## Quick start
 
@@ -384,10 +401,13 @@ zebracat post schedule            Post a video now or at a time (posts publicly:
 zebracat account pricing          Show pay-as-you-go pricing
 zebracat account show             Show your account, plan and credit balances
 zebracat account usage            Show API usage: per key, or every charge with --detail
-zebracat auth login               Log in with your Zebracat API key
-zebracat auth logout              Remove stored credentials
-zebracat auth status              Show whether a key is set (no network call; whoami checks it)
-zebracat auth whoami              Show the logged-in account and balances
+zebracat auth login               Sign in with your Zebracat account (or an API key)
+zebracat auth logout              Sign out: revoke the account sign-in and remove stored credentials
+zebracat auth status              Show how this CLI is signed in (no network call; whoami checks it)
+zebracat auth whoami              Show the signed-in account, its plan, credit left and what pays
+zebracat login                    Sign in with your Zebracat account (same as `zebracat auth login`)
+zebracat logout                   Sign out (same as `zebracat auth logout`)
+zebracat whoami                   Show your account, plan and credit left (same as `zebracat auth whoami`)
 
 # Webhooks
 zebracat webhook create           Create a webhook

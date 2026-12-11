@@ -29,7 +29,11 @@ const { spawnSync } = require("child_process");
 const REPO = "zebracatai/zebracat-cli";
 const VERSION = require("./package.json").version; // release tag = v<version>
 const TAG = `v${VERSION}`;
-const RELEASES = `https://github.com/${REPO}/releases/download/${TAG}`;
+// ZEBRACAT_RELEASES_URL: the releases host, as for install.sh (default
+// https://github.com; a local copy of a release for the install checks).
+let GH = process.env.ZEBRACAT_RELEASES_URL || "https://github.com";
+while (GH.endsWith("/")) GH = GH.slice(0, -1);
+const RELEASES = `${GH}/${REPO}/releases/download/${TAG}`;
 const BIN_DIR = path.join(__dirname, "bin");
 const TIMEOUT_MS = 60000;
 
@@ -275,7 +279,7 @@ async function ensureBinary({ quiet = false, base = RELEASES, binDir = BIN_DIR, 
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 
-  if (!quiet) purple(`✓ Checksum verified. Zebracat CLI ready. Run: zebracat auth login`);
+  if (!quiet) purple(`✓ Checksum verified. Zebracat CLI ready. Run: zebracat login`);
   return finalPath;
 }
 

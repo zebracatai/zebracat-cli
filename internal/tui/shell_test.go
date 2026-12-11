@@ -96,7 +96,7 @@ func TestServerErrorsKeepTheServersWords(t *testing.T) {
 	}{
 		{"m429", []string{"✗ You have reached today's plan limit.", "⎿ Try again tomorrow."}, []string{"Wait a minute", "Too many requests"}, false},
 		{"m429bare", []string{"✗ Request was throttled.", "⎿ Try again in 30 s."}, []string{"Wait a minute", "API error"}, false},
-		{"m403", []string{"✗ You do not have permission to perform this action.", "isn't allowed to do this"}, []string{"rejected", "auth login"}, false},
+		{"m403", []string{"✗ You do not have permission to perform this action.", "isn't allowed to do this"}, []string{"rejected", "zebracat login"}, false},
 		{"m500html", []string{"✗ Zebracat is having trouble right now.\n", "⎿ Try again in a minute. Request id: req_stub123."}, []string{"base URL", "non-JSON", "HTTP 502", "minute. Try again"}, false},
 		{"m500bare", []string{"✗ Zebracat is having trouble right now.\n", "Request id: req_stub123."}, []string{"API error", "Oops"}, false},
 		{"m500", []string{"✗ Something went wrong on our side.", "Try again in a minute.", "Request id: req_stub123."}, nil, false},

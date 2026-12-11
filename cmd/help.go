@@ -114,6 +114,8 @@ var commandTable = []struct {
 	{Command: "account", Group: "account"},
 	{Command: "auth", Group: "account"},
 	{Command: "login", Group: "account"},
+	{Command: "logout", Group: "account"},
+	{Command: "whoami", Group: "account"},
 
 	// Webhooks
 	{Command: "webhook", Group: "webhooks"},

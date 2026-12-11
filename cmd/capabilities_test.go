@@ -14,10 +14,13 @@ import (
 // cliOnly are the commands with no API capability behind them, and why.
 var cliOnly = map[string]string{
 	"chat":        "the interactive conversation (it uses the Videos routes)",
-	"auth login":  "stores a key on this computer",
-	"auth logout": "removes the stored key",
-	"auth status": "reads the stored key",
-	"auth whoami": "which account the stored key belongs to",
+	"auth login":  "signs in on this computer (account or key)",
+	"auth logout": "removes the stored sign-in",
+	"auth status": "reads the stored sign-in",
+	"auth whoami": "which account the stored sign-in belongs to",
+	"login":       "the same as auth login",
+	"logout":      "the same as auth logout",
+	"whoami":      "the same as auth whoami",
 	"config set":  "local settings",
 	"config list": "local settings",
 	"doctor":      "checks this install",

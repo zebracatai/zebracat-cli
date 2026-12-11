@@ -11,7 +11,7 @@
 #
 # Env overrides:
 #   ZEBRACAT_BIN_DIR          install dir (default: ~/.local/bin)
-#   ZEBRACAT_INSTALL_VERSION  pin a release tag (e.g. v0.8.0; default: latest)
+#   ZEBRACAT_INSTALL_VERSION  pin a release tag (e.g. v0.9.0; default: latest)
 #   ZEBRACAT_RELEASES_URL     releases host (default: https://github.com; for tests)
 set -eu
 
@@ -102,4 +102,4 @@ case ":$PATH:" in
   *) printf '\033[33m!\033[0m Add %s to your PATH:\n    export PATH="%s:$PATH"\n' "$BIN_DIR" "$BIN_DIR" ;;
 esac
 "$BIN_DIR/$BIN" version || true
-purple "Run 'zebracat auth login' to get started."
+purple "Run 'zebracat login' to get started."

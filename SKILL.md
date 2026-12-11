@@ -24,9 +24,11 @@ metadata:
 
 1. Is the CLI installed? `zebracat version` (exit 0 = yes). If not:
    `curl -fsSL https://raw.githubusercontent.com/zebracatai/zebracat-cli/main/install.sh | bash`
-2. Are we authenticated? `zebracat auth status`. The CLI uses an API key: ensure
-   `ZEBRACAT_API_KEY` is set (paid from the API dollar balance). Otherwise stop and ask
-   the user for a key (https://studio.zebracat.ai/developers).
+2. Are we authenticated? `zebracat auth status`. `auth` is `account` (the person ran
+   `zebracat login`; videos spend the plan's credit) or `api_key` (`ZEBRACAT_API_KEY`;
+   paid from the API dollar balance); `zebracat whoami` shows the balance that pays. Otherwise stop and ask
+   the user to run `zebracat login` themselves (it opens their browser), or for a key
+   (https://studio.zebracat.ai/developers). Never run `zebracat login` for them unasked.
 
 ## Make a video: plan first, one command (preferred)
 
@@ -113,7 +115,7 @@ zebracat account show                                    # balances
 - Parse stdout as JSON; **don't** add `--human`. Errors are JSON on stderr:
   `{"error":{code,message,hint,type,retryable,request_id}}`.
 - Exit codes: `2` → fix the arguments (or `confirmation_required`: ask the user);
-  `3` → tell the user to set a valid API key; `1` with `type: insufficient_funds` → show
+  `3` → ask the user to run `zebracat login` (code `signed_out`: the sign-in ended) or set a valid API key; `1` with `type: insufficient_funds` → show
   the `hint` verbatim (it says where to top up); `1` with `retryable: true` → wait and
   retry; `4` → the job is still running, poll later with `zebracat video status`.
 - Tell the user the quote before any paid step (`video generate`, `swap`); `video clone`

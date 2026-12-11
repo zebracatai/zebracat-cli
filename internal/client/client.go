@@ -1,7 +1,10 @@
 // Package client is the thin HTTP layer over the Zebracat public API.
 //
-// Auth is an API key, sent as X-API-KEY, resolved in this order: --api-key
-// flag > ZEBRACAT_API_KEY env > the stored key (~/.zebracat/credentials.json).
+// Auth, in this order: --api-key flag > ZEBRACAT_API_KEY env > what
+// ~/.zebracat/credentials.json holds (an API key, or the account sign-in of
+// `zebracat login`). A key is sent as X-API-KEY and spends the API dollar
+// balance; the account sign-in is an OAuth bearer token and spends the plan's
+// credit, and it is refreshed before it runs out.
 package client
 
 import (
@@ -19,6 +22,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/zebracatai/zebracat-cli/internal/auth"
 	"github.com/zebracatai/zebracat-cli/internal/clierr"
 	"github.com/zebracatai/zebracat-cli/internal/config"
 	"github.com/zebracatai/zebracat-cli/internal/version"
@@ -30,10 +34,13 @@ type Client struct {
 	HTTP       *http.Client
 	creds      *config.Credentials
 	apiKeyFlag string
+	// ForceStored uses only the given credentials: ZEBRACAT_API_KEY is not
+	// read (login checks the sign-in it just saved).
+	ForceStored bool
 }
 
 // UserAgent names the CLI, its version and platform, e.g.
-// "zebracat-cli/0.8.0 (linux; amd64)".
+// "zebracat-cli/0.9.0 (linux; amd64)".
 func UserAgent() string {
 	return fmt.Sprintf("zebracat-cli/%s (%s; %s)", version.Version, runtime.GOOS, runtime.GOARCH)
 }
@@ -75,7 +82,7 @@ func (c *Client) apiKey() string {
 	if c.apiKeyFlag != "" {
 		return c.apiKeyFlag
 	}
-	if v := envAPIKey(); v != "" {
+	if v := envAPIKey(); v != "" && !c.ForceStored {
 		return v
 	}
 	if c.creds != nil {
@@ -84,23 +91,90 @@ func (c *Client) apiKey() string {
 	return ""
 }
 
-// IsAuthenticated reports whether an API key is available.
-func (c *Client) IsAuthenticated() bool { return c.apiKey() != "" }
+// sameBase compares two base URLs, ignoring a trailing slash and case.
+func sameBase(a, b string) bool {
+	return strings.EqualFold(strings.TrimRight(a, "/"), strings.TrimRight(b, "/"))
+}
 
-// AuthMode returns "api_key" or "none" for display.
+// account reports whether this run uses the stored account sign-in: no key
+// anywhere, and tokens issued for this very API.
+func (c *Client) account() bool {
+	return c.apiKey() == "" && c.creds.HasAccount() && sameBase(c.creds.BaseURL, c.BaseURL)
+}
+
+// IsAuthenticated reports whether an API key or an account sign-in is available.
+func (c *Client) IsAuthenticated() bool { return c.apiKey() != "" || c.account() }
+
+// AuthMode returns "api_key", "account" or "none" for display.
 func (c *Client) AuthMode() string {
-	if c.apiKey() != "" {
+	switch {
+	case c.apiKey() != "":
 		return "api_key"
+	case c.account():
+		return "account"
 	}
 	return "none"
 }
 
-func (c *Client) setAuth(req *http.Request) error {
+// Billing names the balance this run spends: "api_dollar_balance" for a key,
+// "plan_credit" for the account sign-in, "" when signed out.
+func (c *Client) Billing() string {
+	switch c.AuthMode() {
+	case "api_key":
+		return "api_dollar_balance"
+	case "account":
+		return "plan_credit"
+	}
+	return ""
+}
+
+// AccountBase is the API the stored account sign-in belongs to ("" when none).
+func (c *Client) AccountBase() string {
+	if c.creds.HasAccount() {
+		return c.creds.BaseURL
+	}
+	return ""
+}
+
+// signInEnded is the error for a sign-in the server no longer honours.
+func signInEnded(reason string) *clierr.Error {
+	e := clierr.Auth("your Zebracat sign-in has ended (%s)", reason)
+	e.Code = "signed_out"
+	e.Hint = "Run `zebracat login` to sign in again."
+	return e
+}
+
+func (c *Client) setAuth(ctx context.Context, req *http.Request) error {
 	if key := c.apiKey(); key != "" {
 		req.Header.Set("X-API-KEY", key)
 		return nil
 	}
+	if c.account() {
+		if auth.NeedsRefresh(c.creds) {
+			if err := c.refresh(ctx, false); err != nil {
+				return err
+			}
+		}
+		req.Header.Set("Authorization", "Bearer "+c.creds.AccessToken)
+		return nil
+	}
+	if c.creds.HasAccount() {
+		e := clierr.Auth("you are signed in to %s, not to %s", c.creds.BaseURL, c.BaseURL)
+		e.Code = "signed_in_elsewhere"
+		e.Hint = "Run `zebracat login` for this server, or drop --base-url / ZEBRACAT_BASE_URL."
+		return e
+	}
 	return clierr.Auth("not authenticated")
+}
+
+// refresh renews the account sign-in (see auth.Refresh).
+func (c *Client) refresh(ctx context.Context, force bool) error {
+	err := auth.Refresh(ctx, c.creds, force)
+	var re *auth.RefreshError
+	if errors.As(err, &re) {
+		return signInEnded(re.Reason)
+	}
+	return err
 }
 
 // RawBody is a request body sent as is, with its own content type.
@@ -121,8 +195,18 @@ func (c *Client) DoWith(ctx context.Context, method, path string, body any, head
 	if err != nil {
 		return nil, err
 	}
+	if resp.StatusCode == http.StatusUnauthorized && c.account() {
+		// The access token was refused before its time (revoked, or the
+		// server's clock disagrees): renew it once and try again.
+		if rerr := c.refresh(ctx, true); rerr != nil {
+			return raw, rerr
+		}
+		if raw, resp, err = c.doOnce(ctx, method, path, body, headers); err != nil {
+			return nil, err
+		}
+	}
 	if resp.StatusCode >= 400 {
-		return raw, apiError(resp.StatusCode, raw, resp.Header)
+		return raw, c.accountWords(apiError(resp.StatusCode, raw, resp.Header))
 	}
 	if out != nil && len(raw) > 0 {
 		if jerr := json.Unmarshal(raw, out); jerr != nil {
@@ -160,7 +244,7 @@ func (c *Client) doOnce(ctx context.Context, method, path string, body any, head
 	for k, v := range headers {
 		req.Header.Set(k, v)
 	}
-	if err := c.setAuth(req); err != nil {
+	if err := c.setAuth(ctx, req); err != nil {
 		return nil, nil, err
 	}
 	resp, err := c.HTTP.Do(req)
@@ -345,3 +429,22 @@ func parseRetryAfter(v string) time.Duration {
 	}
 	return 0
 }
+
+// accountWords rewrites the untyped key wording for an account sign-in: a
+// refused token is an ended sign-in, and running out of money means the plan's
+// credit, not the API balance (a typed server answer keeps its own words).
+func (c *Client) accountWords(e *clierr.Error) *clierr.Error {
+	if e == nil || !c.account() {
+		return e
+	}
+	switch {
+	case e.Code == "authentication_failed" && e.Message == "The API key was not accepted.":
+		return signInEnded("the server refused the token")
+	case e.Code == "insufficient_funds" && e.Hint == "Add API credit at "+KeysURL:
+		e.Hint = "Upgrade your plan or buy credits at " + UpgradeURL
+	}
+	return e
+}
+
+// UpgradeURL is where plan credit is added (the API's own UPGRADE_URL).
+const UpgradeURL = "https://studio.zebracat.ai/upgrade"

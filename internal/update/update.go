@@ -172,7 +172,7 @@ func Check(current string) func() string {
 	}
 }
 
-// Method is how this binary was installed: "npm", "go" or "binary".
+// Method is how this binary was installed: "npm", "brew", "go" or "binary".
 func Method() string { return methodOf(CurrentPath()) }
 
 func methodOf(exe string) string {
@@ -180,6 +180,8 @@ func methodOf(exe string) string {
 	switch {
 	case strings.Contains(p, "/node_modules/"):
 		return "npm"
+	case strings.Contains(p, "/Cellar/zebracat/"): // Homebrew, macOS and Linux
+		return "brew"
 	case filepath.Base(p) == "zebracat-cli":
 		return "go"
 	}
@@ -191,6 +193,8 @@ func UpgradeCommand() string {
 	switch Method() {
 	case "npm":
 		return "npm install -g @zebracat/cli@latest"
+	case "brew":
+		return "brew upgrade zebracat"
 	case "go":
 		return "go install github.com/zebracatai/zebracat-cli@latest"
 	}
@@ -233,7 +237,7 @@ func (e *ErrManaged) Error() string {
 
 // Apply downloads the release `tag` for this OS/arch, checks it against the
 // release's checksums.txt, and replaces the running executable in place.
-// Linux/macOS only; an npm or go install is left to its package manager.
+// Linux/macOS only; an npm, Homebrew or go install is left to its package manager.
 // It returns the path it replaced, to relaunch.
 func Apply(ctx context.Context, tag string) (string, error) {
 	if m := Method(); m != "binary" {

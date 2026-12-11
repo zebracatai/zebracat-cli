@@ -35,8 +35,9 @@ var rootCmd = &cobra.Command{
 Create AI videos, manage projects, and drive Zebracat from scripts and agents.
 Run zebracat with no arguments to open the conversation.
 
-Auth: an API key, billed pay-as-you-go from your API balance. Set
-ZEBRACAT_API_KEY, or run "zebracat auth login" once to save one.
+Sign in: "zebracat login" signs in with your Zebracat account (videos spend
+your plan's credit). Or an API key, billed pay-as-you-go from your API balance:
+set ZEBRACAT_API_KEY. "zebracat whoami" shows your plan and credit left.
 
 Output: tables for people in a terminal, JSON when piped or scripted. Force one
 with --human or --json. "zebracat commands --json" lists every command for agents.`,

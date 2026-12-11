@@ -3,7 +3,7 @@
 // Files live under ~/.zebracat/ :
 //
 //	config.json       — { base_url, mcp_url, output }
-//	credentials.json  — { api_key } (older versions also wrote OAuth tokens; they are ignored)
+//	credentials.json  — { api_key } or the account sign-in's OAuth tokens (0600)
 //
 // Environment variables override files: ZEBRACAT_API_KEY, ZEBRACAT_BASE_URL,
 // ZEBRACAT_OUTPUT. With ZEBRACAT_API_KEY set, nothing reads the TTY — the CLI is
@@ -11,7 +11,9 @@
 package config
 
 import (
+	"context"
 	"encoding/json"
+	"errors"
 	"os"
 	"path/filepath"
 	"time"
@@ -33,13 +35,25 @@ type Settings struct {
 type Credentials struct {
 	// API key path (pay-as-you-go, billed from api_dollar_balance).
 	APIKey string `json:"api_key,omitempty"`
-	// OAuth fields from older versions: no longer used to sign in, kept so a
-	// login or logout can clear them from an old file.
-	AccessToken  string    `json:"access_token,omitempty"`
-	RefreshToken string    `json:"refresh_token,omitempty"`
-	TokenType    string    `json:"token_type,omitempty"`
-	ExpiresAt    time.Time `json:"expires_at,omitempty"`
-	ClientID     string    `json:"client_id,omitempty"`
+	// Account sign-in (`zebracat login`, OAuth): billed from the plan's credit.
+	// One sign-in at a time: saving one kind clears the other.
+	AccessToken        string    `json:"access_token,omitempty"`
+	RefreshToken       string    `json:"refresh_token,omitempty"`
+	TokenType          string    `json:"token_type,omitempty"`
+	ExpiresAt          time.Time `json:"expires_at,omitempty"`
+	ClientID           string    `json:"client_id,omitempty"`
+	Scope              string    `json:"scope,omitempty"`
+	TokenEndpoint      string    `json:"token_endpoint,omitempty"`
+	RevocationEndpoint string    `json:"revocation_endpoint,omitempty"`
+	// BaseURL is the API the tokens were issued for: they are never sent to
+	// another one (a DEV sign-in stays on DEV).
+	BaseURL string `json:"base_url,omitempty"`
+}
+
+// HasAccount reports whether the file holds an account sign-in (older
+// versions wrote OAuth tokens without a base URL; those are not used).
+func (c *Credentials) HasAccount() bool {
+	return c != nil && c.AccessToken != "" && c.RefreshToken != "" && c.BaseURL != "" && c.TokenEndpoint != ""
 }
 
 // Dir returns ~/.zebracat, creating it if needed.
@@ -174,4 +188,37 @@ func ResolveOutput(s *Settings) string {
 		return s.Output
 	}
 	return "json"
+}
+
+// lockStale: a lock file older than this was left by a run that died.
+const lockStale = 30 * time.Second
+
+// LockCredentials takes ~/.zebracat/credentials.lock (created exclusively, so
+// it works the same on every OS). It waits for another holder until ctx ends;
+// a lock older than 30 s is taken over. The returned func releases it.
+func LockCredentials(ctx context.Context) (func(), error) {
+	dir, err := Dir()
+	if err != nil {
+		return nil, err
+	}
+	path := filepath.Join(dir, "credentials.lock")
+	for {
+		f, err := os.OpenFile(path, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o600)
+		if err == nil {
+			f.Close()
+			return func() { _ = os.Remove(path) }, nil
+		}
+		if !errors.Is(err, os.ErrExist) {
+			return nil, err
+		}
+		if st, serr := os.Stat(path); serr == nil && time.Since(st.ModTime()) > lockStale {
+			_ = os.Remove(path)
+			continue
+		}
+		select {
+		case <-ctx.Done():
+			return nil, ctx.Err()
+		case <-time.After(50 * time.Millisecond):
+		}
+	}
 }

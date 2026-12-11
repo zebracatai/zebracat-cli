@@ -252,6 +252,18 @@
     "needs_yes": false
   },
   {
+    "name": "login",
+    "group": "account",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "logout",
+    "group": "account",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
     "name": "media avatar-talk",
     "group": "media",
     "paid": true,
@@ -716,6 +728,12 @@
   {
     "name": "webhook update",
     "group": "webhooks",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "whoami",
+    "group": "account",
     "paid": false,
     "needs_yes": false
   },
