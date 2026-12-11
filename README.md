@@ -29,6 +29,29 @@ terminal, your CI pipeline, or an AI coding agent. JSON in, JSON out.
 
 ## Install
 
+| Where | Command | Update with |
+|---|---|---|
+| macOS / Linux / WSL (one line, no dependencies) | `curl -fsSL https://cli.zebracat.ai \| bash` | `zebracat update` |
+| Homebrew (macOS, Linux) | `brew install zebracatai/tap/zebracat` | `brew upgrade zebracat` |
+| Windows, PowerShell 5.1 or 7+ | `irm https://raw.githubusercontent.com/zebracatai/zebracat-cli/main/install.ps1 \| iex` | `zebracat update` |
+| Windows, Scoop | `scoop bucket add zebracat https://github.com/zebracatai/scoop-bucket` then `scoop install zebracat` | `scoop update zebracat` |
+| Windows, winget | `winget install Zebracat.ZebracatCLI` (once the package is in winget; [status](docs/RELEASING.md#winget)) | `winget upgrade Zebracat.ZebracatCLI` |
+| npm (Node.js 18+; macOS, Linux, Windows) | `npm install -g @zebracat/cli` | `npm install -g @zebracat/cli@latest` |
+| npx, no install | `npx @zebracat/cli login` | always the latest |
+| Debian, Ubuntu (.deb) | `curl -LO https://github.com/zebracatai/zebracat-cli/releases/latest/download/zebracat_linux_amd64.deb && sudo dpkg -i zebracat_linux_amd64.deb` | the same line again |
+| Fedora, RHEL, openSUSE (.rpm) | `sudo dnf install https://github.com/zebracatai/zebracat-cli/releases/latest/download/zebracat_linux_amd64.rpm` | the same line again |
+| Alpine (.apk) | `curl -LO https://github.com/zebracatai/zebracat-cli/releases/latest/download/zebracat_linux_amd64.apk && sudo apk add --allow-untrusted zebracat_linux_amd64.apk` | the same line again |
+| Arch, Manjaro (.pkg.tar.zst) | `sudo pacman -U https://github.com/zebracatai/zebracat-cli/releases/latest/download/zebracat_linux_amd64.pkg.tar.zst` | the same line again |
+| Docker (amd64, arm64) | `docker run --rm -e ZEBRACAT_API_KEY ghcr.io/zebracatai/zebracat video list` | `docker pull ghcr.io/zebracatai/zebracat` |
+| Go 1.24+ | `go install github.com/zebracatai/zebracat-cli@latest` (the binary is named `zebracat-cli`) | the same line again |
+| Any OS, by hand | a `zebracat_<os>_<arch>` archive from [Releases](https://github.com/zebracatai/zebracat-cli/releases/latest) | `zebracat update` |
+
+On ARM Linux replace `amd64` with `arm64` in the package links. The `.rpm` and `.apk`
+packages are not signed yet: `dnf` installs them with a warning, `apk` needs
+`--allow-untrusted`, and plain `rpm -i` needs `--nosignature`; each package's sum is in
+the release's `checksums.txt` and its build provenance is attested
+(`gh attestation verify <file> --repo zebracatai/zebracat-cli`).
+
 ```bash
 # macOS / Linux / WSL — one line, no dependencies
 curl -fsSL https://cli.zebracat.ai | bash
@@ -39,14 +62,25 @@ brew install zebracatai/tap/zebracat
 # Windows (PowerShell 5.1 or 7+)
 irm https://raw.githubusercontent.com/zebracatai/zebracat-cli/main/install.ps1 | iex
 
+# Windows with Scoop
+scoop bucket add zebracat https://github.com/zebracatai/scoop-bucket
+scoop install zebracat
+
 # no install at all: run it once through npx (Node.js 18+; fetches the right binary)
 npx @zebracat/cli login
 
 # pin a specific version
-curl -fsSL https://cli.zebracat.ai | ZEBRACAT_INSTALL_VERSION=v0.9.0 bash
+curl -fsSL https://cli.zebracat.ai | ZEBRACAT_INSTALL_VERSION=v0.9.1 bash
 
 # or with npm (Node.js 18+; macOS, Linux, Windows)
 npm install -g @zebracat/cli
+
+# Debian / Ubuntu
+curl -LO https://github.com/zebracatai/zebracat-cli/releases/latest/download/zebracat_linux_amd64.deb
+sudo dpkg -i zebracat_linux_amd64.deb
+
+# Docker: sign in with an API key from the environment
+docker run --rm -e ZEBRACAT_API_KEY ghcr.io/zebracatai/zebracat whoami
 
 # or with Go 1.24+ (older Go builds don't start on macOS 26)
 go install github.com/zebracatai/zebracat-cli@latest   # installs as `zebracat-cli`
@@ -532,8 +566,10 @@ opens in place ("✓ Updated from v0.3.0"). Other commands print one line on std
 
 `zebracat update` on a terminal starts the new version right away (`--no-relaunch`,
 `--json` and scripts only update). The check is off with `ZEBRACAT_NO_UPDATE_CHECK=1`, in
-CI, with `--quiet`, and when stderr is not a terminal. npm and `go install`
-copies are told their own command (`npm install -g @zebracat/cli@latest`, …).
+CI, with `--quiet`, and when stderr is not a terminal. Copies a package manager owns
+(npm, Homebrew, `go install`, Scoop, winget, the .deb/.rpm/.apk/Arch packages) are not
+replaced: `zebracat update` prints that manager's own command (`npm install -g @zebracat/cli@latest`,
+`brew upgrade zebracat`, `scoop update zebracat`, …).
 
 **Two copies?** `zebracat doctor` lists every `zebracat` on your PATH, which one runs,
 its version and how to remove the others (an old `npm install -g @zebracat/cli` copy

@@ -3,7 +3,7 @@ package version
 
 var (
 	// Version is the semantic version of the CLI. Overridden by goreleaser.
-	Version = "0.9.0"
+	Version = "0.9.1"
 	// Commit is the git commit the binary was built from.
 	Commit = "dev"
 	// Date is the build date (RFC3339).

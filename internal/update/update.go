@@ -172,11 +172,20 @@ func Check(current string) func() string {
 	}
 }
 
-// Method is how this binary was installed: "npm", "brew", "go" or "binary".
-func Method() string { return methodOf(CurrentPath()) }
+// Method is how this binary was installed: "npm", "brew", "go", "scoop", "winget",
+// a Linux package ("deb", "rpm", "apk", "pacman") or "binary".
+func Method() string { return methodOf(CurrentPath(), fileExists) }
 
-func methodOf(exe string) string {
+func fileExists(p string) bool { _, err := os.Stat(p); return err == nil }
+
+// linuxPackageLicense is installed by every .deb/.rpm/.apk/.pkg.tar.zst we ship
+// (.goreleaser.yaml, nfpms): with it next to /usr/bin/zebracat, the package
+// manager owns the binary and `zebracat update` must not replace it.
+const linuxPackageLicense = "/usr/share/licenses/zebracat/LICENSE"
+
+func methodOf(exe string, exists func(string) bool) string {
 	p := filepath.ToSlash(exe)
+	lower := strings.ToLower(p)
 	switch {
 	case strings.Contains(p, "/node_modules/"):
 		return "npm"
@@ -184,19 +193,48 @@ func methodOf(exe string) string {
 		return "brew"
 	case filepath.Base(p) == "zebracat-cli":
 		return "go"
+	case strings.Contains(lower, "/scoop/apps/zebracat/"):
+		return "scoop"
+	case strings.Contains(lower, "/winget/packages/zebracat.zebracatcli"):
+		return "winget"
+	case p == "/usr/bin/zebracat" && exists(linuxPackageLicense):
+		switch {
+		case exists("/var/lib/dpkg/info/zebracat.list"):
+			return "deb"
+		case exists("/etc/alpine-release"):
+			return "apk"
+		case exists("/var/lib/pacman/local"):
+			return "pacman"
+		}
+		return "rpm"
 	}
 	return "binary"
 }
 
 // UpgradeCommand is what the person runs to update, by install method.
-func UpgradeCommand() string {
-	switch Method() {
+func UpgradeCommand() string { return upgradeCommand(Method(), runtime.GOARCH) }
+
+func upgradeCommand(method, arch string) string {
+	pkg := "https://github.com/" + Repo + "/releases/latest/download/zebracat_linux_" + arch
+	switch method {
 	case "npm":
 		return "npm install -g @zebracat/cli@latest"
 	case "brew":
 		return "brew upgrade zebracat"
 	case "go":
 		return "go install github.com/zebracatai/zebracat-cli@latest"
+	case "scoop":
+		return "scoop update zebracat"
+	case "winget":
+		return "winget upgrade Zebracat.ZebracatCLI"
+	case "deb":
+		return "curl -fsSLO " + pkg + ".deb && sudo dpkg -i zebracat_linux_" + arch + ".deb"
+	case "rpm":
+		return "sudo rpm -U --nosignature " + pkg + ".rpm"
+	case "apk":
+		return "curl -fsSLO " + pkg + ".apk && sudo apk add --allow-untrusted zebracat_linux_" + arch + ".apk"
+	case "pacman":
+		return "sudo pacman -U " + pkg + ".pkg.tar.zst"
 	}
 	return "zebracat update"
 }
@@ -237,7 +275,8 @@ func (e *ErrManaged) Error() string {
 
 // Apply downloads the release `tag` for this OS/arch, checks it against the
 // release's checksums.txt, and replaces the running executable in place.
-// Linux/macOS only; an npm, Homebrew or go install is left to its package manager.
+// Linux/macOS only; an npm, Homebrew, go, Scoop, winget or Linux-package install
+// is left to its package manager.
 // It returns the path it replaced, to relaunch.
 func Apply(ctx context.Context, tag string) (string, error) {
 	if m := Method(); m != "binary" {

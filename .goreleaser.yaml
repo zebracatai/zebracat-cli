@@ -25,10 +25,67 @@ archives:
     name_template: "zebracat_{{ .Os }}_{{ .Arch }}"
     format_overrides:
       - goos: windows
-        format: zip
+        formats: [zip]
+
+# Linux packages, attached to the GitHub release next to the archives:
+#   zebracat_linux_<arch>.deb | .rpm | .apk | .pkg.tar.zst
+# No version in the file name, so /releases/latest/download/zebracat_linux_amd64.deb
+# always points at the newest one. The binary lands in /usr/bin/zebracat.
+nfpms:
+  - id: zebracat
+    ids: [zebracat]
+    package_name: zebracat
+    file_name_template: "zebracat_{{ .Os }}_{{ .Arch }}"
+    formats: [deb, rpm, apk, archlinux]
+    bindir: /usr/bin
+    vendor: Zebracat
+    homepage: https://zebracat.ai
+    maintainer: Mohamad Liyaghi <liaghimohamad69@gmail.com>
+    description: Make AI videos from your terminal.
+    license: MIT
+    section: utils
+    contents:
+      - src: LICENSE
+        dst: /usr/share/licenses/zebracat/LICENSE
+    archlinux:
+      packager: Mohamad Liyaghi <liaghimohamad69@gmail.com>
 
 checksum:
   name_template: "checksums.txt"
+
+# winget (Windows): the three manifest files are written to dist/winget and kept as a
+# workflow artifact; nothing is pushed. Opening the pull request on
+# microsoft/winget-pkgs needs a fork and a token on the publishing account
+# (docs/RELEASING.md, "winget"); until then the manifests are submitted by hand.
+winget:
+  - name: Zebracat CLI
+    package_identifier: Zebracat.ZebracatCLI
+    publisher: Zebracat
+    publisher_url: https://zebracat.ai
+    publisher_support_url: https://github.com/zebracatai/zebracat-cli/issues
+    author: Zebracat
+    homepage: https://github.com/zebracatai/zebracat-cli
+    short_description: Make AI videos from your terminal.
+    description: Describe a video, paste a script or a link, change the plan in plain words, generate. JSON output and exit codes for agents and scripts.
+    license: MIT
+    license_url: https://github.com/zebracatai/zebracat-cli/blob/main/LICENSE
+    release_notes_url: https://github.com/zebracatai/zebracat-cli/releases/tag/v{{ .Version }}
+    tags: [ai, video, cli, text-to-video, video-generation]
+    ids: [zebracat]
+    skip_upload: true
+    commit_author:
+      name: Mohamad Liyaghi
+      email: liaghimohamad69@gmail.com
+    repository:
+      owner: zebracatai
+      name: winget-pkgs
+      branch: "zebracat-{{ .Version }}"
+      pull_request:
+        enabled: true
+        base:
+          owner: microsoft
+          name: winget-pkgs
+          branch: master
 
 changelog:
   sort: asc

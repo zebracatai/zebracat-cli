@@ -168,6 +168,7 @@ func TestCheckIsSkipped(t *testing.T) {
 }
 
 func TestMethodOf(t *testing.T) {
+	none := func(string) bool { return false }
 	cases := map[string]string{
 		"/usr/local/lib/node_modules/@zebracat/cli/bin/zebracat":        "npm",
 		"/opt/homebrew/bin/zebracat":                                    "binary", // a copy put there by hand (a tap install resolves into Cellar)
@@ -175,10 +176,44 @@ func TestMethodOf(t *testing.T) {
 		"/home/linuxbrew/.linuxbrew/Cellar/zebracat/0.9.0/bin/zebracat": "brew",
 		"/home/me/go/bin/zebracat-cli":                                  "go",
 		"/home/me/.local/bin/zebracat":                                  "binary",
+		"/usr/bin/zebracat":                                             "binary", // no package license file: copied there by hand
+		"C:/Users/me/scoop/apps/zebracat/current/zebracat.exe":          "scoop",
+		"C:/Users/me/AppData/Local/Microsoft/WinGet/Packages/Zebracat.ZebracatCLI_Microsoft.Winget.Source_8wekyb3d8bbwe/zebracat.exe": "winget",
 	}
 	for p, want := range cases {
-		if got := methodOf(p); got != want {
+		if got := methodOf(p, none); got != want {
 			t.Errorf("methodOf(%s) = %s, want %s", p, got, want)
+		}
+	}
+}
+
+// /usr/bin/zebracat with the license file our Linux packages install is owned by
+// the package manager; which one is read from its database's files.
+func TestMethodOfLinuxPackages(t *testing.T) {
+	for want, files := range map[string][]string{
+		"deb":    {linuxPackageLicense, "/var/lib/dpkg/info/zebracat.list"},
+		"apk":    {linuxPackageLicense, "/etc/alpine-release"},
+		"pacman": {linuxPackageLicense, "/var/lib/pacman/local"},
+		"rpm":    {linuxPackageLicense},
+	} {
+		have := map[string]bool{}
+		for _, f := range files {
+			have[f] = true
+		}
+		exists := func(p string) bool { return have[p] }
+		if got := methodOf("/usr/bin/zebracat", exists); got != want {
+			t.Errorf("%v: methodOf = %s, want %s", files, got, want)
+		}
+		if got := methodOf("/usr/local/bin/zebracat", exists); got != "binary" {
+			t.Errorf("%v: /usr/local/bin copy = %s, want binary", files, got)
+		}
+		if c := upgradeCommand(want, "arm64"); c == "zebracat update" || !strings.Contains(c, "zebracat_linux_arm64") {
+			t.Errorf("%s upgrade command %q", want, c)
+		}
+	}
+	for m, want := range map[string]string{"scoop": "scoop update zebracat", "winget": "winget upgrade Zebracat.ZebracatCLI", "binary": "zebracat update"} {
+		if got := upgradeCommand(m, "amd64"); got != want {
+			t.Errorf("upgradeCommand(%s) = %q, want %q", m, got, want)
 		}
 	}
 }

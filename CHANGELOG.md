@@ -1,6 +1,23 @@
 # Changelog
 
-## v0.9.0 (unreleased)
+## v0.9.1 (2026-12-11)
+
+### Added
+- **More ways to install** (README → Install has one table of all of them):
+  - Linux packages on every release: `.deb`, `.rpm`, `.apk` and Arch `.pkg.tar.zst`,
+    amd64 and arm64 (`/releases/latest/download/zebracat_linux_amd64.deb`).
+  - **Scoop** (Windows): `scoop bucket add zebracat https://github.com/zebracatai/scoop-bucket`,
+    `scoop install zebracat`; the release writes the manifest (`tools/scoopmanifest`).
+  - **Docker**: `ghcr.io/zebracatai/zebracat` (amd64, arm64).
+  - **winget** manifests (`Zebracat.ZebracatCLI`) written on every release, ready to submit.
+- `zebracat update` on a Scoop, winget or Linux-package copy prints that manager's command
+  instead of replacing a binary the manager owns.
+
+### Changed
+- The Homebrew tap (and the new Scoop bucket) commits are authored by Mohamad Liyaghi,
+  not `zebracat-release`.
+
+## v0.9.0 (2026-12-11)
 
 ### Added
 - **Sign in with your Zebracat account:** `zebracat login` opens the browser, you press
