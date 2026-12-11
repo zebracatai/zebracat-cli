@@ -16,10 +16,14 @@ What one tag publishes (`.github/workflows/release.yml`):
 
 1. npm Trusted Publisher for `@zebracat/cli` → GitHub Actions, org `zebracatai`, repo
    `zebracat-cli`, workflow `release.yml` (already set up for 0.6.4 onwards).
-2. Homebrew tap: create the public repo `zebracatai/homebrew-tap` (a README and an empty
-   `Formula/` folder), then a fine-grained token with **Contents: write on that repo only**,
-   saved in this repo as the Actions secret `HOMEBREW_TAP_TOKEN`. Without the secret the
-   release still works and prints the formula in the `homebrew` job's log.
+2. Homebrew tap (done 2026-12-11): the public repo `zebracatai/homebrew-tap` has a **write
+   deploy key** "zebracat-cli release (formula push)" whose private half is this repo's
+   Actions secret `HOMEBREW_TAP_SSH_KEY`. The key opens that one repo and nothing else. To
+   rotate it: `ssh-keygen -t ed25519 -N "" -f key`, add `key.pub` as a write deploy key on
+   homebrew-tap, `gh secret set HOMEBREW_TAP_SSH_KEY --repo zebracatai/zebracat-cli < key`,
+   delete the files and the old deploy key. Without the secret the release still works and
+   prints the formula in the `homebrew` job's log. To write the formula for a release
+   that is already out: `gh workflow run release.yml -f tag=vX.Y.Z`.
 
 ## Steps
 

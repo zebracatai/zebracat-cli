@@ -111,20 +111,24 @@ jobs:
 
   # Homebrew: Formula/zebracat.rb in github.com/zebracatai/homebrew-tap, written from
   # this release's own checksums.txt, so `brew install zebracatai/tap/zebracat` gets
-  # exactly the archives above. Needs the HOMEBREW_TAP_TOKEN secret (a fine-grained
-  # token with contents: write on zebracatai/homebrew-tap only); without it the formula
-  # is printed in the log and nothing is pushed. Pre-releases are skipped.
+  # exactly the archives above. Pushed over SSH with the HOMEBREW_TAP_SSH_KEY secret,
+  # the private half of a write deploy key on zebracatai/homebrew-tap only; without it
+  # the formula is printed in the log and nothing is pushed. Pre-releases are skipped.
+  # `gh workflow run release.yml -f tag=vX.Y.Z` writes the formula for a release
+  # that is already out.
   homebrew:
     needs: goreleaser
-    if: github.event_name == 'push' && !contains(github.ref_name, '-')
+    if: ${{ !cancelled() && (needs.goreleaser.result == 'success' || github.event_name == 'workflow_dispatch') && !contains(github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name, '-') }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
     env:
-      TAG: ${{ github.ref_name }}
-      TAP_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
+      TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+      HAS_TAP_KEY: ${{ secrets.HOMEBREW_TAP_SSH_KEY != '' }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
       - uses: actions/setup-go@v5
         with:
           go-version: "1.26"
@@ -132,22 +136,30 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          case "$TAG" in v[0-9]*.[0-9]*.[0-9]*) ;; *) echo "not a release tag: $TAG" >&2; exit 1 ;; esac
           gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern checksums.txt --dir "$RUNNER_TEMP/rel"
           go run ./tools/brewformula -version "${TAG#v}" -checksums "$RUNNER_TEMP/rel/checksums.txt" > "$RUNNER_TEMP/zebracat.rb"
           cat "$RUNNER_TEMP/zebracat.rb"
       - name: Push the formula to zebracatai/homebrew-tap
-        if: env.TAP_TOKEN != ''
+        if: env.HAS_TAP_KEY == 'true'
+        env:
+          TAP_KEY: ${{ secrets.HOMEBREW_TAP_SSH_KEY }}
         run: |
-          git clone "https://x-access-token:${TAP_TOKEN}@github.com/zebracatai/homebrew-tap.git" "$RUNNER_TEMP/tap"
+          install -d -m 700 "$RUNNER_TEMP/ssh"
+          printf '%s\n' "$TAP_KEY" > "$RUNNER_TEMP/ssh/key"
+          chmod 600 "$RUNNER_TEMP/ssh/key"
+          # GitHub's published host key (gh api meta), so the push cannot be redirected.
+          echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" > "$RUNNER_TEMP/ssh/known_hosts"
+          export GIT_SSH_COMMAND="ssh -i $RUNNER_TEMP/ssh/key -o IdentitiesOnly=yes -o UserKnownHostsFile=$RUNNER_TEMP/ssh/known_hosts -o StrictHostKeyChecking=yes"
+          git clone git@github.com:zebracatai/homebrew-tap.git "$RUNNER_TEMP/tap"
           mkdir -p "$RUNNER_TEMP/tap/Formula"
           cp "$RUNNER_TEMP/zebracat.rb" "$RUNNER_TEMP/tap/Formula/zebracat.rb"
           cd "$RUNNER_TEMP/tap"
           git config user.name "zebracat-release"
           git config user.email "zebracat-release@users.noreply.github.com"
           git add Formula/zebracat.rb
-          if git diff --cached --quiet; then echo "formula unchanged"; exit 0; fi
-          git commit -m "zebracat ${TAG#v}"
-          git push origin HEAD
-      - name: No tap token
-        if: env.TAP_TOKEN == ''
-        run: echo "::warning::HOMEBREW_TAP_TOKEN is not set, so the formula above was not pushed to zebracatai/homebrew-tap."
+          if git diff --cached --quiet; then echo "formula unchanged"; else git commit -m "zebracat ${TAG#v}" && git push origin HEAD; fi
+          rm -rf "$RUNNER_TEMP/ssh"
+      - name: No tap key
+        if: env.HAS_TAP_KEY != 'true'
+        run: echo "::warning::HOMEBREW_TAP_SSH_KEY is not set, so the formula above was not pushed to zebracatai/homebrew-tap."
