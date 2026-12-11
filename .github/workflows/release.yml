@@ -15,6 +15,12 @@ on:
 permissions:
   contents: read
 
+# The identity of the commits this workflow writes to other repos (the Homebrew tap,
+# the Scoop bucket).
+env:
+  RELEASE_AUTHOR_NAME: Mohamad Liyaghi
+  RELEASE_AUTHOR_EMAIL: liaghimohamad69@gmail.com
+
 jobs:
   goreleaser:
     if: github.event_name == 'push'
@@ -47,7 +53,18 @@ jobs:
           subject-path: |
             dist/*.tar.gz
             dist/*.zip
+            dist/*.deb
+            dist/*.rpm
+            dist/*.apk
+            dist/*.pkg.tar.zst
             dist/checksums.txt
+      # winget: the three manifest files goreleaser wrote (it pushes nothing; see
+      # .goreleaser.yaml). Download them from the run's Artifacts to submit by hand.
+      - uses: actions/upload-artifact@v4
+        continue-on-error: true
+        with:
+          name: winget-manifests
+          path: dist/winget/
 
   # npm Trusted Publishing: GitHub's OIDC token proves this workflow is the publisher,
   # so no npm token or one-time password is stored anywhere. One-time setup on npmjs.com:
@@ -161,11 +178,115 @@ jobs:
           mkdir -p "$RUNNER_TEMP/tap/Formula"
           cp "$RUNNER_TEMP/zebracat.rb" "$RUNNER_TEMP/tap/Formula/zebracat.rb"
           cd "$RUNNER_TEMP/tap"
-          git config user.name "zebracat-release"
-          git config user.email "zebracat-release@users.noreply.github.com"
+          git config user.name "$RELEASE_AUTHOR_NAME"
+          git config user.email "$RELEASE_AUTHOR_EMAIL"
           git add Formula/zebracat.rb
           if git diff --cached --quiet; then echo "formula unchanged"; else git commit -m "zebracat ${TAG#v}" && git push origin HEAD; fi
           rm -rf "$RUNNER_TEMP/ssh"
       - name: No tap key
         if: env.HAS_TAP_KEY != 'true'
         run: echo "::warning::HOMEBREW_TAP_SSH_KEY is not set, so the formula above was not pushed to zebracatai/homebrew-tap."
+
+  # Scoop (Windows): zebracat.json in github.com/zebracatai/scoop-bucket, written from
+  # this release's own checksums.txt by tools/scoopmanifest, so
+  #   scoop bucket add zebracat https://github.com/zebracatai/scoop-bucket
+  #   scoop install zebracat
+  # gets exactly the zips above. Pushed over SSH with the SCOOP_BUCKET_SSH_KEY secret,
+  # the private half of a write deploy key on zebracatai/scoop-bucket only; without it
+  # the manifest is printed in the log and nothing is pushed. Pre-releases are skipped.
+  scoop:
+    needs: goreleaser
+    if: ${{ !cancelled() && (needs.goreleaser.result == 'success' || github.event_name == 'workflow_dispatch') && !contains(github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name, '-') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    env:
+      TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+      HAS_BUCKET_KEY: ${{ secrets.SCOOP_BUCKET_SSH_KEY != '' }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - uses: actions/setup-go@v5
+        with:
+          go-version: "1.26"
+      - name: Manifest from the release's checksums.txt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "$TAG" in v[0-9]*.[0-9]*.[0-9]*) ;; *) echo "not a release tag: $TAG" >&2; exit 1 ;; esac
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern checksums.txt --dir "$RUNNER_TEMP/rel"
+          go run ./tools/scoopmanifest -version "${TAG#v}" -checksums "$RUNNER_TEMP/rel/checksums.txt" > "$RUNNER_TEMP/zebracat.json"
+          cat "$RUNNER_TEMP/zebracat.json"
+      - name: Push the manifest to zebracatai/scoop-bucket
+        if: env.HAS_BUCKET_KEY == 'true'
+        env:
+          BUCKET_KEY: ${{ secrets.SCOOP_BUCKET_SSH_KEY }}
+        run: |
+          install -d -m 700 "$RUNNER_TEMP/ssh"
+          printf '%s\n' "$BUCKET_KEY" > "$RUNNER_TEMP/ssh/key"
+          chmod 600 "$RUNNER_TEMP/ssh/key"
+          # GitHub's published host key (gh api meta), so the push cannot be redirected.
+          echo "github.com ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOMqqnkVzrm0SdG6UOoqKLsabgH5C9okWi0dh2l9GKJl" > "$RUNNER_TEMP/ssh/known_hosts"
+          export GIT_SSH_COMMAND="ssh -i $RUNNER_TEMP/ssh/key -o IdentitiesOnly=yes -o UserKnownHostsFile=$RUNNER_TEMP/ssh/known_hosts -o StrictHostKeyChecking=yes"
+          git clone git@github.com:zebracatai/scoop-bucket.git "$RUNNER_TEMP/bucket"
+          mkdir -p "$RUNNER_TEMP/bucket/bucket"
+          cp "$RUNNER_TEMP/zebracat.json" "$RUNNER_TEMP/bucket/bucket/zebracat.json"
+          cd "$RUNNER_TEMP/bucket"
+          git config user.name "$RELEASE_AUTHOR_NAME"
+          git config user.email "$RELEASE_AUTHOR_EMAIL"
+          git add bucket/zebracat.json
+          if git diff --cached --quiet; then echo "manifest unchanged"; else git commit -m "zebracat ${TAG#v}" && git push origin HEAD; fi
+          rm -rf "$RUNNER_TEMP/ssh"
+      - name: No bucket key
+        if: env.HAS_BUCKET_KEY != 'true'
+        run: echo "::warning::SCOOP_BUCKET_SSH_KEY is not set, so the manifest above was not pushed to zebracatai/scoop-bucket."
+
+  # Docker: ghcr.io/zebracatai/zebracat:<version> (and :latest for a real release),
+  # amd64 + arm64, built from this release's own Linux archives (packaging/Dockerfile),
+  # pushed with this workflow's token. Its own job: a registry outage cannot stop npm,
+  # Homebrew or Scoop. `gh workflow run release.yml -f tag=vX.Y.Z` rebuilds it.
+  docker:
+    needs: goreleaser
+    if: ${{ !cancelled() && (needs.goreleaser.result == 'success' || github.event_name == 'workflow_dispatch') }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+      IMAGE: ghcr.io/zebracatai/zebracat
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ env.TAG }}
+      - name: Linux binaries from the release, checked against checksums.txt
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          case "$TAG" in v[0-9]*.[0-9]*.[0-9]*) ;; *) echo "not a release tag: $TAG" >&2; exit 1 ;; esac
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern 'zebracat_linux_*.tar.gz' --pattern checksums.txt --dir "$RUNNER_TEMP/rel"
+          (cd "$RUNNER_TEMP/rel" && sha256sum --check --ignore-missing checksums.txt)
+          mkdir -p "$RUNNER_TEMP/ctx"
+          cp packaging/Dockerfile "$RUNNER_TEMP/ctx/"
+          for arch in amd64 arm64; do
+            mkdir -p "$RUNNER_TEMP/ctx/linux_$arch"
+            tar -xzf "$RUNNER_TEMP/rel/zebracat_linux_$arch.tar.gz" -C "$RUNNER_TEMP/ctx/linux_$arch" zebracat
+          done
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ github.token }}
+      - name: Build and push (amd64, arm64)
+        run: |
+          v="${TAG#v}"
+          tags="-t $IMAGE:$v"
+          case "$TAG" in *-*) ;; *) tags="$tags -t $IMAGE:latest" ;; esac
+          docker buildx build --platform linux/amd64,linux/arm64 --build-arg VERSION="$v" $tags --push "$RUNNER_TEMP/ctx"
+      - name: The pushed image prints the release version
+        run: |
+          out="$(docker run --rm "$IMAGE:${TAG#v}" --version)"
+          echo "$out"
+          case "$out" in *"${TAG#v}"*) ;; *) echo "image prints $out, not ${TAG#v}" >&2; exit 1 ;; esac
