@@ -61,8 +61,8 @@ var youtube postPath = func(s []string, u *url.URL, _ string) bool {
 
 func single(s []string, _ *url.URL, _ string) bool { return len(s) == 1 }
 
-// postPaths: per platform, is this path one video post (mirrors squanchy's
-// src/services/aiChat/videoPostLink.ts).
+// postPaths: per platform, is this path one video post (the same rules as the
+// studio's).
 var postPaths = map[string]postPath{
 	"tiktok.com": func(s []string, _ *url.URL, _ string) bool {
 		i := indexOf(s, "video")

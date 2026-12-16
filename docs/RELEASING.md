@@ -1,7 +1,7 @@
 # Releasing the CLI
 
-A release is a pushed `v*` tag. Releases are public and **user-gated**: tag only when
-the owner asked for this release.
+A release is a pushed `v*` tag. Releases are public: tag only when
+a maintainer asked for this release.
 
 What one tag publishes (`.github/workflows/release.yml`):
 
@@ -50,13 +50,12 @@ does not stop the others.
    `## vX.Y.Z (YYYY-MM-DD)` heading in `CHANGELOG.md`.
 2. `make fmt vet test`, `node --test npm/test/install.test.js`; PR, CI green on Linux,
    macOS and Windows (CI runs `install.sh` and `install.ps1` against a fake release).
-3. Merge to `main` (owner's OK).
+3. Merge to `main` (a maintainer's OK).
 4. **Staging first:** `git tag vX.Y.Z-rc.1 && git push origin vX.Y.Z-rc.1` on the same
    commit (package.json stays `X.Y.Z`; the npm job publishes it as `X.Y.Z-rc.1`). Check it:
    - `curl -fsSL https://cli.zebracat.ai | ZEBRACAT_INSTALL_VERSION=vX.Y.Z-rc.1 bash && zebracat version`
    - `npx @zebracat/cli@next version`
-   - `zebracat login` → Allow → `zebracat whoami` shows the plan and credit left
-     (against DEV: `ZEBRACAT_BASE_URL=https://bc-dev.zebracat.ai`).
+   - `zebracat login` → Allow → `zebracat whoami` shows the plan and credit left.
 5. **Release:** `git tag vX.Y.Z && git push origin vX.Y.Z` on the same commit.
 6. After the run (all three jobs green):
    - `gh release view vX.Y.Z` lists the six archives and `checksums.txt`.
@@ -119,7 +118,7 @@ runs in the image build. `docker run --rm ghcr.io/zebracatai/zebracat:X.Y.Z --ve
 GoReleaser writes the three manifests (`Zebracat.ZebracatCLI.yaml`, `.installer.yaml`,
 `.locale.en-US.yaml`) to `dist/winget/manifests/z/Zebracat/ZebracatCLI/X.Y.Z/`, and the
 release job keeps them as the `winget-manifests` artifact. Nothing is pushed:
-`skip_upload: true` in `.goreleaser.yaml`. Getting into winget (owner, once):
+`skip_upload: true` in `.goreleaser.yaml`. Getting into winget (a maintainer, once):
 
 1. Sign Microsoft's CLA: the bot asks on the first pull request to
    `microsoft/winget-pkgs`, from the GitHub account that opens it.
@@ -134,11 +133,11 @@ release job keeps them as the `winget-manifests` artifact. Nothing is pushed:
    the fork and opens the PR on each release. That step runs inside the release job, so
    try it on an `-rc` tag first: a failed PR there turns the release job red.
 
-### Channels that need an account first (owner)
+### Channels that need an account first
 
-| Channel | Sign up | Secret to give us | What it buys |
+| Channel | Sign up | Repo secret | What it buys |
 |---|---|---|---|
 | AUR (Arch) | https://aur.archlinux.org/register, then add an SSH public key under My Account | `AUR_SSH_KEY` (the private half) | `yay -S zebracat-bin` on Arch and Manjaro, with updates through the AUR helpers; GoReleaser's `aurs` writes the PKGBUILD on each release |
 | Chocolatey | https://community.chocolatey.org/account/Register, then API Keys | `CHOCOLATEY_API_KEY` | `choco install zebracat` on Windows, the package manager many companies standardise on; each version is moderated (hours to days) |
 | Snap Store | https://snapcraft.io/account (Ubuntu One), register the name `zebracat`, then `snapcraft export-login` | `SNAPCRAFT_STORE_CREDENTIALS` | `sudo snap install zebracat` on Ubuntu and most desktop distros, auto-updating, listed in Ubuntu's software store |
-| Nix | no new account: a nixpkgs PR from the owner's GitHub account (https://github.com/NixOS/nixpkgs, `pkgs/by-name/ze/zebracat/package.nix`, the owner added to `maintainers/maintainer-list.nix`) | none (nixpkgs' update bot bumps versions) | `nix run nixpkgs#zebracat` / `nix-env -iA nixpkgs.zebracat` on NixOS and Nix on macOS |
+| Nix | no new account: a nixpkgs PR from a maintainer's GitHub account (https://github.com/NixOS/nixpkgs, `pkgs/by-name/ze/zebracat/package.nix`, that maintainer added to `maintainers/maintainer-list.nix`) | none (nixpkgs' update bot bumps versions) | `nix run nixpkgs#zebracat` / `nix-env -iA nixpkgs.zebracat` on NixOS and Nix on macOS |

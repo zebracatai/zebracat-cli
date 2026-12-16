@@ -136,7 +136,7 @@ func TestLoginSavesAWorkingKey(t *testing.T) {
 	}
 }
 
-// The stub's failure answers (reports/cli-audit/stub/stub.py) give an
+// The stub's failure answers give an
 // envelope with code, message, type and retryable, and the right exit code.
 func TestStubFailuresGiveTheFullEnvelope(t *testing.T) {
 	cases := []struct {
@@ -289,7 +289,7 @@ func TestEveryCommandIsInTheTable(t *testing.T) {
 	}
 }
 
-// Root help shows the product's categories (G1), in order, then Legacy and
+// Root help shows the product's categories, in order, then Legacy and
 // This CLI.
 func TestRootHelpIsGrouped(t *testing.T) {
 	setup(t)

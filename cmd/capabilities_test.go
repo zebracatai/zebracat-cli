@@ -49,7 +49,7 @@ func capabilityRows(t *testing.T) []capRow {
 	return doc.Capabilities
 }
 
-// G2: the API's capability table and the CLI can't drift. Every row that
+// The API's capability table and the CLI can't drift. Every row that
 // names a CLI command names a real command (by its own name, not an alias)
 // and real flags, in the row's category; every CLI command is named by a row
 // or is CLI-only on purpose; a row without a command says why.

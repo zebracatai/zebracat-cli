@@ -72,7 +72,7 @@ func signIn(t *testing.T, base string) (*auth.Metadata, *config.Credentials) {
 	return m, c
 }
 
-// Discovery finds the /api/oauth/ copy when the root one is not routed (bc-dev).
+// Discovery finds the /api/oauth/ copy when the root one is not routed.
 func TestDiscoverFallsBackToTheAPIPath(t *testing.T) {
 	srv, _ := server(t)
 	m, err := auth.Discover(context.Background(), srv.URL+"/")

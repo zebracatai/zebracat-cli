@@ -1,7 +1,7 @@
 package apitest
 
 // cannedErrors answer an error status the schema declares without an example.
-// They follow public_apis/errors.py + contract/errors.py ENGINE_CODES: every
+// They follow the API's error contract: every
 // error carries error, code, type, retryable and request_id.
 var cannedErrors = map[string]string{
 	"400": `{"error":"media_type must be one of ai_video, ai_image_video, brainrot, stock, avatar.","code":"invalid_choice","field":"options.media_type","hint":"Pick a value from allowed_values.","type":"invalid_request","retryable":false,"request_id":"req_01HZX3K9QW"}`,

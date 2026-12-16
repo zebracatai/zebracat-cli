@@ -320,7 +320,7 @@ func TestShortBalanceNeverGenerates(t *testing.T) {
 	}
 }
 
-// Under a plan, letters always type (owner D1, 2026-11-20): g and d are the
+// Under a plan, letters always type: g and d are the
 // first letters of a change, never Generate or Discard; Discard is ↓ + Enter.
 func TestLettersUnderAPlanAlwaysType(t *testing.T) {
 	m, srv := against(t)
@@ -420,14 +420,13 @@ func TestServerTextCannotEscapeTheTerminal(t *testing.T) {
 	}
 }
 
-// The owner's PROD plan 1127016 ("make a 10 second stock video about cars"), as
+// A stock plan ("make a 10 second stock video about cars"), as
 // the server answers it: a plan before Generate (no screenplay yet). The card
 // says it is stock footage with its format, length and scenes (no style: a
-// stock plan has none, owner 2026-11-16, though this recorded plan still names
-// one), links the plan in /chat, says why the price is 0, and offers
+// stock plan has none, though this recorded plan still names one), links the plan in /chat, says why the price is 0, and offers
 // Generate / Discard.
 func TestStockPlanBeforeGenerate(t *testing.T) {
-	raw, err := os.ReadFile("testdata/prod_1127016_stock_promise.json")
+	raw, err := os.ReadFile("testdata/stock_promise.json")
 	if err != nil {
 		t.Fatal(err)
 	}

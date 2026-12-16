@@ -41,8 +41,7 @@ const (
 )
 
 // The run's own codes for "this brief is a question back, not a failure"
-// (backend engine/director_v2/run.py PLAN_BLOCKED; public_apis/v2/lifecycle.py
-// "<request>_request"). Structured codes, never the message text.
+// ("plan_blocked" and "<request>_request"). Structured codes, never the message text.
 const codeBlocked = "plan_blocked"
 
 // requestHints: a brief that asked for another tool, by its code.

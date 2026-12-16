@@ -8,8 +8,7 @@ import (
 
 // helpGroups are the sections of `zebracat --help`, in order. The first ten
 // are the product's categories, the same words the API reference, the MCP
-// tools and the docs use (api-gap-audit §1, owner O1, 2026-11-20; Media tools
-// and Workflows since 0.8.0). "Legacy" holds the old v1-shaped commands and
+// tools and the docs use (Media tools and Workflows since 0.8.0). "Legacy" holds the old v1-shaped commands and
 // "This CLI" the commands about the CLI itself.
 var helpGroups = []cobra.Group{
 	{ID: "videos", Title: "Videos:"},

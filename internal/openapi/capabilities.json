@@ -753,7 +753,7 @@
       "guide": null,
       "since": "2026-11-20",
       "why": {
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       }
     },
     {
@@ -768,7 +768,7 @@
       "guide": null,
       "since": "2026-11-20",
       "why": {
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       }
     },
     {
@@ -783,7 +783,7 @@
       "guide": null,
       "since": "2026-11-20",
       "why": {
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       }
     },
     {
@@ -798,7 +798,7 @@
       "guide": null,
       "since": "v1",
       "why": {
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       }
     },
     {
@@ -813,7 +813,7 @@
       "guide": null,
       "since": "v1",
       "why": {
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       }
     },
     {
@@ -828,7 +828,7 @@
       "guide": null,
       "since": "v1",
       "why": {
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       }
     },
     {
@@ -843,7 +843,7 @@
       "guide": null,
       "since": "v1",
       "why": {
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       }
     },
     {
@@ -870,7 +870,7 @@
       "guide": null,
       "since": "v1",
       "why": {
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       }
     },
     {
@@ -885,7 +885,7 @@
       "guide": null,
       "since": "v1",
       "why": {
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       }
     },
     {
@@ -900,7 +900,7 @@
       "guide": null,
       "since": "v1",
       "why": {
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       }
     },
     {
@@ -915,7 +915,7 @@
       "guide": null,
       "since": "2026-11-20",
       "why": {
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       }
     },
     {
@@ -930,7 +930,7 @@
       "guide": null,
       "since": "v1",
       "why": {
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       }
     },
     {
@@ -945,7 +945,7 @@
       "guide": null,
       "since": "2026-11-20",
       "why": {
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       }
     },
     {
@@ -960,7 +960,7 @@
       "guide": null,
       "since": "v1",
       "why": {
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       }
     },
     {
@@ -1050,7 +1050,7 @@
       "guide": null,
       "since": "v1",
       "why": {
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       }
     },
     {
@@ -1065,7 +1065,7 @@
       "guide": null,
       "since": "v1",
       "why": {
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       }
     },
     {
@@ -1081,7 +1081,7 @@
       "since": "v1",
       "why": {
         "mcp": "the assistant writes the description itself and calls `create_character`",
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       }
     },
     {
@@ -1097,7 +1097,7 @@
       "since": "v1",
       "why": {
         "mcp": "`list_characters` answers every character",
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       }
     },
     {
@@ -1112,7 +1112,7 @@
       "guide": null,
       "since": "v1",
       "why": {
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       }
     },
     {
@@ -1129,7 +1129,7 @@
       "why": {
         "mcp": "`update_character` sends only the fields given",
         "cli": "`character update`",
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       }
     },
     {
@@ -1144,7 +1144,7 @@
       "guide": null,
       "since": "v1",
       "why": {
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       }
     },
     {
@@ -1159,7 +1159,7 @@
       "guide": null,
       "since": "v1",
       "why": {
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       }
     },
     {
@@ -1174,7 +1174,7 @@
       "guide": null,
       "since": "v1",
       "why": {
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       }
     },
     {
@@ -1190,7 +1190,7 @@
       "since": "v1",
       "why": {
         "mcp": "`list_brands` answers every kit",
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       }
     },
     {
@@ -1205,7 +1205,7 @@
       "guide": null,
       "since": "v1",
       "why": {
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       }
     },
     {
@@ -1222,7 +1222,7 @@
       "why": {
         "mcp": "`update_brand` sends only the fields given",
         "cli": "`brand update`",
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       }
     },
     {
@@ -1238,7 +1238,7 @@
       "since": "v1",
       "why": {
         "mcp": "deleting a brand kit is left to the dashboard, the API and the CLI",
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       }
     },
     {
@@ -1255,7 +1255,7 @@
       "why": {
         "mcp": "the older form without an id; agents use the `{pk}` route's tools",
         "cli": "the CLI uses `/brands/{pk}`",
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       }
     },
     {
@@ -1272,7 +1272,7 @@
       "why": {
         "mcp": "the older form without an id; agents use the `{pk}` route's tools",
         "cli": "the CLI uses `/brands/{pk}`",
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       }
     },
     {
@@ -1289,7 +1289,7 @@
       "why": {
         "mcp": "the older form without an id; agents use the `{pk}` route's tools",
         "cli": "the CLI uses `/brands/{pk}`",
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       }
     },
     {
@@ -1304,7 +1304,7 @@
       "guide": null,
       "since": "v1",
       "why": {
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       }
     },
     {
@@ -1319,7 +1319,7 @@
       "guide": null,
       "since": "v1",
       "why": {
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       }
     },
     {
@@ -1334,8 +1334,8 @@
       "guide": null,
       "since": "v2",
       "why": {
-        "mcp": "not in MCP yet (ZEB-714 shipped the API and the dashboard first)",
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "mcp": "not in MCP yet (the API and the dashboard came first)",
+        "guide": "no guide for this category yet"
       },
       "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6b)"
     },
@@ -1351,8 +1351,8 @@
       "guide": null,
       "since": "v2",
       "why": {
-        "mcp": "not in MCP yet (ZEB-714 shipped the API and the dashboard first)",
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "mcp": "not in MCP yet (the API and the dashboard came first)",
+        "guide": "no guide for this category yet"
       },
       "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6b)"
     },
@@ -1369,7 +1369,7 @@
       "since": "v1",
       "why": {
         "mcp": "renaming is left to the dashboard and the API",
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       }
     },
     {
@@ -1384,7 +1384,7 @@
       "guide": null,
       "since": "v1",
       "why": {
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       }
     },
     {
@@ -1399,7 +1399,7 @@
       "guide": null,
       "since": "v1",
       "why": {
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       }
     },
     {
@@ -1415,7 +1415,7 @@
       "since": "v1",
       "why": {
         "mcp": "no tool reads one avatar's progress yet; `list_avatars` lists it",
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       }
     },
     {
@@ -1430,7 +1430,7 @@
       "guide": null,
       "since": "v2",
       "why": {
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       },
       "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6b)"
     },
@@ -1446,7 +1446,7 @@
       "guide": null,
       "since": "v2",
       "why": {
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       },
       "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6b)"
     },
@@ -1462,7 +1462,7 @@
       "guide": null,
       "since": "v2",
       "why": {
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       },
       "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6b)"
     },
@@ -1479,7 +1479,7 @@
       "since": "v2",
       "why": {
         "mcp": "looks are deleted on the Avatars page or by the API",
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       },
       "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6b)"
     },
@@ -1497,7 +1497,7 @@
       "why": {
         "mcp": "later (own styles are not on MCP yet)",
         "cli": "later (own styles are not in the CLI yet)",
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       }
     },
     {
@@ -1514,7 +1514,7 @@
       "why": {
         "mcp": "later (own styles are not on MCP yet)",
         "cli": "later (own styles are not in the CLI yet)",
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       }
     },
     {
@@ -1531,7 +1531,7 @@
       "why": {
         "mcp": "later (own styles are not on MCP yet)",
         "cli": "later (own styles are not in the CLI yet)",
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       }
     },
     {
@@ -1546,7 +1546,7 @@
       "guide": null,
       "since": "v1",
       "why": {
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       },
       "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6b)"
     },
@@ -1562,7 +1562,7 @@
       "guide": null,
       "since": "v1",
       "why": {
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       },
       "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6b)"
     },
@@ -1578,7 +1578,7 @@
       "guide": null,
       "since": "v1",
       "why": {
-        "guide": "no guide for this category yet (gap-docs G31 adds it)",
+        "guide": "no guide for this category yet",
         "mcp": "`list_glossaries` answers every glossary with its terms"
       },
       "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6b)"
@@ -1595,7 +1595,7 @@
       "guide": null,
       "since": "v1",
       "why": {
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       },
       "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6b)"
     },
@@ -1611,7 +1611,7 @@
       "guide": null,
       "since": "v1",
       "why": {
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       },
       "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6b)"
     },
@@ -1628,7 +1628,7 @@
       "since": "v1",
       "why": {
         "mcp": "connecting an account needs the user's own browser sign-in on the dashboard",
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       }
     },
     {
@@ -1643,7 +1643,7 @@
       "guide": null,
       "since": "v1",
       "why": {
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       }
     },
     {
@@ -1659,7 +1659,7 @@
       "since": "v1",
       "why": {
         "mcp": "disconnecting an account is left to the dashboard",
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       }
     },
     {
@@ -1674,7 +1674,7 @@
       "guide": null,
       "since": "v1",
       "why": {
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       }
     },
     {
@@ -1689,7 +1689,7 @@
       "guide": null,
       "since": "v1",
       "why": {
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       }
     },
     {
@@ -1704,7 +1704,7 @@
       "guide": null,
       "since": "v1",
       "why": {
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       }
     },
     {
@@ -1719,7 +1719,7 @@
       "guide": null,
       "since": "v1",
       "why": {
-        "guide": "no guide for this category yet (gap-docs G31 adds it)"
+        "guide": "no guide for this category yet"
       }
     },
     {
@@ -1801,8 +1801,8 @@
       "guide": "auth-and-billing",
       "since": "v1",
       "why": {
-        "mcp": "dashboard only (owner D2: keys and top-ups are managed signed in to zebracat.ai)",
-        "cli": "dashboard only (owner D2: keys and top-ups are managed signed in to zebracat.ai)"
+        "mcp": "dashboard only (keys and top-ups are managed signed in to zebracat.ai)",
+        "cli": "dashboard only (keys and top-ups are managed signed in to zebracat.ai)"
       }
     },
     {
@@ -1818,7 +1818,7 @@
       "since": "v1",
       "why": {
         "mcp": "`get_balance` lists the keys, masked",
-        "cli": "dashboard only (owner D2: keys and top-ups are managed signed in to zebracat.ai)"
+        "cli": "dashboard only (keys and top-ups are managed signed in to zebracat.ai)"
       }
     },
     {
@@ -1833,8 +1833,8 @@
       "guide": "auth-and-billing",
       "since": "v1",
       "why": {
-        "mcp": "dashboard only (owner D2: keys and top-ups are managed signed in to zebracat.ai)",
-        "cli": "dashboard only (owner D2: keys and top-ups are managed signed in to zebracat.ai)"
+        "mcp": "dashboard only (keys and top-ups are managed signed in to zebracat.ai)",
+        "cli": "dashboard only (keys and top-ups are managed signed in to zebracat.ai)"
       }
     },
     {
@@ -1849,8 +1849,8 @@
       "guide": "auth-and-billing",
       "since": "v1",
       "why": {
-        "mcp": "dashboard only (owner D2: keys and top-ups are managed signed in to zebracat.ai)",
-        "cli": "dashboard only (owner D2: keys and top-ups are managed signed in to zebracat.ai)"
+        "mcp": "dashboard only (keys and top-ups are managed signed in to zebracat.ai)",
+        "cli": "dashboard only (keys and top-ups are managed signed in to zebracat.ai)"
       }
     },
     {
@@ -1865,8 +1865,8 @@
       "guide": "auth-and-billing",
       "since": "v1",
       "why": {
-        "mcp": "dashboard only (owner D2: keys and top-ups are managed signed in to zebracat.ai)",
-        "cli": "dashboard only (owner D2: keys and top-ups are managed signed in to zebracat.ai)"
+        "mcp": "dashboard only (keys and top-ups are managed signed in to zebracat.ai)",
+        "cli": "dashboard only (keys and top-ups are managed signed in to zebracat.ai)"
       }
     },
     {
@@ -1881,8 +1881,8 @@
       "guide": "auth-and-billing",
       "since": "v1",
       "why": {
-        "mcp": "dashboard only (owner D2: keys and top-ups are managed signed in to zebracat.ai)",
-        "cli": "dashboard only (owner D2: keys and top-ups are managed signed in to zebracat.ai)"
+        "mcp": "dashboard only (keys and top-ups are managed signed in to zebracat.ai)",
+        "cli": "dashboard only (keys and top-ups are managed signed in to zebracat.ai)"
       }
     },
     {

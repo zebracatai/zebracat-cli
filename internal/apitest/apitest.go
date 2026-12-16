@@ -270,7 +270,7 @@ func (s *Server) next(key string) Answer {
 
 // fixtures are test-owned answers keyed "METHOD path" → status → name, for the
 // routes the live schema documents without examples. They follow the
-// backend's real shapes (public_apis/v2/lifecycle.py, catalogue.py).
+// API's real shapes.
 //
 //go:embed fixtures.json
 var fixturesRaw []byte

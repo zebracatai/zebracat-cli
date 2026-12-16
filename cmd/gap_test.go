@@ -55,7 +55,7 @@ func fileServer(t *testing.T, srv *apitest.Server, body string) (url string, saw
 	return srv.URL + "/files/v.mp4", &saw
 }
 
-// G14 + #18: download goes through /videos/{id}/download, reads the redirect
+// Download goes through /videos/{id}/download, reads the redirect
 // without sending the key to the file host, writes the whole file, answers
 // {task_id, path, bytes}, and keeps an existing file unless --force.
 func TestDownloadUsesTheVideosRoute(t *testing.T) {
@@ -209,7 +209,7 @@ func linkServer(t *testing.T, srv *apitest.Server, method string) (got *[]byte, 
 	return &data, &key, &lb
 }
 
-// G19: `upload` sends a picture to POST /uploads with its kind and name, and a
+// `upload` sends a picture to POST /uploads with its kind and name, and a
 // video through the one-time upload link (the link never gets the API key).
 func TestUploadAnyMediaFile(t *testing.T) {
 	srv, _ := setup(t)
@@ -338,7 +338,7 @@ func TestEveryPaidCommandNeedsYes(t *testing.T) {
 	}
 }
 
-// G9: `create` and `video create` are one command: the same help, the same body.
+// `create` and `video create` are one command: the same help, the same body.
 func TestCreateAndVideoCreateAreOneCommand(t *testing.T) {
 	setup(t)
 	a := run(t, "create", "--help").stdout
@@ -365,7 +365,7 @@ func TestCreateAndVideoCreateAreOneCommand(t *testing.T) {
 	}
 }
 
-// G8: every command name of the 0.7.0 help (cli-audit's 71 pages) still runs.
+// Every command name of the 0.7.0 help still runs.
 func TestOldCommandNamesStillRun(t *testing.T) {
 	setup(t)
 	for _, name := range []string{
@@ -385,7 +385,7 @@ func TestOldCommandNamesStillRun(t *testing.T) {
 	}
 }
 
-// G20, G21, G24 and C2's new commands: each calls its route with the right body.
+// The commands added in 0.8.0: each calls its route with the right body.
 func TestNewCommandsCallTheirRoutes(t *testing.T) {
 	type call struct {
 		args         []string

@@ -178,7 +178,7 @@ func TestCreateAudioFileKeepsTheV1Endpoint(t *testing.T) {
 	}
 }
 
-// cli-audit #3: a value this CLI's schema copy doesn't list is sent to the
+// A value this CLI's schema copy doesn't list is sent to the
 // server (which answers a typed 400 if it doesn't know it either), with a note.
 func TestCreateSendsValuesTheSchemaCopyDoesNotList(t *testing.T) {
 	for _, c := range []struct {

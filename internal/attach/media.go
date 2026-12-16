@@ -18,7 +18,7 @@ import (
 	"github.com/zebracatai/zebracat-cli/internal/clierr"
 )
 
-// LinkRoute is the public API's one-time upload link (api-gap-audit G18/G19):
+// LinkRoute is the public API's one-time upload link:
 // it answers where to send one file (PUT the bytes, no API key) and the URL
 // the file will have. Video and audio files go this way; `use` picks the
 // types and caps, which are the server's.
@@ -32,7 +32,7 @@ type Media struct {
 	Bytes       int64
 }
 
-// videoAudio are the non-picture types the upload link takes (O6: MP4, MOV,
+// videoAudio are the non-picture types the upload link takes (MP4, MOV,
 // MP3, WAV), by sniffed or extension content type.
 var videoAudio = map[string]string{
 	"video/mp4":       "video",

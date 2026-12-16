@@ -46,7 +46,7 @@ type Credentials struct {
 	TokenEndpoint      string    `json:"token_endpoint,omitempty"`
 	RevocationEndpoint string    `json:"revocation_endpoint,omitempty"`
 	// BaseURL is the API the tokens were issued for: they are never sent to
-	// another one (a DEV sign-in stays on DEV).
+	// another one.
 	BaseURL string `json:"base_url,omitempty"`
 }
 
