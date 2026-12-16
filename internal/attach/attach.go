@@ -24,7 +24,7 @@ import (
 	"github.com/zebracatai/zebracat-cli/internal/clierr"
 )
 
-// MaxBytes is the studio's photo cap (squanchy FaceVideoPanel MAX_PHOTO_BYTES).
+// MaxBytes is the studio's photo cap.
 const MaxBytes = 12 << 20
 
 // UploadRoute is the public API's picture upload (PNG/JPEG/WebP ≤ 12 MB).

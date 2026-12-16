@@ -1,0 +1,43 @@
+name: Attribution check
+
+# Fails a pull request whose commits, title or body credit an AI assistant as author.
+# Plain text markers only: naming a product such as Claude Code in the docs is fine.
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited]
+
+permissions:
+  contents: read
+
+jobs:
+  attribution:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Look for attribution in the commits, title and body
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_TITLE: ${{ github.event.pull_request.title }}
+          PR_BODY: ${{ github.event.pull_request.body }}
+        run: |
+          git log --format='%h %an <%ae>%n%h %cn <%ce>%n%B' "$BASE_SHA..$HEAD_SHA" > "$RUNNER_TEMP/commits.txt"
+          printf '%s\n%s\n' "$PR_TITLE" "$PR_BODY" > "$RUNNER_TEMP/pr.txt"
+          found=0
+          for file in commits.txt pr.txt; do
+            if grep -inF \
+              -e 'Co-Authored-By: Claude' \
+              -e 'noreply@anthropic.com' \
+              -e 'Generated with Claude Code' \
+              -e 'Generated with [Claude Code]' \
+              "$RUNNER_TEMP/$file"; then
+              echo "::error::Attribution found in $file (lines above). Remove it, then push or edit the pull request."
+              found=1
+            fi
+          done
+          exit "$found"

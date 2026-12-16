@@ -161,8 +161,8 @@ var typeLabels = map[string]string{
 	"motion_graphics": "Motion graphics",
 }
 
-// noStyleTypes are library footage: no visual style, an older plan's ignored
-// (owner 2026-11-16: "visual style is only for AI image and AI videos").
+// noStyleTypes are library footage: no visual style, an older plan's is ignored
+// (a visual style is only for AI images and AI videos).
 var noStyleTypes = map[string]bool{"stock": true, "brainrot": true}
 
 // audioLabels name the plan's audio modes.

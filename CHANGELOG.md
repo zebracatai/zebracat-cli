@@ -35,7 +35,7 @@
   - The sign-in is renewed on its own before it runs out. Parallel runs share one renewal
     (a lock file): the server revokes a sign-in whose refresh token is used twice, so
     eight agents starting at once can't sign you out.
-  - It is only sent to the server it was made for: a DEV sign-in never goes to PROD.
+  - It is only sent to the server it was made for: a sign-in never goes to another server.
   - `zebracat logout` revokes it on the server, then removes it here.
 - **`zebracat whoami`** (and `zebracat logout`) at the top level: email, plan, when it
   renews, plan credit left (`480 of 600`), API $ balance, and which of the two this
@@ -84,9 +84,9 @@
   to a real command and every command to a row).
 
 ### Changed
-- **Schema and capability table from PROD** (157 operations, was 122). The help text's
+- **Schema and capability table from the live API** (157 operations, was 122). The help text's
   allowed values follow it.
-  Refreshed again from PROD on 2026-12-08: the paid `POST`s document `Idempotency-Key`,
+  Refreshed again on 2026-12-08: the paid `POST`s document `Idempotency-Key`,
   `GET /videos` its `limit`/`offset`/`status`, and the error codes the API answers.
 - **Out of money says where to add it.** A `402` carries the server's `topup_url` /
   `upgrade_url` into the error envelope and the hint; without them the hint names

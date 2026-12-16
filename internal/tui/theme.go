@@ -46,7 +46,7 @@ var (
 	stBox     = lipgloss.NewStyle().Border(lipgloss.RoundedBorder()).BorderForeground(cAccent).Padding(0, 1)
 )
 
-// bigMark is the real logo (squanchy public/logo.svg), rasterised: 17×10 cells.
+// bigMark is the real logo, rasterised: 17×10 cells.
 func bigMark() string { return stMark.Render(strings.Join(logo.Big(), "\n")) }
 
 // smallMark is the same shield in one row.

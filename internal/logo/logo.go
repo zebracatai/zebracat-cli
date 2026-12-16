@@ -1,6 +1,6 @@
 // Package logo draws the real Zebracat mark in a terminal.
 //
-// The source of truth is squanchy's public/logo.svg (viewBox 37×47): a cat-head
+// The source of truth is the brand's logo.svg (viewBox 37×47): a cat-head
 // shield — two pointed ears at the top corners with a flat notch between them,
 // straight sides, a pointed chin — masked by 9 vertical zebra stripes (2.35 wide,
 // every 4.23), colour #6B3BF4. Render rasterises that exact geometry into
@@ -163,7 +163,7 @@ func Sized(s int) []string {
 }
 
 // Sizes, smallest first: the cells each takes, for picking one that fits.
-// The 34×20 size (Sized(4)) is not offered: the owner found it far too big.
+// The 34×20 size (Sized(4)) is not offered: it is too big for a terminal.
 var Sizes = []int{1, 2}
 
 // Dimensions of Sized(s): columns and rows.

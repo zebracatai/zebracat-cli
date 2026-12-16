@@ -57,7 +57,7 @@ var legacyMediaTypes = map[string]string{
 }
 
 // createLong is the help of `create` and `video create`: one command, one
-// behaviour (G9, owner O9 2026-11-20), registered under both names.
+// behaviour, registered under both names.
 const createLong = `Make a video from an idea, a script or a link: Zebracat writes a plan (the
 screenplay: scenes, words, voices, look) with its price, then generates it.
 
@@ -177,7 +177,7 @@ func runCreate(cmd *cobra.Command, args []string) error {
 }
 
 // planReady prints the plan and its quote; on a terminal it asks once whether
-// to generate it (D1/D2), otherwise it names the command that does.
+// to generate it, otherwise it names the command that does.
 func planReady(c *client.Client, id string, task map[string]any, key string) error {
 	plan, _ := getMap(c, videos.Path(id, "plan"))
 	quote, err := getMap(c, videos.Path(id, "quote"))
@@ -426,7 +426,7 @@ func buildCreate(args []string) (string, map[string]any, error) {
 		switch {
 		case legacy.val == "ai_avatar":
 			// v2 has no avatar media type: an avatar video is an AI video whose
-			// presenter speaks on camera (owner, 2026-10-12; doors.read_seed).
+			// presenter speaks on camera.
 			media = "ai_video"
 			if audio == "" {
 				audio = "dialogue"
@@ -566,7 +566,7 @@ func checkURL(flag, v string) error {
 
 // warnUnknown notes (stderr) a value this CLI's schema copy doesn't list. The
 // value is still sent: the server may know it (a newer server than this copy),
-// and when it doesn't, its typed 400 names the allowed values (cli-audit #3).
+// and when it doesn't, its typed 400 names the allowed values.
 func warnUnknown(flag, got, key string) {
 	if !client.CheckEnum(key, got) {
 		note("%s %q is not in this CLI's list (%s); sending it, the server decides", flag, got, strings.Join(client.Enum(key), ", "))

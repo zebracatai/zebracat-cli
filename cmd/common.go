@@ -74,8 +74,7 @@ var confirm = func(question string) bool {
 	return false
 }
 
-// confirmSpend is the one rule every paid command follows (owner decision D2,
-// 2026-11-20). yes is the command's --yes; question builds the "[y/N]"
+// confirmSpend is the one rule every paid command follows. yes is the command's --yes; question builds the "[y/N]"
 // question (it may fetch the quote) and only runs when we actually ask.
 //
 //   - --yes: go ahead (true, nil).

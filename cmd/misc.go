@@ -41,7 +41,7 @@ var configSetCmd = &cobra.Command{
 	Use:   "set <key> <value>",
 	Short: "Set a setting (base_url | mcp_url | output)",
 	Example: `  zebracat config set output human
-  zebracat config set base_url https://bc-dev.zebracat.ai`,
+  zebracat config set base_url https://api.zebracat.ai`,
 	Args: cobra.ExactArgs(2),
 	RunE: func(cmd *cobra.Command, args []string) error {
 		s, err := config.LoadSettings()

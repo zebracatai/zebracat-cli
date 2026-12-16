@@ -78,9 +78,9 @@ make openapi    # refresh openapi.json from $(API)/docs/openapi.json, then gener
 - Flag enums (media types, audio modes, presets, clone modes, edit tools…) come from
   `internal/openapi/openapi.json` through `go generate`; never type them by hand.
   `TestEnumsGenMatchesSchema` fails when the generated file is stale.
-- `internal/openapi/openapi.json` is the DEV server's own schema (`make openapi API=https://bc-dev.zebracat.ai`).
+- `internal/openapi/openapi.json` is the live API's own schema (`make openapi`).
   Routes it documents without examples answer from `internal/apitest/fixtures.json` (written to the
-  backend's real shapes); error statuses without examples answer a canned typed error.
+  API's real shapes); error statuses without examples answer a canned typed error.
 - Tests run against `internal/apitest` (the schema's examples), with golden JSON in
   `cmd/testdata/golden` (`go test ./cmd -update` rewrites them) and a fake clock: no
   test sleeps or touches the network.

@@ -1,6 +1,6 @@
-// Package oauthtest is a test-only authorization server with the backend's
-// rules (oauth_provider/views.py): RFC 8414 metadata under /api/oauth/ only (as
-// bc-dev routes it), dynamic registration with exact redirect URIs, PKCE S256,
+// Package oauthtest is a test-only authorization server with the API's
+// rules: RFC 8414 metadata under /api/oauth/ only (as
+// some proxies route it), dynamic registration with exact redirect URIs, PKCE S256,
 // the copy-the-code (OOB) page, one-use codes, 24 h access tokens, rotating
 // refresh tokens whose reuse revokes the whole grant, and RFC 7009 revoke. Its
 // /authorize approves at once (the person pressing Allow).
@@ -53,7 +53,7 @@ func Mount(handle func(string, http.HandlerFunc), base string) *AS {
 	a := &AS{base: strings.TrimRight(base, "/"), clients: map[string]string{}, codes: map[string]code{},
 		access: map[string]string{}, refresh: map[string]string{}, used: map[string]bool{}, ExpiresIn: 86400}
 	handle("/.well-known/oauth-authorization-server", func(w http.ResponseWriter, r *http.Request) {
-		http.NotFound(w, r) // bc-dev's nginx: only the /api/oauth/ copy is routed
+		http.NotFound(w, r) // behind some proxies only the /api/oauth/ copy is routed
 	})
 	handle("/api/oauth/.well-known/oauth-authorization-server", a.metadata)
 	handle("/api/oauth/register", a.register)

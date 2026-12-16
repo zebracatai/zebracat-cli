@@ -28,7 +28,7 @@ func TestMain(m *testing.M) {
 	os.Exit(m.Run())
 }
 
-// stubAPI answers like the audit's stub (reports/cli-audit/stub/stub.py): the
+// stubAPI answers the
 // error bodies the public API and its gateway really send. A key named
 // "sk-good" passes GET /account; any other key is a typed 401.
 func stubAPI(t *testing.T) *httptest.Server {

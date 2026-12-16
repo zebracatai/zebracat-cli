@@ -1,17 +1,17 @@
 {
- "_note": "PROD project 1127016 (owner's CLI test, 2026-11-16): GET /videos/{id}, GET /plan, GET /quote as recorded read-only, with the fixed server's /chat link and stock price sentence.",
+ "_note": "A stock plan before Generate: GET /videos/{id}, GET /plan and GET /quote, as the server answers them.",
  "task": {
-  "task_id": "ad3973e85e984ae499b4a27c26651355",
+  "task_id": "0a1b2c3d4e5f60718293a4b5c6d7e8f9",
   "status": "pending",
   "phase": "plan_ready",
   "engine": "director_v2",
   "video_type": "idea",
-  "project_id": 1127016,
-  "run_id": "r_5bafbcbf10f240b2b667031397dc8067",
+  "project_id": 1000001,
+  "run_id": "r_00112233445566778899aabbccddeeff",
   "links": {
-   "self": "/api/v1/public/videos/ad3973e85e984ae499b4a27c26651355",
-   "plan": "/api/v1/public/videos/ad3973e85e984ae499b4a27c26651355/plan",
-   "quote": "/api/v1/public/videos/ad3973e85e984ae499b4a27c26651355/quote",
+   "self": "/api/v1/public/videos/0a1b2c3d4e5f60718293a4b5c6d7e8f9",
+   "plan": "/api/v1/public/videos/0a1b2c3d4e5f60718293a4b5c6d7e8f9/plan",
+   "quote": "/api/v1/public/videos/0a1b2c3d4e5f60718293a4b5c6d7e8f9/quote",
    "editor": "https://studio.zebracat.ai/chat/0b7e6a52-5d0c-4a52-9a43-1e2f3c4d5e6f"
   },
   "created_at": "2026-11-16T13:18:32Z",
@@ -33,7 +33,7 @@
    "usd": "0.00",
    "basis": "estimate",
    "breakdown": [],
-   "available": 208.25,
+   "available": 25.0,
    "sufficient": true,
    "why": "A stock video is not charged per AI-video scene; no scene credits apply.",
    "plan": {
@@ -52,7 +52,7 @@
   "chat_id": "0b7e6a52-5d0c-4a52-9a43-1e2f3c4d5e6f"
  },
  "plan": {
-  "project_id": 1127016,
+  "project_id": 1000001,
   "rev": 1,
   "screenplay": null,
   "promise": {
@@ -142,7 +142,7 @@
   "usd": "0.00",
   "basis": "estimate",
   "breakdown": [],
-  "available": 208.25,
+  "available": 25.0,
   "sufficient": true,
   "why": "A stock video is not charged per AI-video scene; no scene credits apply.",
   "plan": {

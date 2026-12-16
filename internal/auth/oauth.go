@@ -100,7 +100,7 @@ func isLoopback(h string) bool {
 
 // Discover reads the authorization server's metadata for the API at baseURL.
 // The API host answers it at its root (api.zebracat.ai); behind some proxies
-// only the /api/oauth/ copy is routed (bc-dev), so that is tried second. Every
+// only the /api/oauth/ copy is routed, so that is tried second. Every
 // endpoint must be on the API's own host: a token never goes anywhere else.
 func Discover(ctx context.Context, baseURL string) (*Metadata, error) {
 	base := strings.TrimRight(baseURL, "/")

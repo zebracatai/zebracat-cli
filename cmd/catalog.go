@@ -15,7 +15,7 @@ import (
 // ---- catalogs: public pick-lists, read-only ---------------------------------
 //
 // Nouns are singular (`model list`, `preset list`, `language list`); the old
-// plural spellings stay as aliases so scripts keep working (G8).
+// plural spellings stay as aliases so scripts keep working.
 
 var (
 	catTranslate bool
