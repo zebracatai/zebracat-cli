@@ -228,7 +228,7 @@ func EditorURL(m map[string]any) string {
 }
 
 // QuoteLine is one sentence for a quote envelope (PLAN §1.5):
-// "96 credits ($4.80) from the API balance — 4 AI-video scenes …".
+// "96 credits ($19.20) from the API balance — 4 AI-video scenes …".
 func QuoteLine(q map[string]any) string {
 	if q == nil {
 		return ""

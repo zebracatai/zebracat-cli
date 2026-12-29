@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Added
+- `zebracat video price`: about what a video costs, before you sign in or plan it.
+- `zebracat post edit`: change the caption or hashtags of a scheduled post.
+
+### Changed
+- The API schema and the capability table match the live API (161 operations).
+- README: today's prices, the price first in Quick start, and no winget line until the package is in winget.
+
 ### Fixed
 - Arch install line and the `zebracat update` hint for Arch and rpm copies: download the
   package, then install the file (`pacman -U <url>` also fetches a `.sig` we don't publish).

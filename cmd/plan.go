@@ -3,6 +3,8 @@ package cmd
 import (
 	"encoding/json"
 	"fmt"
+	"net/url"
+	"strconv"
 	"strings"
 	"time"
 	"unicode/utf8"
@@ -229,6 +231,43 @@ var videoQuoteCmd = &cobra.Command{
 	},
 }
 
+var (
+	priceSeconds                                                      int
+	priceQuality, priceMediaType, priceModel, pricePreset, priceAudio string
+)
+
+var videoPriceCmd = &cobra.Command{
+	Use:   "price",
+	Short: "About what a video costs, before you plan it (no sign-in needed)",
+	Long: `About what a video of this length and kind costs. It needs no sign-in, makes
+nothing and spends nothing. Once a video is planned, ` + "`zebracat video quote`" + ` has
+its exact price.`,
+	Example: `  zebracat video price --seconds 30
+  zebracat video price --seconds 30 --quality quick
+  zebracat video price --seconds 15 --model happy-wan`,
+	Args: cobra.NoArgs,
+	RunE: func(cmd *cobra.Command, args []string) error {
+		q := url.Values{}
+		if priceSeconds != 0 {
+			q.Set("seconds", strconv.Itoa(priceSeconds))
+		}
+		for k, v := range map[string]string{"quality": priceQuality, "media_type": priceMediaType,
+			"model": priceModel, "preset": pricePreset, "audio_mode": priceAudio} {
+			if v != "" {
+				q.Set(k, v)
+			}
+		}
+		out, err := getJSON(withQuery(client.PricePath, q))
+		if err != nil {
+			return err
+		}
+		return emit(out, func() {
+			m, _ := out.(map[string]any)
+			ui.Info("About %v credits, or $%v with an API key", m["credits"], m["usd"])
+		})
+	},
+}
+
 var videoGenerateCmd = &cobra.Command{
 	Use:   "generate <task_id>",
 	Short: "Generate the video from its plan (spends credits or API balance)",
@@ -430,6 +469,14 @@ func init() {
 	cf.StringVar(&clIdemKey, "idempotency-key", "", "Idempotency-Key header (default: a new UUID, printed in the output)")
 	cf.DurationVar(&clTimeout, "timeout", 30*time.Minute, "Max time to wait with --wait")
 
-	videoCmd.AddCommand(videoQuoteCmd, videoGenerateCmd, videoAnswerCmd, videoCloneCmd)
+	pf := videoPriceCmd.Flags()
+	pf.IntVar(&priceSeconds, "seconds", 0, "The video's length")
+	pf.StringVar(&priceQuality, "quality", "", "Production quality")
+	pf.StringVar(&priceMediaType, "media-type", "", "Kind of footage")
+	pf.StringVar(&priceModel, "model", "", "A video model id (see `zebracat model list`)")
+	pf.StringVar(&pricePreset, "preset", "", "A preset id (see `zebracat preset list`)")
+	pf.StringVar(&priceAudio, "audio", "", "narration, dialogue or silent")
+
+	videoCmd.AddCommand(videoPriceCmd, videoQuoteCmd, videoGenerateCmd, videoAnswerCmd, videoCloneCmd)
 	rootCmd.AddCommand(planCmd)
 }
