@@ -8,6 +8,7 @@
 
 ### Changed
 - The API schema and the capability table match the live API (161 operations).
+- `zebracat workflow --help` names the dashboard page Autopilot, as the dashboard does.
 - README: today's prices, the price first in Quick start, and no winget line until the package is in winget.
 
 ### Fixed

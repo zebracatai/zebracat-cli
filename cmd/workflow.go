@@ -12,7 +12,7 @@ import (
 	"github.com/zebracatai/zebracat-cli/internal/ui"
 )
 
-// Workflows: videos made on a schedule (the dashboard's Workflows). Commands
+// Workflows: videos made on a schedule (the dashboard's Autopilot). Commands
 // that can start a video now (run, approve make, auto-approve on, approving a
 // draft) spend credits like a Generate: they ask on a terminal and need --yes
 // off one.
@@ -70,7 +70,7 @@ func oneOf(name, v string, allowed ...string) error {
 var workflowCmd = &cobra.Command{
 	Use:   "workflow",
 	Short: "Workflows: videos made on a schedule, from ideas, your inputs, trends or a feed",
-	Long: `A workflow makes a video on a schedule, like the dashboard's Workflows. Set one
+	Long: `A workflow makes a video on a schedule, like the dashboard's Autopilot. Set one
 up with ` + "`workflow create --settings <json>`" + ` or plan a week of drafts from one
 ask with ` + "`workflow plan \"TikToks for my coffee shop, 3 a week\"`" + `.
 
