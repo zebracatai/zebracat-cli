@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## v0.10.0 (2026-12-29)
 
 ### Added
 - `zebracat video price`: about what a video costs, before you sign in or plan it.

@@ -70,7 +70,7 @@ scoop install zebracat
 npx @zebracat/cli login
 
 # pin a specific version
-curl -fsSL https://cli.zebracat.ai | ZEBRACAT_INSTALL_VERSION=v0.9.1 bash
+curl -fsSL https://cli.zebracat.ai | ZEBRACAT_INSTALL_VERSION=v0.10.0 bash
 
 # or with npm (Node.js 18+; macOS, Linux, Windows)
 npm install -g @zebracat/cli
