@@ -196,6 +196,31 @@ var postGetCmd = &cobra.Command{
 	RunE:    func(cmd *cobra.Command, args []string) error { return getAndEmit(schedBase + "/posts/" + esc(args[0])) },
 }
 
+var postEditCmd = &cobra.Command{
+	Use:   "edit <post_id> [--caption <text>] [--hashtag <tag>]",
+	Short: "Change the caption or hashtags of a post that has not gone out yet",
+	Example: `  zebracat post edit 311 --caption "Out on Friday"
+  zebracat post edit 311 --hashtag bees --hashtag honey`,
+	Args: cobra.ExactArgs(1),
+	RunE: func(cmd *cobra.Command, args []string) error {
+		body := map[string]any{}
+		if cmd.Flags().Changed("caption") {
+			body["caption"] = postCaption
+		}
+		if cmd.Flags().Changed("hashtag") {
+			body["hashtags"] = postHashtags
+		}
+		if len(body) == 0 {
+			return clierr.Usage("pass --caption, --hashtag or both")
+		}
+		out, err := sendJSON("PATCH", schedBase+"/posts/"+esc(args[0]), body)
+		if err != nil {
+			return err
+		}
+		return emit(out, func() { ui.Success("Changed post %s", args[0]) })
+	},
+}
+
 var postCancelCmd = &cobra.Command{
 	Use:     "cancel <post_id>",
 	Short:   "Cancel a scheduled post",
@@ -219,10 +244,13 @@ func init() {
 	sf.IntVar(&postProject, "project", 0, "Link the post to this project id")
 	sf.StringVar(&postAt, "at", "", "When to post (RFC 3339); default now")
 	sf.BoolVar(&postYes, "yes", false, "Don't ask; required when not on a terminal")
+	ef := postEditCmd.Flags()
+	ef.StringVar(&postCaption, "caption", "", "The new caption")
+	ef.StringArrayVar(&postHashtags, "hashtag", nil, "A hashtag; the ones you pass replace the post's (repeatable)")
 	lf := postListCmd.Flags()
 	lf.StringArrayVar(&postPlatforms, "platform", nil, "Only this platform")
 	lf.StringVar(&postStatus, "status", "", "Only this status")
 	lf.IntVar(&postProject, "project", 0, "Only posts of this project id")
-	postCmd.AddCommand(postConnectedCmd, postConnectCmd, postDisconnectCmd, postScheduleCmd, postListCmd, postGetCmd, postCancelCmd)
+	postCmd.AddCommand(postConnectedCmd, postConnectCmd, postDisconnectCmd, postScheduleCmd, postListCmd, postGetCmd, postEditCmd, postCancelCmd)
 	rootCmd.AddCommand(postCmd)
 }

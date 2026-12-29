@@ -193,6 +193,40 @@
       }
     },
     {
+      "id": "videos.timeline",
+      "category": "Videos",
+      "section": "Edit a made video",
+      "method": null,
+      "path": null,
+      "api": null,
+      "mcp": "get_timeline",
+      "cli": null,
+      "guide": null,
+      "since": "v1",
+      "why": {
+        "api": "an MCP tool for now",
+        "cli": "not in the CLI yet",
+        "guide": "described in the reference only"
+      }
+    },
+    {
+      "id": "videos.frames",
+      "category": "Videos",
+      "section": "Edit a made video",
+      "method": null,
+      "path": null,
+      "api": null,
+      "mcp": "get_video_frames",
+      "cli": null,
+      "guide": null,
+      "since": "v1",
+      "why": {
+        "api": "an MCP tool for now (it answers image content for the model)",
+        "cli": "not in the CLI yet",
+        "guide": "described in the reference only"
+      }
+    },
+    {
       "id": "videos.answer",
       "category": "Videos",
       "section": "The plan",
@@ -215,6 +249,21 @@
       "cli": "video quote",
       "guide": "idempotency-and-dry-run",
       "since": "v1"
+    },
+    {
+      "id": "videos.price",
+      "category": "Videos",
+      "section": "Quote and generate",
+      "method": "GET",
+      "path": "/video/price",
+      "api": "price_video",
+      "mcp": null,
+      "cli": "video price",
+      "guide": "costs",
+      "since": "2026-12-22",
+      "why": {
+        "mcp": "an MCP client is signed in: `quote_video` prices its plan"
+      }
     },
     {
       "id": "videos.generate",
@@ -685,6 +734,22 @@
       "guide": "media-tools",
       "since": "v2",
       "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6a)"
+    },
+    {
+      "id": "audio.own_song",
+      "category": "Media tools",
+      "section": "Music and sound effects",
+      "method": "POST",
+      "path": "/audio/song",
+      "api": "use_own_song",
+      "mcp": null,
+      "cli": null,
+      "guide": "media-tools",
+      "since": "v2",
+      "why": {
+        "mcp": "the song only serves the dashboard's music video tool",
+        "cli": "the song only serves the dashboard's music video tool"
+      }
     },
     {
       "id": "audio.sound_effect",
@@ -1334,7 +1399,7 @@
       "guide": null,
       "since": "v2",
       "why": {
-        "mcp": "not in MCP yet (the API and the dashboard came first)",
+        "mcp": "not in MCP yet",
         "guide": "no guide for this category yet"
       },
       "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6b)"
@@ -1351,7 +1416,7 @@
       "guide": null,
       "since": "v2",
       "why": {
-        "mcp": "not in MCP yet (the API and the dashboard came first)",
+        "mcp": "not in MCP yet",
         "guide": "no guide for this category yet"
       },
       "pending": "zebracat CLI 0.8.0 adds the `cli` command (plan-api-cli P6b)"
@@ -1708,6 +1773,22 @@
       }
     },
     {
+      "id": "publish.posts.update",
+      "category": "Publish",
+      "section": "Posts",
+      "method": "PATCH",
+      "path": "/scheduling/posts/{scheduling_id}",
+      "api": "update_post",
+      "mcp": null,
+      "cli": "post edit",
+      "guide": null,
+      "since": "v1",
+      "why": {
+        "mcp": "no tool yet: the caption is changed in the dashboard or with the API",
+        "guide": "no guide for this category yet"
+      }
+    },
+    {
       "id": "publish.posts.cancel",
       "category": "Publish",
       "section": "Posts",
@@ -1801,8 +1882,58 @@
       "guide": "auth-and-billing",
       "since": "v1",
       "why": {
-        "mcp": "dashboard only (keys and top-ups are managed signed in to zebracat.ai)",
-        "cli": "dashboard only (keys and top-ups are managed signed in to zebracat.ai)"
+        "mcp": "dashboard only: keys and top-ups are managed signed in to zebracat.ai",
+        "cli": "dashboard only: keys and top-ups are managed signed in to zebracat.ai"
+      }
+    },
+    {
+      "id": "account.topup_link",
+      "category": "Account",
+      "section": "API keys and top-up",
+      "method": null,
+      "path": null,
+      "api": null,
+      "mcp": "buy_credits",
+      "cli": null,
+      "guide": "auth-and-billing",
+      "since": "2026-12-11",
+      "why": {
+        "api": "the Studio pages it links are the top-up (top-ups are made signed in to zebracat.ai); a 402 answer carries `topup_url` and `upgrade_url`",
+        "cli": "a 402 answer carries `topup_url`; `zebracat account show` shows the balance"
+      }
+    },
+    {
+      "id": "account.feedback",
+      "category": "Account",
+      "section": "Feedback",
+      "method": null,
+      "path": null,
+      "api": null,
+      "mcp": "send_feedback",
+      "cli": null,
+      "guide": null,
+      "since": "2026-12-11",
+      "why": {
+        "api": "MCP tool for now; email support@zebracat.ai",
+        "cli": "not in the CLI yet; email support@zebracat.ai",
+        "guide": "described in the reference only"
+      }
+    },
+    {
+      "id": "account.video_rating",
+      "category": "Account",
+      "section": "Feedback",
+      "method": null,
+      "path": null,
+      "api": null,
+      "mcp": "rate_video",
+      "cli": null,
+      "guide": null,
+      "since": "2026-12-21",
+      "why": {
+        "api": "MCP tool for now; Studio asks it in the editor's player",
+        "cli": "not in the CLI yet",
+        "guide": "described in the reference only"
       }
     },
     {
@@ -1818,7 +1949,7 @@
       "since": "v1",
       "why": {
         "mcp": "`get_balance` lists the keys, masked",
-        "cli": "dashboard only (keys and top-ups are managed signed in to zebracat.ai)"
+        "cli": "dashboard only: keys and top-ups are managed signed in to zebracat.ai"
       }
     },
     {
@@ -1833,8 +1964,24 @@
       "guide": "auth-and-billing",
       "since": "v1",
       "why": {
-        "mcp": "dashboard only (keys and top-ups are managed signed in to zebracat.ai)",
-        "cli": "dashboard only (keys and top-ups are managed signed in to zebracat.ai)"
+        "mcp": "dashboard only: keys and top-ups are managed signed in to zebracat.ai",
+        "cli": "dashboard only: keys and top-ups are managed signed in to zebracat.ai"
+      }
+    },
+    {
+      "id": "account.keys.reset",
+      "category": "Account",
+      "section": "API keys and top-up",
+      "method": "POST",
+      "path": "/api_keys/reset",
+      "api": "reset_api_keys",
+      "mcp": null,
+      "cli": null,
+      "guide": "auth-and-billing",
+      "since": "v1",
+      "why": {
+        "mcp": "dashboard only: keys and top-ups are managed signed in to zebracat.ai",
+        "cli": "dashboard only: keys and top-ups are managed signed in to zebracat.ai"
       }
     },
     {
@@ -1849,8 +1996,8 @@
       "guide": "auth-and-billing",
       "since": "v1",
       "why": {
-        "mcp": "dashboard only (keys and top-ups are managed signed in to zebracat.ai)",
-        "cli": "dashboard only (keys and top-ups are managed signed in to zebracat.ai)"
+        "mcp": "dashboard only: keys and top-ups are managed signed in to zebracat.ai",
+        "cli": "dashboard only: keys and top-ups are managed signed in to zebracat.ai"
       }
     },
     {
@@ -1865,8 +2012,8 @@
       "guide": "auth-and-billing",
       "since": "v1",
       "why": {
-        "mcp": "dashboard only (keys and top-ups are managed signed in to zebracat.ai)",
-        "cli": "dashboard only (keys and top-ups are managed signed in to zebracat.ai)"
+        "mcp": "dashboard only: keys and top-ups are managed signed in to zebracat.ai",
+        "cli": "dashboard only: keys and top-ups are managed signed in to zebracat.ai"
       }
     },
     {
@@ -1881,8 +2028,8 @@
       "guide": "auth-and-billing",
       "since": "v1",
       "why": {
-        "mcp": "dashboard only (keys and top-ups are managed signed in to zebracat.ai)",
-        "cli": "dashboard only (keys and top-ups are managed signed in to zebracat.ai)"
+        "mcp": "dashboard only: keys and top-ups are managed signed in to zebracat.ai",
+        "cli": "dashboard only: keys and top-ups are managed signed in to zebracat.ai"
       }
     },
     {

@@ -438,6 +438,12 @@
     "needs_yes": false
   },
   {
+    "name": "post edit",
+    "group": "publish",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
     "name": "post get",
     "group": "publish",
     "paid": false,
@@ -601,6 +607,12 @@
   },
   {
     "name": "video list",
+    "group": "videos",
+    "paid": false,
+    "needs_yes": false
+  },
+  {
+    "name": "video price",
     "group": "videos",
     "paid": false,
     "needs_yes": false

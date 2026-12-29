@@ -3,7 +3,12 @@
     "info": {
         "title": "Zebracat Public API",
         "version": "v1 (v1)",
-        "description": "## Welcome to the Zebracat AI Public API\n\nZebracat gives you a full suite of **agentic video generation** tools you can plug into any workflow, any platform, anywhere. Generate complete videos end-to-end, or use individual building blocks — **AI image generation**, **music generation**, **voice-over synthesis**, **AI avatars**, **video cloning**, **video translation**, and more — as standalone APIs.\n\nBuild text-to-video, blog-to-video, idea-to-video pipelines, or mix and match our tools to create something entirely your own.\n\n### Base URL\n\nAll API endpoints are served under the versioned base path:\n\n```\nhttps://api.zebracat.ai/api/v1/public/\n```\n\n### API Versioning\n\nThe Zebracat API uses **URL-based versioning**. The version is included in the URL path (e.g. `/api/v1/public/...`).\n\n- **Current version:** `v1`\n- **Version header:** Every response includes an `API-Version` header with the version used.\n- **Unversioned alias:** `/api/public/` maps to the latest stable version (currently v1).\n- **Deprecation policy:** Older versions will be supported for at least 6 months after a new version is released. Deprecation timelines will be announced via the changelog and response headers.\n\n### Authentication\n\nZebracat supports **two** ways to authenticate, each billed from a different pool:\n\n1. **API key (`X-API-KEY`)** — pay-as-you-go, billed from your **API dollar balance**. Best for servers, CI, scripts and the Zebracat CLI (`zebracat auth login`). Generate a key at [studio.zebracat.ai/developers](https://studio.zebracat.ai/developers) and send it on every request:\n   ```\n   X-API-KEY: sk-your-api-key-here\n   ```\n2. **OAuth 2.1 (`Authorization: Bearer …`)** — log in with your Zebracat account and spend your **normal plan credits** (no separate top-up). Best for end-user apps and MCP clients (Claude, ChatGPT, Codex, Cursor). Discovery: `GET /.well-known/oauth-authorization-server`; the flow is standard authorization-code + PKCE with dynamic client registration at `POST /api/oauth/register`. Scopes, endpoints and token lifetimes: [Auth and billing](/docs/guides/auth-and-billing.md).\n\n### From Claude or ChatGPT\n\nChatGPT: Zebracat is an official ChatGPT app: [open it in ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6b0861a8721c8191b8894f489ac1f6a7?open_in_app), sign in with Zebracat, and ask for a video. Claude: add `https://mcp.zebracat.ai/mcp` as a custom connector (Customize → Connectors → Add custom connector), sign in with Zebracat, and ask for a video. Step-by-step for every client: the [MCP guide](/docs/guides/mcp.md).\n\n### ID types cheat-sheet\n\nDifferent resources use different identifier formats — send the right one:\n\n| Field | Format | Where to get it |\n|---|---|---|\n| `voice_id` | provider string (e.g. `21m00Tcm4TlvDq8ikWAM`) | `GET /voices` — or one of **your cloned voices** from `GET /voice/clone` |\n| `style_id` (visual style) | integer | `GET /visual_styles` |\n| `avatar_id` / `brand_id` / `character_id` | integer | `GET /avatars` / `GET /brands` / `GET /characters` |\n| `language` (generation) | lowercase English name (`english`, `spanish`) | `GET /video/languages` |\n| `target_language` (translation) | ISO 639-1 code (`es`) or name | `GET /video/translate/languages` |\n| `task_id` | hex string from any create call | create responses / `GET /videos` |\n| `project_id` | integer | create responses — open at `https://studio.zebracat.ai/storyboard/{project_id}` |\n\n### Error handling\n\nEvery error uses one envelope (the `Error` schema). `error` is always present; `type` (the family: `invalid_request`, `authentication`, `permission`, `insufficient_funds`, `not_found`, `conflict`, `rate_limited`, `engine`, `unavailable`), `retryable` and `request_id` are added on every error, and the other keys appear when known. Every code is listed in the [Errors guide](/docs/guides/errors.md):\n\n```json\n{\n  \"error\": \"mood must be one of hype_swagger, energetic_upbeat, ... .\",\n  \"code\": \"invalid_choice\",\n  \"field\": \"mood\",\n  \"allowed_values\": [\"hype_swagger\", \"energetic_upbeat\", \"motivational_inspiring\", \"cinematic_storytelling\", \"suspense_mysterious\", \"curious_intriguing\", \"emotional_sad\", \"calm_chill\", \"happy_feelgood\", \"funny_quirky\"],\n  \"hint\": \"optional actionable next step\",\n  \"errors\": [{\"...\": \"every problem found, when more than one\"}]\n}\n```\n\nCommon `code` values: `missing_field`, `invalid_choice`, `invalid_type`, `not_found`, `unknown_field` (unrecognized body key — the `hint` says where it belongs), `duration_over_plan`, `url_unreachable`, `file_too_large`, `invalid_media`, `insufficient_balance` / `insufficient_credit` (402, with `topup_url`/`billing_url`), `concurrency_limit` / `daily_quota` (429), `project_setup_failed`.\n\nUnknown body fields are **rejected** (HTTP 400, `code: unknown_field`) with a hint — e.g. sending `video_type` to `/video/idea` explains that only `/video/agentic` accepts it and that this endpoint wants `footage_type` instead.\n\n### Making a video\n\nVideo generation is **asynchronous** and runs the same engine as the dashboard's chat:\n\n1. **Submit** `POST /videos` with a `brief` (and any structured choices). You get `202` with a `task_id` and a `phase`. With `auto_generate: false` the video stops at `plan_ready` so you can read the plan, change it and see its exact price (`GET /videos/{task_id}/quote`) before `POST /videos/{task_id}/generate`.\n2. **Track it**: poll `GET /videos/{task_id}` until `phase` is `completed` (or `failed`), or register a webhook (`POST /webhooks`) for `video.plan_ready`, `video.completed`, `video.failed` and the rest.\n3. **Get the result**: `video_url` is the MP4; every project also opens in the editor at `https://studio.zebracat.ai/storyboard/{project_id}`.\n\nPictures the video should use (a person, a product, a logo): `POST /uploads` (multipart `file`) answers a `url` to send in `uploads`.\n\nEvery call that can spend money accepts `\"dry_run\": true` and answers its price instead; every create accepts an `Idempotency-Key` header (the same key with another body answers `422 idempotency_key_reused`). The v1 endpoints (`/video/idea`, `/video/script`, …) keep working and are marked **deprecated**: each names its `/videos` replacement.\n\n### Guides\n\n- [Choose by what you have](/docs/guides/choose.md): the call for an idea, a script, a link, a video, pictures\n- [For AI agents](/docs/guides/agents.md): which surface, when to ask before spending, what to retry\n- [Agent quickstart](/docs/guides/agent-quickstart.md): one call to a finished video\n- [Auth and billing](/docs/guides/auth-and-billing.md): API key vs OAuth, which balance pays\n- [Video lifecycle](/docs/guides/video-lifecycle.md): phases, plan, edit, quote, Generate, webhooks\n- [Idempotency and dry run](/docs/guides/idempotency-and-dry-run.md)\n- [What a call costs](/docs/guides/costs.md): what is free, what spends, how to read a price first\n- [Errors](/docs/guides/errors.md): every error code\n- [Rate limits](/docs/guides/rate-limits.md)\n- [Webhooks](/docs/guides/webhooks.md)\n- [Character Swap](/docs/guides/character-swap.md): paid only, live wherever the dashboard's Swap is\n- [Clone a video](/docs/guides/clone.md)\n- [Translate a video](/docs/guides/translate.md)\n- [Media tools](/docs/guides/media-tools.md): one image or one clip on the model you choose, no plan\n- [Uploads](/docs/guides/uploads.md): pictures, videos and voice samples, with your key or a one-time link\n- [MCP server](/docs/guides/mcp.md)\n- [CLI](/docs/guides/cli.md)\n- [Inspiration](/docs/guides/inspiration.md): viral videos and what they say\n- [Catalogs](/docs/guides/catalogs.md): video types, presets, voices, styles, music, backgrounds\n- [Library](/docs/guides/library.md): uploads, characters, brand kits, cloned voices\n- [Brainrot videos](/docs/guides/brainrot.md)\n- [Publish](/docs/guides/publish.md): post or schedule to social accounts\n- [Names](/docs/guides/names.md): every noun, its id and where it comes from\n- [Workflows](/docs/guides/workflows.md): videos on a schedule from a template (topic series, RSS or blog, clone from links)\n- [Legacy calls](/docs/guides/migrating-to-v2.md): the old video calls and what replaces them\n\n### For AI agents\n\n- **[`/docs/llms-small.txt`](/docs/llms-small.txt)**: the agent primer, the whole flow in under 4k tokens.\n- **[`/docs/llms.txt`](/docs/llms.txt)**: the llmstxt.org index of these docs; **[`/docs/llms-full.txt`](/docs/llms-full.txt)**: every guide and the whole reference in one Markdown file. Both are generated from this schema and the code.\n- **Per-group reference in Markdown:** `/docs/reference/<group>.md`.\n- **MCP server:** `https://mcp.zebracat.ai/mcp` (OAuth sign-in, or `X-API-KEY`): see the MCP guide.\n- **Postman:** [`/docs/postman.json`](/docs/postman.json), a Postman Collection v2.1 of this API.\n- **OpenAPI 3.1:** [`/docs/openapi.json`](/docs/openapi.json).\n\n### Pricing\n\nAPI usage is billed per request based on your plan — `GET /pricing` returns live per-service prices. Visit [zebracat.ai/api](https://zebracat.ai/api) to view pricing and choose the plan that fits your needs.\n\n### Support\n\nNeed help? Reach out to us at [zebracat.ai](https://zebracat.ai) or check our documentation for guides and examples.",
+        "termsOfService": "https://www.zebracat.ai/terms-and-conditions",
+        "license": {
+            "name": "Zebracat Terms and Conditions",
+            "url": "https://www.zebracat.ai/terms-and-conditions"
+        },
+        "description": "## Welcome to the Zebracat AI Public API\n\nZebracat gives you a full suite of **agentic video generation** tools you can plug into any workflow, any platform, anywhere. Generate complete videos end-to-end, or use individual building blocks — **AI image generation**, **music generation**, **voice-over synthesis**, **AI avatars**, **video cloning**, **video translation**, and more — as standalone APIs.\n\nBuild text-to-video, blog-to-video, idea-to-video pipelines, or mix and match our tools to create something entirely your own.\n\n### Base URL\n\nAll API endpoints are served under the versioned base path:\n\n```\nhttps://api.zebracat.ai/api/v1/public/\n```\n\n### API Versioning\n\nThe Zebracat API uses **URL-based versioning**. The version is included in the URL path (e.g. `/api/v1/public/...`).\n\n- **Current version:** `v1`\n- **Version header:** Every response includes an `API-Version` header with the version used.\n- **Unversioned alias:** `/api/public/` maps to the latest stable version (currently v1).\n- **Deprecation policy:** Older versions will be supported for at least 6 months after a new version is released. Deprecation timelines will be announced via the changelog and response headers.\n\n### Authentication\n\nZebracat supports **two** ways to authenticate, each billed from a different pool:\n\n1. **API key (`X-API-KEY`)** — pay-as-you-go, billed from your **API dollar balance**. Best for servers, CI, scripts and the Zebracat CLI (`zebracat auth login`). Generate a key at [studio.zebracat.ai/developers](https://studio.zebracat.ai/developers) and send it on every request:\n   ```\n   X-API-KEY: sk-your-api-key-here\n   ```\n2. **OAuth 2.1 (`Authorization: Bearer …`)** — log in with your Zebracat account and spend your **normal plan credits** (no separate top-up). Best for end-user apps and MCP clients (Claude, ChatGPT, Codex, Cursor). Discovery: `GET /.well-known/oauth-authorization-server`; the flow is standard authorization-code + PKCE with dynamic client registration at `POST /api/oauth/register`. Scopes, endpoints and token lifetimes: [Auth and billing](/docs/guides/auth-and-billing.md).\n\n### From Claude or ChatGPT\n\nChatGPT: Zebracat is an official ChatGPT app: [open it in ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6b0861a8721c8191b8894f489ac1f6a7?open_in_app), sign in with Zebracat, and ask for a video. Claude: add `https://mcp.zebracat.ai/mcp` as a custom connector (Customize → Connectors → Add custom connector), sign in with Zebracat, and ask for a video. Step-by-step for every client: the [MCP guide](/docs/guides/mcp.md).\n\n### ID types cheat-sheet\n\nDifferent resources use different identifier formats — send the right one:\n\n| Field | Format | Where to get it |\n|---|---|---|\n| `voice_id` | provider string (e.g. `21m00Tcm4TlvDq8ikWAM`) | `GET /voices` — or one of **your cloned voices** from `GET /voice/clone` |\n| `style_id` (visual style) | integer | `GET /visual_styles` |\n| `avatar_id` / `brand_id` / `character_id` | integer | `GET /avatars` / `GET /brands` / `GET /characters` |\n| `language` (generation) | lowercase English name (`english`, `spanish`) | `GET /video/languages` |\n| `target_language` (translation) | ISO 639-1 code (`es`) or name | `GET /video/translate/languages` |\n| `task_id` | hex string from any create call | create responses / `GET /videos` |\n| `project_id` | integer | create responses (kept; `video_id` names the same video) |\n| `video_id` | 20-character string (e.g. `aQvhSMg0mKp12PsaS7nX`) | create responses — accepted wherever `project_id` is; open at `https://studio.zebracat.ai/storyboard/{video_id}` |\n\n### Error handling\n\nEvery error uses one envelope (the `Error` schema). `error` is always present; `type` (the family: `invalid_request`, `authentication`, `permission`, `insufficient_funds`, `not_found`, `conflict`, `rate_limited`, `engine`, `unavailable`), `retryable` and `request_id` are added on every error, and the other keys appear when known. Every code is listed in the [Errors guide](/docs/guides/errors.md):\n\n```json\n{\n  \"error\": \"mood must be one of hype_swagger, energetic_upbeat, ... .\",\n  \"code\": \"invalid_choice\",\n  \"field\": \"mood\",\n  \"allowed_values\": [\"hype_swagger\", \"energetic_upbeat\", \"motivational_inspiring\", \"cinematic_storytelling\", \"suspense_mysterious\", \"curious_intriguing\", \"emotional_sad\", \"calm_chill\", \"happy_feelgood\", \"funny_quirky\"],\n  \"hint\": \"optional actionable next step\",\n  \"errors\": [{\"...\": \"every problem found, when more than one\"}]\n}\n```\n\nCommon `code` values: `missing_field`, `invalid_choice`, `invalid_type`, `not_found`, `unknown_field` (unrecognized body key — the `hint` says where it belongs), `duration_over_plan`, `url_unreachable`, `file_too_large`, `invalid_media`, `insufficient_balance` / `insufficient_credit` (402, with `topup_url`/`billing_url`), `concurrency_limit` / `daily_quota` (429), `project_setup_failed`.\n\nUnknown body fields are **rejected** (HTTP 400, `code: unknown_field`) with a hint — e.g. sending `video_type` to `/video/idea` explains that only `/video/agentic` accepts it and that this endpoint wants `footage_type` instead.\n\n### Making a video\n\nVideo generation is **asynchronous** and runs the same engine as the dashboard's chat:\n\n1. **Price it** with no key: `GET /video/price?seconds=30` answers `usd` and `credits`.\n2. **Submit** `POST /videos` with a `brief` (and any structured choices). You get `202` with a `task_id` and a `phase`. With `auto_generate: false` the video stops at `plan_ready` so you can read the plan, change it and see its exact price (`GET /videos/{task_id}/quote`) before `POST /videos/{task_id}/generate`.\n3. **Track it**: poll `GET /videos/{task_id}` until `phase` is `completed` (or `failed`), or register a webhook (`POST /webhooks`) for `video.plan_ready`, `video.completed`, `video.failed` and the rest.\n4. **Get the result**: `video_url` is the MP4; every project also opens in the editor at `https://studio.zebracat.ai/storyboard/{video_id}` (`links.editor` in every answer).\n\nPictures the video should use (a person, a product, a logo): `POST /uploads` (multipart `file`) answers a `url` to send in `uploads`.\n\nEvery call that can spend money accepts `\"dry_run\": true` and answers its price instead; every create accepts an `Idempotency-Key` header (the same key with another body answers `422 idempotency_key_reused`). The v1 endpoints (`/video/idea`, `/video/script`, …) keep working and are marked **deprecated**: each names its `/videos` replacement.\n\n### Guides\n\n- [Choose by what you have](/docs/guides/choose.md): the call for an idea, a script, a link, a video, pictures\n- [For AI agents](/docs/guides/agents.md): which surface, when to ask before spending, what to retry\n- [Agent quickstart](/docs/guides/agent-quickstart.md): one call to a finished video\n- [Auth and billing](/docs/guides/auth-and-billing.md): API key vs OAuth, which balance pays\n- [Video lifecycle](/docs/guides/video-lifecycle.md): phases, plan, edit, quote, Generate, webhooks\n- [Idempotency and dry run](/docs/guides/idempotency-and-dry-run.md)\n- [What a call costs](/docs/guides/costs.md): what is free, what spends, how to read a price first\n- [Models and prices](/docs/guides/models.md): every video, image, voice and music model, its price and an example\n- [Errors](/docs/guides/errors.md): every error code\n- [Rate limits](/docs/guides/rate-limits.md)\n- [Webhooks](/docs/guides/webhooks.md)\n- [Character Swap](/docs/guides/character-swap.md): paid only, live wherever the dashboard's Swap is\n- [Clone a video](/docs/guides/clone.md)\n- [Translate a video](/docs/guides/translate.md)\n- [Media tools](/docs/guides/media-tools.md): one image or one clip on the model you choose, no plan\n- [Uploads](/docs/guides/uploads.md): pictures, videos and voice samples, with your key or a one-time link\n- [MCP server](/docs/guides/mcp.md)\n- [CLI](/docs/guides/cli.md)\n- [Inspiration](/docs/guides/inspiration.md): viral videos and what they say\n- [Catalogs](/docs/guides/catalogs.md): video types, presets, voices, styles, music, backgrounds\n- [Library](/docs/guides/library.md): uploads, characters, brand kits, cloned voices\n- [Brainrot videos](/docs/guides/brainrot.md)\n- [Publish](/docs/guides/publish.md): post or schedule to social accounts\n- [Names](/docs/guides/names.md): every noun, its id and where it comes from\n- [Workflows](/docs/guides/workflows.md): videos on a schedule from a template (topic series, RSS or blog, clone from links)\n- [Legacy calls](/docs/guides/migrating-to-v2.md): the old video calls and what replaces them\n\n### For AI agents\n\n- **[`/docs/llms-small.txt`](/docs/llms-small.txt)**: the agent primer, the whole flow in under 4k tokens.\n- **[`/docs/llms.txt`](/docs/llms.txt)**: the llmstxt.org index of these docs; **[`/docs/llms-full.txt`](/docs/llms-full.txt)**: every guide and the whole reference in one Markdown file. Both are generated from this schema and the code.\n- **Per-group reference in Markdown:** `/docs/reference/<group>.md`.\n- **MCP server:** `https://mcp.zebracat.ai/mcp` (OAuth sign-in, or `X-API-KEY`): see the MCP guide.\n- **Postman:** the [Zebracat AI Video API workspace](https://www.postman.com/zebracat-ai/zebracat-ai-video-api) to fork and run, or [`/docs/postman.json`](/docs/postman.json), a Postman Collection v2.1 of this API.\n- **OpenAPI 3.1:** [`/docs/openapi.json`](/docs/openapi.json).\n\n### Pricing\n\nAn API key pays dollars from its balance; an OAuth sign-in pays the same call in plan credits. Price a video with no key and no account:\n\n```bash\ncurl -sS 'https://api.zebracat.ai/api/v1/public/video/price?seconds=30'\n```\n\nFor anything else, send the real call with `\"dry_run\": true`: it answers the price and spends nothing. [Models and prices](/docs/guides/models.md) has an example for each kind of model; [What a call costs](/docs/guides/costs.md) says what is free.\n\n**Video**\n\n| `model` | Name | 30 s video | One clip |\n|---|---|---|---|\n| `minimax-h3-max` | MiniMax H3 Max | $24.80 (124 credits) | $4.00 (20 credits), 5 s |\n| `gemini-omni-flash-1.1` | Gemini Omni Flash 1.1 | $30.00 (150 credits) | $5.00 (25 credits), 5 s |\n| `grok-imagine-1.5` | Grok Imagine 1.5 | $25.60 (128 credits) | $4.00 (20 credits), 5 s |\n| `kling-video-3-pro` | Kling 3.0 Pro | $33.60 (168 credits) | $5.60 (28 credits), 5 s |\n| `happyhorse-1.0` | Happy Horse | $24.00 (120 credits) | $4.00 (20 credits), 5 s |\n| `kling-video-3-standard` | Kling 3.0 Standard | $25.20 (126 credits) | $4.20 (21 credits), 5 s |\n| `seedance-2.0-mini` | Seedance 2.0 Mini | $21.60 (108 credits) | $3.60 (18 credits), 5 s |\n| `happyhorse-1.1` | HappyHorse 1.1 | $42.00 (210 credits) | $7.00 (35 credits), 5 s |\n| `minimax-h3-max-turbo` | MiniMax H3 Max Turbo | $27.00 (135 credits) | $2.00 (10 credits), 5 s |\n| `happy-wan` | HappyWan | $15.60 (78 credits) | $2.60 (13 credits), 5 s |\n| `muse-video-2` | Muse Video 2 | $24.00 (120 credits) | $4.00 (20 credits), 5 s |\n| `seedance-2.0-fast` | Seedance 2.0 Fast | $72.00 (360 credits) | $12.00 (60 credits), 5 s |\n| `flux-3-video` | FLUX 3 Video | $51.60 (258 credits) | $8.60 (43 credits), 5 s |\n| `seedance-2.5` | Seedance 2.5 | $66.00 (330 credits) | $11.00 (55 credits), 5 s |\n| `seedance-2.0` | Seedance 2.0 | $91.20 (456 credits) | $15.20 (76 credits), 5 s |\n\n**Image**\n\n| `model` | Name | Plans | One image |\n|---|---|---|---|\n| `nano-banana-2-lite` | Nano Banana 2 Lite | paid plans | $0.40 (2 credits) |\n| `flux-2-klein` | FLUX.2 klein | every plan | $0.20 (1 credit) |\n\n**Voice**\n\n| Voice | Price |\n|---|---|\n| Voice design (`voice-design-1`), 3 candidates to choose from | $0.20 (1 credit) |\n\n**Music**\n\n| Model | Call | Price |\n|---|---|---|\n| ElevenLabs Music | `POST /audio/music` | $6.00 (30 credits) per started minute |\n| ElevenLabs Sound Effects v2 | `POST /audio/sound-effects` | $0.20 (1 credit) per started 10 s |\n\n### Support\n\nNeed help? Reach out to us at [zebracat.ai](https://zebracat.ai) or check our documentation for guides and examples.",
         "contact": {
             "email": "support@zebracat.ai",
             "url": "https://zebracat.ai"
@@ -302,7 +307,7 @@
             },
             "post": {
                 "operationId": "create_api_key",
-                "description": "Call this to give a script or an agent its own key; store `api_key` at once, it is never shown again. Create a new API key. The full `api_key` value (format `sk-...`) is returned here only, once: store it securely. List and detail endpoints return it masked.\n\n**Request body (all optional):**\n- `name` — A human-readable label for the key (e.g. `Production`, `Testing`). Defaults to an empty string when omitted.\n\nA new key starts with `is_active=true`, `usage=0`, and `credit=0`. Funding the account is done separately via the Billing endpoints (`POST /api/public/credits/purchase`); the dollar balance is shared across all of the account's keys.",
+                "description": "Call this to give a script or an agent its own key; store `api_key` at once, it is never shown again. Create a new API key. The full `api_key` value (format `sk-...`) is returned here only, once: store it securely. List and detail endpoints return it masked.\n\n**Request body (all optional):**\n- `name` — A human-readable label for the key (e.g. `Production`, `Testing`). Defaults to an empty string when omitted.\n\nA new key starts with `is_active=true`, `usage=0`, and `credit=0`. Funding the account is done separately via the Billing endpoints (`POST /api/public/credit/purchase`); the dollar balance is shared across all of the account's keys.",
                 "summary": "Make a new API key (shown once)",
                 "tags": [
                     "Account"
@@ -927,10 +932,167 @@
                 "x-section": "API keys and top-up"
             }
         },
+        "/api/v1/public/api_keys/reset": {
+            "post": {
+                "operationId": "reset_api_keys",
+                "description": "Give every API key of the account a new value. The old values stop working at once; each key keeps its id, name, limits and usage. The answer lists the account's keys with their new full `api_key` values, shown this once: store them and update your integrations.\n\nDashboard login only: a call made with an API key is refused (403).",
+                "summary": "Reset All API Keys",
+                "tags": [
+                    "Account"
+                ],
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "id": {
+                                                "description": "Internal API key ID.",
+                                                "type": "integer",
+                                                "example": 42
+                                            },
+                                            "api_key": {
+                                                "description": "The key value to send in the `X-API-KEY` header. Treat as a secret.",
+                                                "type": "string",
+                                                "example": "sk-1a2b3c4d5e6f7890abcdef1234567890"
+                                            },
+                                            "name": {
+                                                "description": "Optional label set at creation. Empty string when none was given.",
+                                                "type": "string",
+                                                "example": "Production"
+                                            },
+                                            "is_active": {
+                                                "description": "Whether the key can authenticate requests.",
+                                                "type": "boolean",
+                                                "example": true
+                                            },
+                                            "credit": {
+                                                "description": "Pending dollar grant to apply on next save (admin-managed). Normally 0.",
+                                                "type": "number",
+                                                "example": 0
+                                            },
+                                            "credit_applied": {
+                                                "description": "Whether the pending `credit` grant has already been added to the balance.",
+                                                "type": "boolean",
+                                                "example": false
+                                            },
+                                            "usage": {
+                                                "description": "Total dollars consumed through this key.",
+                                                "type": "number",
+                                                "example": 12.5
+                                            },
+                                            "auto_top_up": {
+                                                "description": "Whether the account auto-tops-up when the balance runs low.",
+                                                "type": "boolean",
+                                                "example": false
+                                            },
+                                            "is_deleted": {
+                                                "description": "Whether the key has been soft-deleted.",
+                                                "type": "boolean",
+                                                "example": false
+                                            },
+                                            "created_at": {
+                                                "description": "When the key was created (ISO 8601).",
+                                                "type": "string",
+                                                "format": "date-time",
+                                                "example": "2026-01-15T09:30:00Z"
+                                            },
+                                            "last_used_at": {
+                                                "description": "When the key last authenticated a request; null if never used.",
+                                                "type": "string",
+                                                "format": "date-time",
+                                                "example": "2026-02-01T14:22:10Z"
+                                            },
+                                            "dollar_balance": {
+                                                "description": "Account's shared API dollar balance (string-encoded decimal, same for all keys).",
+                                                "type": "string",
+                                                "example": "48.00"
+                                            },
+                                            "hourly_limit_usd": {
+                                                "description": "Your optional limit on what this key may spend in one UTC hour (USD). null = no limit.",
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ],
+                                                "example": "10.00"
+                                            },
+                                            "daily_limit_usd": {
+                                                "description": "Your optional limit on what this key may spend in one UTC day (USD). null = no limit.",
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            },
+                                            "spent_this_hour_usd": {
+                                                "description": "Spent through this key in the current UTC hour (USD).",
+                                                "type": "number",
+                                                "example": 1.2
+                                            },
+                                            "spent_today_usd": {
+                                                "description": "Spent through this key today, UTC (USD).",
+                                                "type": "number",
+                                                "example": 7.4
+                                            }
+                                        }
+                                    }
+                                },
+                                "example": [
+                                    {
+                                        "id": 42,
+                                        "api_key": "sk-1a2b3c4d5e6f7890abcdef1234567890",
+                                        "name": "Production"
+                                    }
+                                ]
+                            }
+                        },
+                        "description": "The account's keys, with their new full values."
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid or missing credentials."
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Called with an API key: keys are reset from the dashboard only."
+                    },
+                    "default": {
+                        "description": "Any error, in the public error envelope (`Error`).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-section": "API keys and top-up"
+            }
+        },
         "/api/v1/public/audio/music": {
             "post": {
                 "operationId": "generate_music",
-                "description": "Makes an original track (ElevenLabs Music) from your description: genre, mood, instruments, tempo. `seconds` 10 to 300 (default 30); `instrumental: true` for no vocals. Price: 30 AI credits per started minute. Held at the start, charged when the track is made, released if it fails; an API key pays dollars. Paid plans only: an OAuth login on a free or AppSumo plan answers 402 `upgrade_required`. Answers **202** with `media_id`; read GET /media/{media_id}: `result.url` is the mp3 (also saved to your library).\n\n`dry_run: true` (or `?dry_run=1`) validates the request and answers **200** with the quote: nothing is generated, held or charged, with any credential.",
+                "description": "Makes an original track (ElevenLabs Music) from your description: genre, mood, instruments, tempo. `seconds` 10 to 300 (default 30); `instrumental: true` for no vocals; `song` makes a song for a music video, with your lyrics if you send them. Price: 30 AI credits per started minute. Held at the start, charged when the track is made, released if it fails; an API key pays dollars. Paid plans only: an OAuth login on a free or AppSumo plan answers 402 `upgrade_required`. Answers **202** with `media_id`; read GET /media/{media_id}: `result.url` is the mp3 (also saved to your library).\n\n`dry_run: true` (or `?dry_run=1`) validates the request and answers **200** with the quote: nothing is generated, held or charged, with any credential.",
                 "summary": "Make a music track from a description",
                 "parameters": [
                     {
@@ -1038,7 +1200,7 @@
                                             "status": "queued",
                                             "progress": 0,
                                             "credits": 30,
-                                            "model": "fal-ai/elevenlabs/music",
+                                            "model": "elevenlabs/music/v2.5",
                                             "result": null,
                                             "error": null,
                                             "links": {
@@ -1131,6 +1293,181 @@
                 },
                 "x-section": "Music and sound effects",
                 "x-cost": "spends: send `dry_run: true` first for the exact price"
+            }
+        },
+        "/api/v1/public/audio/song": {
+            "post": {
+                "operationId": "use_own_song",
+                "description": "Cuts the part you choose out of an audio file in your library and times its sung words, so a music video can be made for it. Nothing is generated and the sound is not changed. Free on every plan, up to `daily_limit` songs a day (UTC; 429 `daily_limit` past it), one at a time (429 `one_at_a_time`). Answers **202** with `media_id`; read GET /media/{media_id}: `result.url` is the mp3 (also saved to your library) and `result.song` holds its length and the time of every sung word.\n\n`dry_run: true` (or `?dry_run=1`) validates the request and answers **200** with the quote: nothing is generated, held or charged, with any credential.",
+                "summary": "Use your own song for a music video",
+                "parameters": [
+                    {
+                        "in": "header",
+                        "name": "Idempotency-Key",
+                        "schema": {
+                            "type": "string",
+                            "maxLength": 255
+                        },
+                        "description": "A unique key for this request. The same key again within 24 hours returns the first answer (with `\"idempotent\": true`) instead of running the call twice; the same key with a different body is refused (`422 idempotency_key_reused`). [Idempotency](/docs/guides/idempotency-and-dry-run.md)."
+                    }
+                ],
+                "tags": [
+                    "Media tools"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/OwnSongRequestRequest"
+                            },
+                            "examples": {
+                                "Request": {
+                                    "value": {
+                                        "url": "https://cdata.zebracat.ai/ai-chat/uploads/my-song.mp3",
+                                        "start": 12.5,
+                                        "seconds": 60
+                                    }
+                                }
+                            }
+                        }
+                    },
+                    "required": true
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    },
+                    {
+                        "OAuth2": []
+                    }
+                ],
+                "responses": {
+                    "202": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "media_id": {
+                                            "type": "string"
+                                        },
+                                        "kind": {
+                                            "type": "string"
+                                        },
+                                        "status": {
+                                            "type": "string"
+                                        },
+                                        "progress": {
+                                            "type": "integer"
+                                        },
+                                        "credits": {
+                                            "type": "integer"
+                                        },
+                                        "result": {},
+                                        "error": {},
+                                        "links": {
+                                            "type": "object",
+                                            "properties": {
+                                                "self": {
+                                                    "type": "string"
+                                                }
+                                            }
+                                        }
+                                    }
+                                },
+                                "examples": {
+                                    "Accepted": {
+                                        "value": {
+                                            "media_id": "5d1e…",
+                                            "kind": "song",
+                                            "status": "queued",
+                                            "progress": 0,
+                                            "credits": 0,
+                                            "result": null,
+                                            "error": null,
+                                            "links": {
+                                                "self": "/api/v1/public/media/5d1e…"
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                        "description": "Accepted"
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid request (`code`, `field`)."
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Missing or invalid credentials."
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Not found (or not yours)."
+                    },
+                    "429": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "`studio_allowance`: the tool's hourly/daily allowance is used (`retry_after_s`)."
+                    },
+                    "402": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "`insufficient_credits`, `api_key_billing_pending` (API key) or a plan lock."
+                    },
+                    "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "`insufficient_scope` (OAuth token without `video:write`)."
+                    },
+                    "default": {
+                        "description": "Any error, in the public error envelope (`Error`).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-section": "Music and sound effects",
+                "x-cost": "free, up to a daily limit; `dry_run` shows it"
             }
         },
         "/api/v1/public/audio/sound-effects": {
@@ -1757,6 +2094,35 @@
                                                 "credits": {
                                                     "type": "integer"
                                                 },
+                                                "credit_part": {
+                                                    "type": "string"
+                                                },
+                                                "usd": {
+                                                    "type": "string"
+                                                },
+                                                "basis": {
+                                                    "type": "string"
+                                                },
+                                                "breakdown": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "item": {
+                                                                "type": "string"
+                                                            },
+                                                            "credits": {
+                                                                "type": "integer"
+                                                            }
+                                                        }
+                                                    }
+                                                },
+                                                "available": {
+                                                    "type": "number"
+                                                },
+                                                "sufficient": {
+                                                    "type": "boolean"
+                                                },
                                                 "credits_per_look": {
                                                     "type": "integer"
                                                 },
@@ -1795,8 +2161,19 @@
                                             "credits": 4,
                                             "usd": "0.08",
                                             "quote": {
-                                                "pool": "account",
+                                                "pool": "api_dollar",
                                                 "credits": 4,
+                                                "credit_part": "AIMG",
+                                                "usd": "0.08",
+                                                "basis": "estimate",
+                                                "breakdown": [
+                                                    {
+                                                        "item": "2 looks",
+                                                        "credits": 4
+                                                    }
+                                                ],
+                                                "available": 12.0,
+                                                "sufficient": true,
                                                 "credits_per_look": 2,
                                                 "count": 2,
                                                 "why": "2 credits per look; a look whose face changed is not charged."
@@ -6659,8 +7036,8 @@
             },
             "post": {
                 "operationId": "purchase_credits",
-                "description": "Call this when the balance is too low (a 402 says so); the user pays at the checkout URL it answers. Initiate a Stripe Checkout session to top up the account's API dollar balance.\n\n- `amount` *(required)* — Dollar amount (USD) to add. Must be between **$5** and **$1000** inclusive.\n- Redirect the user to the returned `url` to complete payment, or use `session_id` with Stripe.js.\n- After successful payment, the balance is credited automatically via Stripe webhook (the purchase moves from `pending` to `completed`). This call does not credit the balance by itself.",
-                "summary": "Top up the API balance (Stripe Checkout)",
+                "description": "Call this when the balance is too low (a 402 says so); the user pays at the checkout URL it answers. Open a checkout to top up the account's API dollar balance.\n\n- `amount` *(required)* — Dollar amount (USD) to add. Must be between **$5** and **$1000** inclusive.\n- Send the user to the returned `url`: Zebracat's checkout page, paid signed in to the account that owns the balance.\n- After successful payment, the balance is credited automatically via Stripe webhook (the purchase moves from `pending` to `completed`). This call does not credit the balance by itself.",
+                "summary": "Top up the API balance (checkout link)",
                 "tags": [
                     "Account"
                 ],
@@ -6705,24 +7082,24 @@
                                     "type": "object",
                                     "properties": {
                                         "session_id": {
-                                            "description": "Stripe Checkout Session ID (usable with Stripe.js `redirectToCheckout`).",
+                                            "description": "ID of the checkout.",
                                             "type": "string",
                                             "example": "cs_test_a1B2c3D4e5F6g7H8i9J0kLmNoPqRsTuVwXyZ"
                                         },
                                         "url": {
-                                            "description": "Hosted Stripe Checkout URL — redirect the user here to pay.",
+                                            "description": "Zebracat's checkout page. Send the user here to pay.",
                                             "type": "string",
-                                            "example": "https://checkout.stripe.com/c/pay/cs_test_a1B2c3D4e5F6g7H8"
+                                            "example": "https://studio.zebracat.ai/checkout/cs_test_a1B2c3D4e5F6g7H8"
                                         }
                                     }
                                 },
                                 "example": {
                                     "session_id": "cs_test_a1B2c3D4e5F6g7H8i9J0kLmNoPqRsTuVwXyZ",
-                                    "url": "https://checkout.stripe.com/c/pay/cs_test_a1B2c3D4e5F6g7H8"
+                                    "url": "https://studio.zebracat.ai/checkout/cs_test_a1B2c3D4e5F6g7H8"
                                 }
                             }
                         },
-                        "description": "Stripe Checkout session created."
+                        "description": "Checkout created."
                     },
                     "400": {
                         "content": {
@@ -6761,7 +7138,7 @@
         "/api/v1/public/credit/usage": {
             "get": {
                 "operationId": "get_usage",
-                "description": "Call this to show how much the account's keys spent, in total and per key. Get a usage summary across all of the account's active API keys. Takes no parameters.\n\nReturns the current shared dollar balance plus, for each active key, its total usage and activity timestamps. For per-request line items, use `GET /api/public/credits/usage/detail`.",
+                "description": "Call this to show how much the account's keys spent, in total and per key. Get a usage summary across all of the account's active API keys. Takes no parameters.\n\nReturns the current shared dollar balance plus, for each active key, its total usage and activity timestamps. For per-request line items, use `GET /api/public/credit/usage/detail`.",
                 "summary": "Read what your API keys spent",
                 "tags": [
                     "Account"
@@ -8037,7 +8414,8 @@
                 "x-section": "Images and clips",
                 "x-error-codes": [
                     "invalid",
-                    "insufficient_scope"
+                    "insufficient_scope",
+                    "image_limit"
                 ],
                 "x-cost": "spends: send `dry_run: true` first for the exact price"
             }
@@ -8578,7 +8956,7 @@
                                                     "description": "Or send your Zebracat API key in the X-API-KEY header (servers, CI). Spends the API dollar balance."
                                                 }
                                             },
-                                            "tools_count": 107,
+                                            "tools_count": 112,
                                             "tools": [
                                                 {
                                                     "name": "plan_video",
@@ -12013,6 +12391,13 @@
                                                             "null"
                                                         ]
                                                     },
+                                                    "video_id": {
+                                                        "description": "The video's string id (e.g. aQvhSMg0mKp12PsaS7nX); accepted wherever project_id is.",
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
                                                     "video_url": {
                                                         "type": [
                                                             "string",
@@ -12734,6 +13119,159 @@
                 },
                 "x-section": "Posts"
             },
+            "patch": {
+                "operationId": "update_post",
+                "description": "Changes the text of a post that has not gone out yet, on every platform it is scheduled for. Send `caption`, `hashtags` or both; a field you leave out keeps its value. The time, the video and the accounts stay the same, and a platform with its own caption in `platform_options` keeps it. If a platform refuses the change, nothing is changed.",
+                "summary": "Change a scheduled post's caption and hashtags",
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "scheduling_id",
+                        "schema": {
+                            "type": "integer"
+                        },
+                        "required": true,
+                        "description": "The post's `scheduling_id`, as `POST /scheduling/posts` answered it."
+                    }
+                ],
+                "tags": [
+                    "Publish"
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedEditPostRequest"
+                            },
+                            "example": {
+                                "caption": "How bees make honey, step by step",
+                                "hashtags": [
+                                    "bees",
+                                    "honey"
+                                ]
+                            }
+                        },
+                        "application/x-www-form-urlencoded": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedEditPostRequest"
+                            },
+                            "example": {
+                                "caption": "How bees make honey, step by step",
+                                "hashtags": [
+                                    "bees",
+                                    "honey"
+                                ]
+                            }
+                        },
+                        "multipart/form-data": {
+                            "schema": {
+                                "$ref": "#/components/schemas/PatchedEditPostRequest"
+                            },
+                            "example": {
+                                "caption": "How bees make honey, step by step",
+                                "hashtags": [
+                                    "bees",
+                                    "honey"
+                                ]
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "ApiKeyAuth": []
+                    },
+                    {
+                        "OAuth2": []
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "object",
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "scheduling": {
+                                            "description": "The post, as in the list.",
+                                            "type": "object"
+                                        }
+                                    }
+                                },
+                                "example": {
+                                    "success": false,
+                                    "scheduling": {}
+                                }
+                            }
+                        },
+                        "description": "The post with its new text."
+                    },
+                    "400": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "The caption or a hashtag is not accepted by one of the platforms."
+                    },
+                    "401": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Invalid or missing API key."
+                    },
+                    "404": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "Scheduling not found."
+                    },
+                    "409": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "The post is already publishing, posted, failed or cancelled."
+                    },
+                    "502": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "A platform refused the change; nothing was changed."
+                    },
+                    "default": {
+                        "description": "Any error, in the public error envelope (`Error`).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-section": "Posts"
+            },
             "delete": {
                 "operationId": "delete_post",
                 "description": "Call this before its time to stop a post from going out. Cancel/delete a scheduled post by ID.",
@@ -12785,6 +13323,26 @@
                     },
                     "404": {
                         "description": "Not found",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "PostForMe has already started publishing the post",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "502": {
+                        "description": "PostForMe could not be reached or refused the cancel; the post is unchanged",
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -14313,7 +14871,7 @@
                                         "example": 30
                                     },
                                     "should_render": {
-                                        "description": "Optional. Controls whether the video is rendered to a final MP4 automatically. Default: `false`.\n\n- **`true`** — The full rendering pipeline runs after generation. The task status will progress through `processing` -> `rendering` -> `completed`, and the final `video_url` in the status response (and `video.completed` webhook) will be a downloadable MP4.\n- **`false`** — Only the AI generation step runs (transcription, visuals). The task completes with status `completed` and the `video_url` points to the generated project assets (not a rendered MP4). The project is saved to your account and can be opened in the Zebracat editor at `https://studio.zebracat.ai/storyboard/{project_id}` to preview, edit, and render manually.",
+                                        "description": "Optional. Controls whether the video is rendered to a final MP4 automatically. Default: `false`.\n\n- **`true`** — The full rendering pipeline runs after generation. The task status will progress through `processing` -> `rendering` -> `completed`, and the final `video_url` in the status response (and `video.completed` webhook) will be a downloadable MP4.\n- **`false`** — Only the AI generation step runs (transcription, visuals). The task completes with status `completed` and the `video_url` points to the generated project assets (not a rendered MP4). The project is saved to your account and can be opened in the Zebracat editor at `https://studio.zebracat.ai/storyboard/{video_id}` to preview, edit, and render manually.",
                                         "type": "boolean",
                                         "default": false,
                                         "example": false
@@ -14563,14 +15121,14 @@
                                         "example": "21m00Tcm4TlvDq8ikWAM"
                                     },
                                     "footage_type": {
-                                        "description": "Optional. Visual style of the b-roll: `ai_image` (AI-generated images), `stock` (real stock footage), or `ai_animation` (AI-animated video). Defaults to `ai_image`.",
+                                        "description": "Optional. Visual style of the b-roll: `stock` (real stock footage), or `ai_animation` (AI-animated video). `ai_image` (AI-generated images) has no API price yet, so an API key can't use it.",
                                         "type": "string",
                                         "enum": [
                                             "ai_image",
                                             "stock",
                                             "ai_animation"
                                         ],
-                                        "example": "ai_image"
+                                        "example": "stock"
                                     },
                                     "style_id": {
                                         "description": "Optional. Visual style preset ID. Browse options with `GET /api/public/visual_styles`. Defaults to the system style for the footage type.",
@@ -14653,7 +15211,7 @@
                                         "example": 12
                                     },
                                     "should_render": {
-                                        "description": "Controls whether the video is rendered to a final MP4 automatically. Default: `false`.\n\n- **`true`** — The full rendering pipeline runs after generation. The task status will progress through `processing` -> `rendering` -> `completed`, and the final `video_url` in the status response (and `video.completed` webhook) will be a downloadable MP4.\n- **`false`** — Only the AI generation step runs (script, visuals, voice-over). The task completes with status `completed` and the `video_url` points to the generated project assets (not a rendered MP4). The project is saved to your account and can be opened in the Zebracat editor at `https://studio.zebracat.ai/storyboard/{project_id}` to preview, edit, and render manually.",
+                                        "description": "Controls whether the video is rendered to a final MP4 automatically. Default: `false`.\n\n- **`true`** — The full rendering pipeline runs after generation. The task status will progress through `processing` -> `rendering` -> `completed`, and the final `video_url` in the status response (and `video.completed` webhook) will be a downloadable MP4.\n- **`false`** — Only the AI generation step runs (script, visuals, voice-over). The task completes with status `completed` and the `video_url` points to the generated project assets (not a rendered MP4). The project is saved to your account and can be opened in the Zebracat editor at `https://studio.zebracat.ai/storyboard/{video_id}` to preview, edit, and render manually.",
                                         "type": "boolean",
                                         "default": false,
                                         "example": false
@@ -14984,14 +15542,14 @@
                                         "example": "21m00Tcm4TlvDq8ikWAM"
                                     },
                                     "footage_type": {
-                                        "description": "Optional. Visual style of the b-roll: `ai_image` (AI-generated images), `stock` (real stock footage), or `ai_animation` (AI-animated video). Defaults to `ai_image`.",
+                                        "description": "Optional. Visual style of the b-roll: `stock` (real stock footage), or `ai_animation` (AI-animated video). `ai_image` (AI-generated images) has no API price yet, so an API key can't use it.",
                                         "type": "string",
                                         "enum": [
                                             "ai_image",
                                             "stock",
                                             "ai_animation"
                                         ],
-                                        "example": "ai_image"
+                                        "example": "stock"
                                     },
                                     "style_id": {
                                         "description": "Optional. Visual style preset ID. Browse options with `GET /api/public/visual_styles`. Defaults to the system style for the footage type.",
@@ -15074,7 +15632,7 @@
                                         "example": 12
                                     },
                                     "should_render": {
-                                        "description": "Controls whether the video is rendered to a final MP4 automatically. Default: `false`.\n\n- **`true`** — The full rendering pipeline runs after generation. The task status will progress through `processing` -> `rendering` -> `completed`, and the final `video_url` in the status response (and `video.completed` webhook) will be a downloadable MP4.\n- **`false`** — Only the AI generation step runs (script, visuals, voice-over). The task completes with status `completed` and the `video_url` points to the generated project assets (not a rendered MP4). The project is saved to your account and can be opened in the Zebracat editor at `https://studio.zebracat.ai/storyboard/{project_id}` to preview, edit, and render manually.",
+                                        "description": "Controls whether the video is rendered to a final MP4 automatically. Default: `false`.\n\n- **`true`** — The full rendering pipeline runs after generation. The task status will progress through `processing` -> `rendering` -> `completed`, and the final `video_url` in the status response (and `video.completed` webhook) will be a downloadable MP4.\n- **`false`** — Only the AI generation step runs (script, visuals, voice-over). The task completes with status `completed` and the `video_url` points to the generated project assets (not a rendered MP4). The project is saved to your account and can be opened in the Zebracat editor at `https://studio.zebracat.ai/storyboard/{video_id}` to preview, edit, and render manually.",
                                         "type": "boolean",
                                         "default": false,
                                         "example": false
@@ -15408,6 +15966,189 @@
                 "x-section": "Presets"
             }
         },
+        "/api/v1/public/video/price": {
+            "get": {
+                "operationId": "price_video",
+                "description": "Call this first to say what a video costs, before the user has an account: no key, no sign-in, nothing made or stored. `usd` is what an API key pays, `credits` what a signed-in account pays, from the same function as `GET /videos/{task_id}/quote`. It is an estimate for the length you give: a written plan is priced shot by shot, so its quote can differ by a few credits. Limited per IP address.\n\n```bash\ncurl -sS 'https://api.zebracat.ai/api/v1/public/video/price?seconds=30&quality=quick'\n```",
+                "summary": "Price a video without a key",
+                "parameters": [
+                    {
+                        "in": "query",
+                        "name": "audio_mode",
+                        "schema": {
+                            "enum": [
+                                "narration",
+                                "dialogue",
+                                "silent"
+                            ],
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "description": "`narration` (default), `dialogue` or `silent`. Some models cost more when people speak on screen.\n\n* `narration` - narration\n* `dialogue` - dialogue\n* `silent` - silent"
+                    },
+                    {
+                        "in": "query",
+                        "name": "media_type",
+                        "schema": {
+                            "enum": [
+                                "ai_video",
+                                "brainrot",
+                                "stock",
+                                "motion_graphics",
+                                "animation_3d"
+                            ],
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "description": "The kind of footage. Default `ai_video`.\n\n* `ai_video` - ai_video\n* `brainrot` - brainrot\n* `stock` - stock\n* `motion_graphics` - motion_graphics\n* `animation_3d` - animation_3d"
+                    },
+                    {
+                        "in": "query",
+                        "name": "model",
+                        "schema": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100
+                        },
+                        "description": "Price the video on this video model (an id from `GET /video/models`) instead of the quality's own."
+                    },
+                    {
+                        "in": "query",
+                        "name": "preset",
+                        "schema": {
+                            "enum": [
+                                "street_interview",
+                                "video_podcast",
+                                "ugc_ad",
+                                "ai_movie",
+                                "ai_debate",
+                                "fruit_drama",
+                                "pov_video",
+                                "product_showcase",
+                                "travel_video",
+                                "prompt-to-video",
+                                "ai-cartoon-video-generator",
+                                "ai-anime-video-generator",
+                                "ghibli-ai",
+                                "italian-brainrot-generator",
+                                "ai-animal-video-generator",
+                                "ai-cat-video-generator",
+                                "brainrot-video-generator",
+                                "subway-surfers-video-generator",
+                                "minecraft-parkour-generator"
+                            ],
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "description": "A preset `POST /videos` takes. It sets `media_type` and `audio_mode`, unless you send them.\n\n* `street_interview` - street_interview\n* `video_podcast` - video_podcast\n* `ugc_ad` - ugc_ad\n* `ai_movie` - ai_movie\n* `ai_debate` - ai_debate\n* `fruit_drama` - fruit_drama\n* `pov_video` - pov_video\n* `product_showcase` - product_showcase\n* `travel_video` - travel_video\n* `prompt-to-video` - prompt-to-video\n* `ai-cartoon-video-generator` - ai-cartoon-video-generator\n* `ai-anime-video-generator` - ai-anime-video-generator\n* `ghibli-ai` - ghibli-ai\n* `italian-brainrot-generator` - italian-brainrot-generator\n* `ai-animal-video-generator` - ai-animal-video-generator\n* `ai-cat-video-generator` - ai-cat-video-generator\n* `brainrot-video-generator` - brainrot-video-generator\n* `subway-surfers-video-generator` - subway-surfers-video-generator\n* `minecraft-parkour-generator` - minecraft-parkour-generator"
+                    },
+                    {
+                        "in": "query",
+                        "name": "quality",
+                        "schema": {
+                            "enum": [
+                                "quick",
+                                "balanced",
+                                "cinematic",
+                                "auto"
+                            ],
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "description": "The production quality. `auto` or left out: the one a new plan of this length starts on. Motion graphics are priced at Low, which is how their plan starts.\n\n* `quick` - quick\n* `balanced` - balanced\n* `cinematic` - cinematic\n* `auto` - auto"
+                    },
+                    {
+                        "in": "query",
+                        "name": "seconds",
+                        "schema": {
+                            "type": "number",
+                            "format": "double",
+                            "maximum": 600,
+                            "minimum": 1
+                        },
+                        "description": "The video's length in seconds. Default 30."
+                    }
+                ],
+                "tags": [
+                    "Videos"
+                ],
+                "responses": {
+                    "200": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Price"
+                                },
+                                "examples": {
+                                    "ThePrice.": {
+                                        "value": {
+                                            "pool": "api_dollar",
+                                            "credits": 82,
+                                            "credit_part": "AIVF",
+                                            "usd": "0.82",
+                                            "basis": "estimate",
+                                            "breakdown": [],
+                                            "available": null,
+                                            "sufficient": null,
+                                            "why": "About 82 credits for about 30 s of your lines; the exact price follows when Generate writes the screenplay.",
+                                            "plan": {
+                                                "rev": 0,
+                                                "media_type": "ai_video",
+                                                "audio_mode": "narration",
+                                                "seconds": 30.0,
+                                                "quality": "quick",
+                                                "model": null,
+                                                "priced_model": "minimax-h3-max",
+                                                "alternatives": [],
+                                                "provisional": true
+                                            }
+                                        },
+                                        "summary": "The price."
+                                    }
+                                }
+                            }
+                        },
+                        "description": "The price."
+                    },
+                    "400": {
+                        "description": "The public error envelope (`Error`).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "429": {
+                        "description": "The public error envelope (`Error`).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
+                    "default": {
+                        "description": "Any error, in the public error envelope (`Error`).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    }
+                },
+                "x-section": "Quote and generate",
+                "x-error-codes": [
+                    "invalid",
+                    "invalid_choice",
+                    "unknown_field"
+                ]
+            }
+        },
         "/api/v1/public/video/prompt_styles": {
             "get": {
                 "operationId": "list_prompt_styles",
@@ -15540,14 +16281,14 @@
                                         "example": "21m00Tcm4TlvDq8ikWAM"
                                     },
                                     "footage_type": {
-                                        "description": "Optional. Visual style of the b-roll: `ai_image` (AI-generated images), `stock` (real stock footage), or `ai_animation` (AI-animated video). Defaults to `ai_image`.",
+                                        "description": "Optional. Visual style of the b-roll: `stock` (real stock footage), or `ai_animation` (AI-animated video). `ai_image` (AI-generated images) has no API price yet, so an API key can't use it.",
                                         "type": "string",
                                         "enum": [
                                             "ai_image",
                                             "stock",
                                             "ai_animation"
                                         ],
-                                        "example": "ai_image"
+                                        "example": "stock"
                                     },
                                     "style_id": {
                                         "description": "Optional. Visual style preset ID. Browse options with `GET /api/public/visual_styles`. Defaults to the system style for the footage type.",
@@ -15630,7 +16371,7 @@
                                         "example": 12
                                     },
                                     "should_render": {
-                                        "description": "Controls whether the video is rendered to a final MP4 automatically. Default: `false`.\n\n- **`true`** — The full rendering pipeline runs after generation. The task status will progress through `processing` -> `rendering` -> `completed`, and the final `video_url` in the status response (and `video.completed` webhook) will be a downloadable MP4.\n- **`false`** — Only the AI generation step runs (script, visuals, voice-over). The task completes with status `completed` and the `video_url` points to the generated project assets (not a rendered MP4). The project is saved to your account and can be opened in the Zebracat editor at `https://studio.zebracat.ai/storyboard/{project_id}` to preview, edit, and render manually.",
+                                        "description": "Controls whether the video is rendered to a final MP4 automatically. Default: `false`.\n\n- **`true`** — The full rendering pipeline runs after generation. The task status will progress through `processing` -> `rendering` -> `completed`, and the final `video_url` in the status response (and `video.completed` webhook) will be a downloadable MP4.\n- **`false`** — Only the AI generation step runs (script, visuals, voice-over). The task completes with status `completed` and the `video_url` points to the generated project assets (not a rendered MP4). The project is saved to your account and can be opened in the Zebracat editor at `https://studio.zebracat.ai/storyboard/{video_id}` to preview, edit, and render manually.",
                                         "type": "boolean",
                                         "default": false,
                                         "example": false
@@ -15798,6 +16539,11 @@
                                             "type": "integer",
                                             "example": 1089414
                                         },
+                                        "video_id": {
+                                            "description": "The video's string id (accepted wherever `project_id` is). `null` while the task is still queued.",
+                                            "type": "string",
+                                            "example": "aQvhSMg0mKp12PsaS7nX"
+                                        },
                                         "video_url": {
                                             "description": "Download URL for the finished video. Present only when `status` is `completed`.",
                                             "type": "string",
@@ -15956,7 +16702,7 @@
                                         "example": 12
                                     },
                                     "should_render": {
-                                        "description": "Optional. Controls whether the video is rendered to a final MP4 automatically. Default: `false`.\n\n- **`true`** — The full rendering pipeline runs after generation. The task status will progress through `processing` -> `rendering` -> `completed`, and the final `video_url` in the status response (and `video.completed` webhook) will be a downloadable MP4.\n- **`false`** — Only the AI generation step runs (translation, re-voicing). The task completes with status `completed` and the `video_url` points to the generated project assets (not a rendered MP4). The project is saved to your account and can be opened in the Zebracat editor at `https://studio.zebracat.ai/storyboard/{project_id}` to preview, edit, and render manually.",
+                                        "description": "Optional. Controls whether the video is rendered to a final MP4 automatically. Default: `false`.\n\n- **`true`** — The full rendering pipeline runs after generation. The task status will progress through `processing` -> `rendering` -> `completed`, and the final `video_url` in the status response (and `video.completed` webhook) will be a downloadable MP4.\n- **`false`** — Only the AI generation step runs (translation, re-voicing). The task completes with status `completed` and the `video_url` points to the generated project assets (not a rendered MP4). The project is saved to your account and can be opened in the Zebracat editor at `https://studio.zebracat.ai/storyboard/{video_id}` to preview, edit, and render manually.",
                                         "type": "boolean",
                                         "default": false,
                                         "example": false
@@ -16265,6 +17011,7 @@
                                                     "video_type": "v2",
                                                     "status": "completed",
                                                     "project_id": 25330,
+                                                    "video_id": "aQvhSMg0mKp12PsaS7nX",
                                                     "video_url": "https://cdata.zebracat.ai/video_assets/25330/video.mp4",
                                                     "error": null,
                                                     "created_at": "2026-11-20T10:00:00+00:00",
@@ -16366,6 +17113,7 @@
                                             "status": "pending",
                                             "phase": "planning",
                                             "project_id": null,
+                                            "video_id": null,
                                             "run_id": "api-3f2a…",
                                             "links": {
                                                 "self": "/api/v1/public/videos/6f1c0d2e9b8a4c7d8e9f0a1b2c3d4e5f",
@@ -16517,6 +17265,7 @@
                     "insufficient_scope",
                     "insufficient_credits",
                     "api_key_billing_pending",
+                    "media_type_not_priced",
                     "concurrency_limit",
                     "daily_limit",
                     "too_many_runs",
@@ -16570,6 +17319,7 @@
                                             "engine": "director_v2",
                                             "video_type": "v2",
                                             "project_id": 25330,
+                                            "video_id": "aQvhSMg0mKp12PsaS7nX",
                                             "run_id": "api-3f2a…",
                                             "links": {
                                                 "self": "/api/v1/public/videos/6f1c0d2e9b8a4c7d8e9f0a1b2c3d4e5f",
@@ -16719,6 +17469,7 @@
                                             "engine": "director_v2",
                                             "video_type": "v2",
                                             "project_id": 25330,
+                                            "video_id": "aQvhSMg0mKp12PsaS7nX",
                                             "run_id": "api-3f2a…",
                                             "links": {
                                                 "self": "/api/v1/public/videos/6f1c0d2e9b8a4c7d8e9f0a1b2c3d4e5f",
@@ -16885,6 +17636,7 @@
                                             "engine": "director_v2",
                                             "video_type": "v2",
                                             "project_id": 25330,
+                                            "video_id": "aQvhSMg0mKp12PsaS7nX",
                                             "run_id": "api-3f2a…",
                                             "links": {
                                                 "self": "/api/v1/public/videos/6f1c0d2e9b8a4c7d8e9f0a1b2c3d4e5f",
@@ -17100,6 +17852,9 @@
                                         "project_id": {
                                             "type": "integer"
                                         },
+                                        "video_id": {
+                                            "type": "string"
+                                        },
                                         "rev": {
                                             "type": "string"
                                         },
@@ -17289,6 +18044,7 @@
                                         "value": {
                                             "task_id": "6f1c…",
                                             "project_id": 1123277,
+                                            "video_id": "aQvhSMg0mKp12PsaS7nX",
                                             "rev": "9c1e…",
                                             "video": {
                                                 "scenes": [
@@ -17356,7 +18112,7 @@
                                                 "video_url": "https://…/video.mp4?v=…",
                                                 "message": "…"
                                             },
-                                            "editor_url": "https://editor.zebracat.ai/1123277"
+                                            "editor_url": "https://studio.zebracat.ai/storyboard/aQvhSMg0mKp12PsaS7nX"
                                         },
                                         "summary": "The video"
                                     }
@@ -17513,6 +18269,9 @@
                                         "project_id": {
                                             "type": "integer"
                                         },
+                                        "video_id": {
+                                            "type": "string"
+                                        },
                                         "dry_run": {
                                             "type": "boolean"
                                         },
@@ -17568,6 +18327,7 @@
                                         "value": {
                                             "task_id": "6f1c…",
                                             "project_id": 1123277,
+                                            "video_id": "aQvhSMg0mKp12PsaS7nX",
                                             "dry_run": false,
                                             "rev": "47ab…",
                                             "credits": 0,
@@ -17584,7 +18344,7 @@
                                                 "message": "The video is rendering (about 30-75 seconds).",
                                                 "poll_after_s": 15
                                             },
-                                            "editor_url": "https://editor.zebracat.ai/1123277"
+                                            "editor_url": "https://studio.zebracat.ai/storyboard/aQvhSMg0mKp12PsaS7nX"
                                         }
                                     }
                                 }
@@ -17725,6 +18485,7 @@
                                             "status": "processing",
                                             "phase": "generating",
                                             "project_id": 25330,
+                                            "video_id": null,
                                             "run_id": "api-3f2a…",
                                             "links": {
                                                 "self": "/api/v1/public/videos/6f1c0d2e9b8a4c7d8e9f0a1b2c3d4e5f",
@@ -17875,7 +18636,8 @@
                     "rev_conflict",
                     "insufficient_scope",
                     "insufficient_credits",
-                    "api_key_billing_pending"
+                    "api_key_billing_pending",
+                    "media_type_not_priced"
                 ],
                 "x-cost": "spends: send `dry_run: true` first for the exact price"
             }
@@ -18604,6 +19366,16 @@
                             }
                         }
                     },
+                    "422": {
+                        "description": "The public error envelope (`Error`).",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        }
+                    },
                     "default": {
                         "description": "Any error, in the public error envelope (`Error`).",
                         "content": {
@@ -18618,7 +19390,8 @@
                 "x-section": "Quote and generate",
                 "x-error-codes": [
                     "not_found",
-                    "plan_not_ready"
+                    "plan_not_ready",
+                    "media_type_not_priced"
                 ]
             }
         },
@@ -21880,6 +22653,37 @@
                                         }
                                     },
                                     "summary": "From viral videos in my niche"
+                                },
+                                "FromMyOwnWinnersAndTheChannelsIWatch": {
+                                    "value": {
+                                        "name": "What works, again",
+                                        "settings": {
+                                            "source": "viral",
+                                            "remake_sources": [
+                                                "mine",
+                                                "channels"
+                                            ],
+                                            "remake_tags": [
+                                                "latte art"
+                                            ],
+                                            "remake_rules": [
+                                                {
+                                                    "metric": "views",
+                                                    "op": "gte",
+                                                    "value": 10000,
+                                                    "days": 30
+                                                }
+                                            ],
+                                            "own_accounts": [
+                                                "instagram"
+                                            ],
+                                            "variations_per_winner": 2,
+                                            "delivery": {
+                                                "mode": "approve"
+                                            }
+                                        }
+                                    },
+                                    "summary": "From my own winners and the channels I watch"
                                 }
                             }
                         }
@@ -23323,7 +24127,7 @@
                                 "example": {}
                             }
                         },
-                        "description": "`{rows, done: {approved, run_ids}}`."
+                        "description": "`{rows, done: {approved, run_ids, not_found}}`; `404` when none of `items` is one of your drafts."
                     },
                     "400": {
                         "content": {
@@ -23336,6 +24140,16 @@
                         "description": "The public error envelope."
                     },
                     "403": {
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/Error"
+                                }
+                            }
+                        },
+                        "description": "The public error envelope."
+                    },
+                    "404": {
                         "content": {
                             "application/json": {
                                 "schema": {
@@ -23500,6 +24314,13 @@
                         ],
                         "description": "Null until the plan made the project."
                     },
+                    "video_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The video's string id (e.g. `aQvhSMg0mKp12PsaS7nX`), accepted wherever `project_id` is. Null until the plan made the project."
+                    },
                     "run_id": {
                         "type": [
                             "string",
@@ -23539,7 +24360,8 @@
                     "project_id",
                     "run_id",
                     "status",
-                    "task_id"
+                    "task_id",
+                    "video_id"
                 ]
             },
             "AngleEnum": {
@@ -25084,10 +25906,12 @@
                     "characters",
                     "keep",
                     "assets",
-                    "reason"
+                    "reason",
+                    "thumbnail",
+                    "again"
                 ],
                 "type": "string",
-                "description": "* `approve` - approve\n* `unapprove` - unapprove\n* `skip` - skip\n* `another` - another\n* `change` - change\n* `undo` - undo\n* `edit` - edit\n* `restore` - restore\n* `characters` - characters\n* `keep` - keep\n* `assets` - assets\n* `reason` - reason"
+                "description": "* `approve` - approve\n* `unapprove` - unapprove\n* `skip` - skip\n* `another` - another\n* `change` - change\n* `undo` - undo\n* `edit` - edit\n* `restore` - restore\n* `characters` - characters\n* `keep` - keep\n* `assets` - assets\n* `reason` - reason\n* `thumbnail` - thumbnail\n* `again` - again"
             },
             "DraftActionRequest": {
                 "type": "object",
@@ -25098,12 +25922,17 @@
                                 "$ref": "#/components/schemas/DraftActionActionEnum"
                             }
                         ],
-                        "description": "`approve`: it is made at its time (at once when its time already came). `unapprove`: take the OK back. `skip`: drop it; the drafts after it move up (a planned week keeps its dates). `another`: a different idea or Inspiration video in its place (one small model call; never a used idea or link). `edit`: use `text`. `restore`: bring back an expired draft of a planned workflow (its id from `expired`) on the next free slot.\n\n* `approve` - approve\n* `unapprove` - unapprove\n* `skip` - skip\n* `another` - another\n* `change` - change\n* `undo` - undo\n* `edit` - edit\n* `restore` - restore\n* `characters` - characters\n* `keep` - keep\n* `assets` - assets\n* `reason` - reason"
+                        "description": "`approve`: it is made at its time (at once when its time already came). `unapprove`: take the OK back. `skip`: drop it; the drafts after it move up (a planned week keeps its dates). `another`: a different idea or Inspiration video in its place (one small model call; never a used idea or link). `edit`: use `text`. `restore`: bring back an expired draft of a planned workflow (its id from `expired`) on the next free slot. `thumbnail`: pick one of the draft's `thumbs` (use `pick`); it becomes its `picture` and its video's thumbnail. `again`: a made draft (its `draft_id`) comes back as a new draft that waits for approval, with the characters, assets and changes its video was made with.\n\n* `approve` - approve\n* `unapprove` - unapprove\n* `skip` - skip\n* `another` - another\n* `change` - change\n* `undo` - undo\n* `edit` - edit\n* `restore` - restore\n* `characters` - characters\n* `keep` - keep\n* `assets` - assets\n* `reason` - reason\n* `thumbnail` - thumbnail\n* `again` - again"
                     },
                     "text": {
                         "type": "string",
                         "minLength": 1,
                         "description": "`edit`: your own words for this draft."
+                    },
+                    "pick": {
+                        "type": "integer",
+                        "minimum": 0,
+                        "description": "`thumbnail`: which of the draft's `thumbs` (0 is the first)."
                     }
                 },
                 "required": [
@@ -25191,7 +26020,7 @@
                                 "$ref": "#/components/schemas/ToolEnum"
                             }
                         ],
-                        "description": "The change to make, one of the plan card's controls (`set_aspect`…).\n\n* `add_scene` - add_scene\n* `attach_upload` - attach_upload\n* `move_scene` - move_scene\n* `reassign_speaker` - reassign_speaker\n* `remove_asset` - remove_asset\n* `remove_cast` - remove_cast\n* `remove_picture` - remove_picture\n* `remove_scene` - remove_scene\n* `replace_reference` - replace_reference\n* `rewrite_line` - rewrite_line\n* `set_aspect` - set_aspect\n* `set_audio_mode` - set_audio_mode\n* `set_background` - set_background\n* `set_captions` - set_captions\n* `set_duration` - set_duration\n* `set_language` - set_language\n* `set_model` - set_model\n* `set_music` - set_music\n* `set_quality` - set_quality\n* `set_style` - set_style\n* `set_visual` - set_visual\n* `set_voice` - set_voice"
+                        "description": "The change to make, one of the plan card's controls (`set_aspect`…).\n\n* `add_scene` - add_scene\n* `attach_upload` - attach_upload\n* `move_scene` - move_scene\n* `reassign_speaker` - reassign_speaker\n* `remove_asset` - remove_asset\n* `remove_cast` - remove_cast\n* `remove_picture` - remove_picture\n* `remove_scene` - remove_scene\n* `replace_reference` - replace_reference\n* `rewrite_line` - rewrite_line\n* `set_aspect` - set_aspect\n* `set_audio_mode` - set_audio_mode\n* `set_background` - set_background\n* `set_brand` - set_brand\n* `set_captions` - set_captions\n* `set_duration` - set_duration\n* `set_language` - set_language\n* `set_line_emotion` - set_line_emotion\n* `set_model` - set_model\n* `set_music` - set_music\n* `set_quality` - set_quality\n* `set_screen_text` - set_screen_text\n* `set_style` - set_style\n* `set_visual` - set_visual\n* `set_voice` - set_voice"
                     },
                     "args": {
                         "type": "object",
@@ -25296,6 +26125,20 @@
                         "description": "`true`: answer the price of this Generate and spend nothing."
                     }
                 }
+            },
+            "GenreEnum": {
+                "enum": [
+                    "pop",
+                    "hip_hop",
+                    "electronic",
+                    "rock",
+                    "rnb",
+                    "lofi",
+                    "acoustic",
+                    "cinematic"
+                ],
+                "type": "string",
+                "description": "* `pop` - pop\n* `hip_hop` - hip_hop\n* `electronic` - electronic\n* `rock` - rock\n* `rnb` - rnb\n* `lofi` - lofi\n* `acoustic` - acoustic\n* `cinematic` - cinematic"
             },
             "ImageRequestRequest": {
                 "type": "object",
@@ -25734,6 +26577,14 @@
                 "type": "string",
                 "description": "* `ai_video` - ai_video\n* `ai_image_video` - ai_image_video\n* `brainrot` - brainrot\n* `stock` - stock\n* `motion_graphics` - motion_graphics\n* `animation_3d` - animation_3d\n* `avatar` - avatar"
             },
+            "MetricEnum": {
+                "enum": [
+                    "views",
+                    "likes"
+                ],
+                "type": "string",
+                "description": "* `views` - views\n* `likes` - likes"
+            },
             "ModeEnum": {
                 "enum": [
                     "publish",
@@ -25782,6 +26633,18 @@
                     "scene_seconds"
                 ]
             },
+            "MoodEnum": {
+                "enum": [
+                    "uplifting",
+                    "energetic",
+                    "romantic",
+                    "dreamy",
+                    "dark",
+                    "sad"
+                ],
+                "type": "string",
+                "description": "* `uplifting` - uplifting\n* `energetic` - energetic\n* `romantic` - romantic\n* `dreamy` - dreamy\n* `dark` - dark\n* `sad` - sad"
+            },
             "MusicRequestRequest": {
                 "type": "object",
                 "properties": {
@@ -25804,6 +26667,17 @@
                         "default": false,
                         "description": "true: no vocals."
                     },
+                    "song": {
+                        "oneOf": [
+                            {
+                                "$ref": "#/components/schemas/SongRequest"
+                            },
+                            {
+                                "type": "null"
+                            }
+                        ],
+                        "description": "Make a song for a music video: 30, 60, 90, 120 or 180 seconds at a fixed tempo. The result then carries `song`: its length, tempo, sections and every sung word with its time."
+                    },
                     "dry_run": {
                         "type": "boolean",
                         "default": false,
@@ -25813,6 +26687,15 @@
                 "required": [
                     "description"
                 ]
+            },
+            "NameEnum": {
+                "enum": [
+                    "verse",
+                    "chorus",
+                    "bridge"
+                ],
+                "type": "string",
+                "description": "* `verse` - verse\n* `chorus` - chorus\n* `bridge` - bridge"
             },
             "NextActionEnum": {
                 "enum": [
@@ -25894,6 +26777,15 @@
             "NullEnum": {
                 "type": "null"
             },
+            "OpEnum": {
+                "enum": [
+                    "gte",
+                    "lte",
+                    "about"
+                ],
+                "type": "string",
+                "description": "* `gte` - gte\n* `lte` - lte\n* `about` - about"
+            },
             "OptionsQualityEnum": {
                 "enum": [
                     "quick",
@@ -25909,7 +26801,7 @@
                 "description": "What the caller chose. Leave a key out and the plan chooses it from the brief.",
                 "properties": {
                     "media_type": {
-                        "description": "The kind of footage. `GET /video/types` lists each with its name and what it costs. Left out: the plan picks one that fits the brief.\n\n* `ai_video` - ai_video\n* `ai_image_video` - ai_image_video\n* `brainrot` - brainrot\n* `stock` - stock\n* `motion_graphics` - motion_graphics\n* `animation_3d` - animation_3d\n* `avatar` - avatar",
+                        "description": "The kind of footage. `GET /video/types` lists each with its name and what it costs. Left out: the plan picks one that fits the brief. `ai_image_video` has no API price yet: with an API key it answers `422 media_type_not_priced`.\n\n* `ai_video` - ai_video\n* `ai_image_video` - ai_image_video\n* `brainrot` - brainrot\n* `stock` - stock\n* `motion_graphics` - motion_graphics\n* `animation_3d` - animation_3d\n* `avatar` - avatar",
                         "oneOf": [
                             {
                                 "$ref": "#/components/schemas/MediaTypeEnum"
@@ -25971,6 +26863,42 @@
                         ]
                     }
                 }
+            },
+            "OwnSongRequestRequest": {
+                "type": "object",
+                "properties": {
+                    "url": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "The url of an audio file in your library (bring one in with POST /uploads/link)."
+                    },
+                    "start": {
+                        "type": "number",
+                        "format": "double",
+                        "minimum": 0,
+                        "default": 0.0,
+                        "description": "Where the part you want starts, in seconds."
+                    },
+                    "seconds": {
+                        "type": "number",
+                        "format": "double",
+                        "description": "How long the part is: 5 to 180, up to your plan's longest video."
+                    },
+                    "instrumental": {
+                        "type": "boolean",
+                        "default": false,
+                        "description": "True when nobody sings, so no words are listened for."
+                    },
+                    "dry_run": {
+                        "type": "boolean",
+                        "default": false,
+                        "description": "`true` (or `?dry_run=1`): answer the price and spend nothing; no job is made."
+                    }
+                },
+                "required": [
+                    "seconds",
+                    "url"
+                ]
             },
             "PaginatedAvatarList": {
                 "type": "object",
@@ -26302,6 +27230,27 @@
                         "format": "binary",
                         "writeOnly": true,
                         "description": "A picture of the character, as a file (multipart). Optional."
+                    }
+                }
+            },
+            "PatchedEditPostRequest": {
+                "type": "object",
+                "description": "The new text of a post that has not gone out yet; a field left out keeps its value.\n\nPass the post's ``platforms`` in the context: the caption and hashtag limits depend on them.",
+                "properties": {
+                    "caption": {
+                        "type": "string",
+                        "minLength": 1,
+                        "description": "The new caption, up to 2200 characters (280 when the post goes to X).",
+                        "maxLength": 2200
+                    },
+                    "hashtags": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100
+                        },
+                        "description": "The new hashtags, with or without '#'. An empty list removes them all."
                     }
                 }
             },
@@ -26793,6 +27742,90 @@
                 "type": "string",
                 "description": "* `street_interview` - street_interview\n* `video_podcast` - video_podcast\n* `ugc_ad` - ugc_ad\n* `ai_movie` - ai_movie\n* `ai_debate` - ai_debate\n* `fruit_drama` - fruit_drama\n* `pov_video` - pov_video\n* `product_showcase` - product_showcase\n* `travel_video` - travel_video\n* `prompt-to-video` - prompt-to-video\n* `ai-cartoon-video-generator` - ai-cartoon-video-generator\n* `ai-anime-video-generator` - ai-anime-video-generator\n* `ghibli-ai` - ghibli-ai\n* `italian-brainrot-generator` - italian-brainrot-generator\n* `ai-animal-video-generator` - ai-animal-video-generator\n* `ai-cat-video-generator` - ai-cat-video-generator\n* `brainrot-video-generator` - brainrot-video-generator\n* `subway-surfers-video-generator` - subway-surfers-video-generator\n* `minecraft-parkour-generator` - minecraft-parkour-generator"
             },
+            "Price": {
+                "type": "object",
+                "properties": {
+                    "pool": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PoolEnum"
+                            }
+                        ],
+                        "description": "Who pays: `api_dollar` (API key) or `account` (plan credits, OAuth).\n\n* `api_dollar` - api_dollar\n* `account` - account"
+                    },
+                    "credits": {
+                        "type": "number",
+                        "format": "double",
+                        "description": "The price in credits."
+                    },
+                    "credit_part": {
+                        "type": "string",
+                        "description": "The price-list row (`GET /pricing`) the credits are counted on."
+                    },
+                    "usd": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The dollar price on the API-key pool (cents, as a string); null on the account pool."
+                    },
+                    "basis": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/BasisEnum"
+                            }
+                        ],
+                        "description": "`plan`: the exact price of the current plan. `estimate`: before a plan exists.\n\n* `plan` - plan\n* `estimate` - estimate"
+                    },
+                    "breakdown": {
+                        "type": "array",
+                        "items": {
+                            "type": "object",
+                            "additionalProperties": {}
+                        },
+                        "description": "What the price is made of."
+                    },
+                    "available": {
+                        "type": [
+                            "number",
+                            "null"
+                        ],
+                        "format": "double",
+                        "description": "Your balance in the pool's unit (dollars or credits); null when unknown."
+                    },
+                    "sufficient": {
+                        "type": [
+                            "boolean",
+                            "null"
+                        ],
+                        "description": "Whether the balance covers the price."
+                    },
+                    "why": {
+                        "type": "string",
+                        "description": "One sentence on how the price is made."
+                    },
+                    "plan": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/PricedPlan"
+                            }
+                        ],
+                        "description": "What was priced: your inputs, with the defaults filled in."
+                    }
+                },
+                "required": [
+                    "available",
+                    "basis",
+                    "breakdown",
+                    "credit_part",
+                    "credits",
+                    "plan",
+                    "pool",
+                    "sufficient",
+                    "usd",
+                    "why"
+                ]
+            },
             "PricedEnum": {
                 "enum": [
                     "per_second",
@@ -26800,6 +27833,72 @@
                 ],
                 "type": "string",
                 "description": "* `per_second` - per_second\n* `not_per_second` - not_per_second"
+            },
+            "PricedPlan": {
+                "type": "object",
+                "properties": {
+                    "media_type": {
+                        "type": "string"
+                    },
+                    "audio_mode": {
+                        "type": "string"
+                    },
+                    "seconds": {
+                        "type": "number",
+                        "format": "double"
+                    },
+                    "quality": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The quality priced; null when the type has none."
+                    },
+                    "model": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The plan's model; null when you named none."
+                    },
+                    "priced_model": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The model the price is for."
+                    },
+                    "rev": {
+                        "type": "integer",
+                        "description": "Always 0: no plan is written yet."
+                    },
+                    "alternatives": {
+                        "type": [
+                            "array",
+                            "null"
+                        ],
+                        "items": {
+                            "type": "object",
+                            "additionalProperties": {}
+                        },
+                        "description": "Motion graphics: the price at each quality. Null for a type with no scene credits."
+                    },
+                    "provisional": {
+                        "type": "boolean",
+                        "description": "Always true: no plan is written yet."
+                    }
+                },
+                "required": [
+                    "alternatives",
+                    "audio_mode",
+                    "media_type",
+                    "model",
+                    "priced_model",
+                    "provisional",
+                    "quality",
+                    "rev",
+                    "seconds"
+                ]
             },
             "PublicTemplate": {
                 "type": "object",
@@ -27166,6 +28265,64 @@
                     }
                 }
             },
+            "RemakeRuleRequest": {
+                "type": "object",
+                "properties": {
+                    "metric": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/MetricEnum"
+                            }
+                        ],
+                        "description": "`views` or `likes`.\n\n* `views` - views\n* `likes` - likes"
+                    },
+                    "op": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/OpEnum"
+                            }
+                        ],
+                        "description": "`gte` (at least `value`), `lte` (at most `value`) or `about` (within 10% of `value`).\n\n* `gte` - gte\n* `lte` - lte\n* `about` - about"
+                    },
+                    "value": {
+                        "type": "integer",
+                        "maximum": 1000000000000,
+                        "minimum": 0,
+                        "format": "int64",
+                        "description": "The number of views or likes to compare with."
+                    },
+                    "days": {
+                        "type": "integer",
+                        "maximum": 365,
+                        "minimum": 1,
+                        "description": "The video was posted within the last `days` days. A video without the number or without a posting time does not pass."
+                    }
+                },
+                "required": [
+                    "days",
+                    "metric",
+                    "op",
+                    "value"
+                ]
+            },
+            "RemakeSortEnum": {
+                "enum": [
+                    "viral",
+                    "views",
+                    "newest"
+                ],
+                "type": "string",
+                "description": "* `viral` - viral\n* `views` - views\n* `newest` - newest"
+            },
+            "RemakeSourcesEnum": {
+                "enum": [
+                    "niche",
+                    "channels",
+                    "mine"
+                ],
+                "type": "string",
+                "description": "* `niche` - niche\n* `channels` - channels\n* `mine` - mine"
+            },
             "RemoveBackgroundRequestRequest": {
                 "type": "object",
                 "properties": {
@@ -27510,6 +28667,69 @@
                 "type": "string",
                 "description": "* `instagram` - instagram\n* `tiktok` - tiktok\n* `youtube` - youtube\n* `facebook` - facebook\n* `x` - x\n* `bluesky` - bluesky\n* `linkedin` - linkedin\n* `pinterest` - pinterest\n* `threads` - threads\n* `tiktok_business` - tiktok_business"
             },
+            "SongRequest": {
+                "type": "object",
+                "properties": {
+                    "vocals": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/VocalsEnum"
+                            }
+                        ],
+                        "default": "sung"
+                    },
+                    "genre": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/GenreEnum"
+                            }
+                        ],
+                        "default": "pop"
+                    },
+                    "mood": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/MoodEnum"
+                            }
+                        ],
+                        "default": "uplifting"
+                    },
+                    "tempo": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/TempoEnum"
+                            }
+                        ],
+                        "default": "medium",
+                        "description": "64, 96 or 128 BPM.\n\n* `slow` - slow\n* `medium` - medium\n* `fast` - fast"
+                    },
+                    "sections": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/SongSectionRequest"
+                        },
+                        "description": "Your own lyrics, section by section. Without them the song's words are written for you."
+                    }
+                }
+            },
+            "SongSectionRequest": {
+                "type": "object",
+                "properties": {
+                    "name": {
+                        "$ref": "#/components/schemas/NameEnum"
+                    },
+                    "lines": {
+                        "type": "array",
+                        "items": {
+                            "type": "string"
+                        }
+                    }
+                },
+                "required": [
+                    "lines",
+                    "name"
+                ]
+            },
             "SoundEffectRequestRequest": {
                 "type": "object",
                 "properties": {
@@ -27733,6 +28953,13 @@
                         ],
                         "description": "Null until the plan made the project."
                     },
+                    "video_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The video's string id (e.g. `aQvhSMg0mKp12PsaS7nX`), accepted wherever `project_id` is. Null until the plan made the project."
+                    },
                     "run_id": {
                         "type": [
                             "string",
@@ -27852,8 +29079,18 @@
                     "status",
                     "task_id",
                     "updated_at",
+                    "video_id",
                     "video_type"
                 ]
+            },
+            "TempoEnum": {
+                "enum": [
+                    "slow",
+                    "medium",
+                    "fast"
+                ],
+                "type": "string",
+                "description": "* `slow` - slow\n* `medium` - medium\n* `fast` - fast"
             },
             "ThirdParty": {
                 "type": "object",
@@ -27890,18 +29127,21 @@
                     "set_aspect",
                     "set_audio_mode",
                     "set_background",
+                    "set_brand",
                     "set_captions",
                     "set_duration",
                     "set_language",
+                    "set_line_emotion",
                     "set_model",
                     "set_music",
                     "set_quality",
+                    "set_screen_text",
                     "set_style",
                     "set_visual",
                     "set_voice"
                 ],
                 "type": "string",
-                "description": "* `add_scene` - add_scene\n* `attach_upload` - attach_upload\n* `move_scene` - move_scene\n* `reassign_speaker` - reassign_speaker\n* `remove_asset` - remove_asset\n* `remove_cast` - remove_cast\n* `remove_picture` - remove_picture\n* `remove_scene` - remove_scene\n* `replace_reference` - replace_reference\n* `rewrite_line` - rewrite_line\n* `set_aspect` - set_aspect\n* `set_audio_mode` - set_audio_mode\n* `set_background` - set_background\n* `set_captions` - set_captions\n* `set_duration` - set_duration\n* `set_language` - set_language\n* `set_model` - set_model\n* `set_music` - set_music\n* `set_quality` - set_quality\n* `set_style` - set_style\n* `set_visual` - set_visual\n* `set_voice` - set_voice"
+                "description": "* `add_scene` - add_scene\n* `attach_upload` - attach_upload\n* `move_scene` - move_scene\n* `reassign_speaker` - reassign_speaker\n* `remove_asset` - remove_asset\n* `remove_cast` - remove_cast\n* `remove_picture` - remove_picture\n* `remove_scene` - remove_scene\n* `replace_reference` - replace_reference\n* `rewrite_line` - rewrite_line\n* `set_aspect` - set_aspect\n* `set_audio_mode` - set_audio_mode\n* `set_background` - set_background\n* `set_brand` - set_brand\n* `set_captions` - set_captions\n* `set_duration` - set_duration\n* `set_language` - set_language\n* `set_line_emotion` - set_line_emotion\n* `set_model` - set_model\n* `set_music` - set_music\n* `set_quality` - set_quality\n* `set_screen_text` - set_screen_text\n* `set_style` - set_style\n* `set_visual` - set_visual\n* `set_voice` - set_voice"
             },
             "TranscribeRequestRequest": {
                 "type": "object",
@@ -28515,6 +29755,13 @@
                             "null"
                         ]
                     },
+                    "video_id": {
+                        "type": [
+                            "string",
+                            "null"
+                        ],
+                        "description": "The video's string id."
+                    },
                     "video_url": {
                         "type": [
                             "string",
@@ -28549,6 +29796,7 @@
                     "status",
                     "task_id",
                     "updated_at",
+                    "video_id",
                     "video_type",
                     "video_url"
                 ]
@@ -28617,6 +29865,14 @@
                 "required": [
                     "types"
                 ]
+            },
+            "VocalsEnum": {
+                "enum": [
+                    "sung",
+                    "instrumental"
+                ],
+                "type": "string",
+                "description": "* `sung` - sung\n* `instrumental` - instrumental"
             },
             "VoiceDesignRequestRequest": {
                 "type": "object",
@@ -28694,7 +29950,7 @@
                                 "$ref": "#/components/schemas/WorkflowSettingsSourceEnum"
                             }
                         ],
-                        "description": "Where each video's idea comes from: `ideas` (we write a new idea for your `niches` each run), `input` (you give us a link, idea or script each time: `POST /workflows/{id}/input`; with nothing queued a due run waits in `needs_input`), `trending` (each run adapts a fresh Inspiration video for your `niches`), `feed` (the newest post of an RSS / Atom feed), `planned` (`POST /workflows/plan`) or `viral` (a week at a time, each draft adapts one of the fastest-growing videos in your `niches` for your brand: the source video's link, cover, views and growth plus our scenario; approved drafts are made on the clone path after a credit check).\n\n* `ideas` - ideas\n* `input` - input\n* `trending` - trending\n* `feed` - feed\n* `planned` - planned\n* `viral` - viral"
+                        "description": "Where each video's idea comes from: `ideas` (we write a new idea for your `niches` each run), `input` (you give us a link, idea or script each time: `POST /workflows/{id}/input`; with nothing queued a due run waits in `needs_input`), `trending` (each run adapts a fresh Inspiration video for your `niches`), `feed` (the newest post of an RSS / Atom feed), `planned` (`POST /workflows/plan`) or `viral` (a week at a time, each draft adapts one of the fastest-growing videos in your `niches`, your watched channels or your own winners, see `remake_sources`, for your brand: the source video's link, cover, views and growth plus our scenario; approved drafts are made on the clone path after a credit check).\n\n* `ideas` - ideas\n* `input` - input\n* `trending` - trending\n* `feed` - feed\n* `planned` - planned\n* `viral` - viral"
                     },
                     "niches": {
                         "type": "array",
@@ -28727,6 +29983,62 @@
                         "type": "string",
                         "minLength": 1,
                         "description": "POSTed `{event: workflow.video_made, video_url, project_id, …}` after each video. Your account's API webhooks fire too."
+                    },
+                    "remake_sources": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RemakeSourcesEnum"
+                        },
+                        "description": "`viral`: where the remakes come from, one or more, each once, in your order: `niche` (viral videos searched for your `niches`, the default), `channels` (the channels you watch in Channel Watcher) and `mine` (your own winning posts). The week takes one video from each source in turn. `niches` is needed only with `niche`. The older `remake_from` (one name) still works.",
+                        "minItems": 1
+                    },
+                    "remake_sort": {
+                        "allOf": [
+                            {
+                                "$ref": "#/components/schemas/RemakeSortEnum"
+                            }
+                        ],
+                        "description": "`viral`: which videos of each source come first: `viral` (going viral now, the default), `views` (most viewed) or `newest` (most recently posted).\n\n* `viral` - viral\n* `views` - views\n* `newest` - newest"
+                    },
+                    "remake_rules": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/RemakeRuleRequest"
+                        },
+                        "description": "`viral`: up to 3 rules a video must all pass, on every source, e.g. `[{\"metric\": \"views\", \"op\": \"gte\", \"value\": 10000, \"days\": 10}]`. With `remake_sort: viral` they replace the built-in time window and view floors."
+                    },
+                    "remake_tags": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 40
+                        },
+                        "description": "`viral` with `channels` or `mine`: up to 10 topics (at most 40 characters each, a leading `#` dropped); only the posts whose tags, hashtags or caption match one are remade. `niche` videos are not filtered by tags.",
+                        "maxItems": 10
+                    },
+                    "remake_channels": {
+                        "type": "array",
+                        "items": {
+                            "type": "integer"
+                        },
+                        "description": "`viral` with `channels`: up to 25 of your watched channels' ids to use only those; left out or `[]`, every channel you watch.",
+                        "maxItems": 25
+                    },
+                    "own_accounts": {
+                        "type": "array",
+                        "items": {
+                            "type": "string",
+                            "minLength": 1
+                        },
+                        "description": "`viral`: your connected accounts whose posts are read (platform names, e.g. `[\"instagram\", \"tiktok\"]`); with `mine`, the accounts your winners come from. Left out, every connected account.",
+                        "maxItems": 12
+                    },
+                    "variations_per_winner": {
+                        "type": "integer",
+                        "maximum": 5,
+                        "minimum": 1,
+                        "description": "`viral` with `mine`: videos made from one winning post before the next (default 3)."
                     },
                     "schedule": {
                         "$ref": "#/components/schemas/ScheduleRequest"

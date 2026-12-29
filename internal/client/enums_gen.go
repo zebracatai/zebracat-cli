@@ -13,7 +13,7 @@ var Enums = map[string][]string{
 	"create.options.quality":    {"quick", "balanced", "cinematic", "auto"},
 	"create.preset":             {"street_interview", "video_podcast", "ugc_ad", "ai_movie", "ai_debate", "fruit_drama", "pov_video", "product_showcase", "travel_video", "prompt-to-video", "ai-cartoon-video-generator", "ai-anime-video-generator", "ghibli-ai", "italian-brainrot-generator", "ai-animal-video-generator", "ai-cat-video-generator", "brainrot-video-generator", "subway-surfers-video-generator", "minecraft-parkour-generator"},
 	"create.uploads.kind":       {"person", "place", "product", "style", "other", "logo"},
-	"plan_edit.tool":            {"add_scene", "attach_upload", "move_scene", "reassign_speaker", "remove_asset", "remove_cast", "remove_picture", "remove_scene", "replace_reference", "rewrite_line", "set_aspect", "set_audio_mode", "set_background", "set_captions", "set_duration", "set_language", "set_model", "set_music", "set_quality", "set_style", "set_visual", "set_voice"},
+	"plan_edit.tool":            {"add_scene", "attach_upload", "move_scene", "reassign_speaker", "remove_asset", "remove_cast", "remove_picture", "remove_scene", "replace_reference", "rewrite_line", "set_aspect", "set_audio_mode", "set_background", "set_brand", "set_captions", "set_duration", "set_language", "set_line_emotion", "set_model", "set_music", "set_quality", "set_screen_text", "set_style", "set_visual", "set_voice"},
 	"video.next_step.action":    {"wait", "answer", "generate", "download", "none"},
 	"video.phase":               {"planning", "needs_input", "plan_ready", "generating", "rendering", "completed", "failed", "cancelled"},
 	"video.quote.basis":         {"plan", "estimate"},

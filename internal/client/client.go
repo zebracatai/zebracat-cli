@@ -75,6 +75,10 @@ func keepKeyOnHost(req *http.Request, via []*http.Request) error {
 	return nil
 }
 
+// PricePath answers the same price to everybody, so it is asked without a key
+// or a sign-in.
+const PricePath = "/api/v1/public/video/price"
+
 func envAPIKey() string { return strings.TrimSpace(os.Getenv("ZEBRACAT_API_KEY")) }
 
 // apiKey returns the effective API key (flag > env > stored), or "".
@@ -145,6 +149,9 @@ func signInEnded(reason string) *clierr.Error {
 }
 
 func (c *Client) setAuth(ctx context.Context, req *http.Request) error {
+	if req.URL.Path == PricePath {
+		return nil
+	}
 	if key := c.apiKey(); key != "" {
 		req.Header.Set("X-API-KEY", key)
 		return nil

@@ -35,7 +35,6 @@ terminal, your CI pipeline, or an AI coding agent. JSON in, JSON out.
 | Homebrew (macOS, Linux) | `brew install zebracatai/tap/zebracat` | `brew upgrade zebracat` |
 | Windows, PowerShell 5.1 or 7+ | `irm https://raw.githubusercontent.com/zebracatai/zebracat-cli/main/install.ps1 \| iex` | `zebracat update` |
 | Windows, Scoop | `scoop bucket add zebracat https://github.com/zebracatai/scoop-bucket` then `scoop install zebracat` | `scoop update zebracat` |
-| Windows, winget | `winget install Zebracat.ZebracatCLI` (once the package is in winget; [status](docs/RELEASING.md#winget)) | `winget upgrade Zebracat.ZebracatCLI` |
 | npm (Node.js 18+; macOS, Linux, Windows) | `npm install -g @zebracat/cli` | `npm install -g @zebracat/cli@latest` |
 | npx, no install | `npx @zebracat/cli login` | always the latest |
 | Debian, Ubuntu (.deb) | `curl -LO https://github.com/zebracatai/zebracat-cli/releases/latest/download/zebracat_linux_amd64.deb && sudo dpkg -i zebracat_linux_amd64.deb` | the same line again |
@@ -43,7 +42,7 @@ terminal, your CI pipeline, or an AI coding agent. JSON in, JSON out.
 | Alpine (.apk) | `curl -LO https://github.com/zebracatai/zebracat-cli/releases/latest/download/zebracat_linux_amd64.apk && sudo apk add --allow-untrusted zebracat_linux_amd64.apk` | the same line again |
 | Arch, Manjaro (.pkg.tar.zst) | `curl -LO https://github.com/zebracatai/zebracat-cli/releases/latest/download/zebracat_linux_amd64.pkg.tar.zst && sudo pacman -U zebracat_linux_amd64.pkg.tar.zst` | the same line again |
 | Docker (amd64, arm64) | `docker run --rm -e ZEBRACAT_API_KEY ghcr.io/zebracatai/zebracat video list` | `docker pull ghcr.io/zebracatai/zebracat` |
-| Go 1.24+ | `go install github.com/zebracatai/zebracat-cli@latest` (the binary is named `zebracat-cli`) | the same line again |
+| Go 1.25+ | `go install github.com/zebracatai/zebracat-cli@latest` (the binary is named `zebracat-cli`) | the same line again |
 | Any OS, by hand | a `zebracat_<os>_<arch>` archive from [Releases](https://github.com/zebracatai/zebracat-cli/releases/latest) | `zebracat update` |
 
 On ARM Linux replace `amd64` with `arm64` in the package links. The `.rpm` and `.apk`
@@ -71,7 +70,7 @@ scoop install zebracat
 npx @zebracat/cli login
 
 # pin a specific version
-curl -fsSL https://cli.zebracat.ai | ZEBRACAT_INSTALL_VERSION=v0.9.1 bash
+curl -fsSL https://cli.zebracat.ai | ZEBRACAT_INSTALL_VERSION=v0.10.0 bash
 
 # or with npm (Node.js 18+; macOS, Linux, Windows)
 npm install -g @zebracat/cli
@@ -83,7 +82,7 @@ sudo dpkg -i zebracat_linux_amd64.deb
 # Docker: sign in with an API key from the environment
 docker run --rm -e ZEBRACAT_API_KEY ghcr.io/zebracatai/zebracat whoami
 
-# or with Go 1.24+ (older Go builds don't start on macOS 26)
+# or with Go 1.25+ (older Go builds don't start on macOS 26)
 go install github.com/zebracatai/zebracat-cli@latest   # installs as `zebracat-cli`
 
 # or grab a binary from the Releases page
@@ -103,7 +102,7 @@ change it **in plain words**, and nothing is spent until you choose **Generate**
 ```
  ▙               ▟
  █ ▖           ▗ █
- █ █           █ █    Zebracat v0.8.0
+ █ █           █ █    Zebracat v0.10.0
  █ █ █ █ █ █ █ █ █    you@example.com · $208.25 API balance
  █ █ █ █ █ █ █ █ █    ~/projects/coffee
  █ █ █ █ █ █ █ █ █
@@ -125,7 +124,7 @@ change it **in plain words**, and nothing is spent until you choose **Generate**
 │                                                                     │
 │ 1. (5s) Ever wondered why your cat swipes your mug off the table?   │
 │ …                                                                   │
-│ Price  96 credits ($4.80) from your API balance                     │
+│ Price  96 credits ($19.20) from your API balance                    │
 │ Studio https://studio.zebracat.ai/chat/0b7e6a52-…                   │
 ╰─────────────────────────────────────────────────────────────────────╯
 ❯ Generate (96 credits)
@@ -147,7 +146,7 @@ footer: what you can do now, then your **plan, balance, credits, account and ver
 › Describe your video, paste a script or a link
 ───────────────────────────────────────────────────────────────────────────────
   / for commands · alt+enter new line · ↑ history
-  Cat Mode · $208.25 API balance · 1,240 credits · you@example.com · v0.8.0
+  Cat Mode · $208.25 API balance · 1,240 credits · you@example.com · v0.10.0
 ```
 
 - **Type an idea, paste a script, or paste a link.** A TikTok / YouTube / Reel link is
@@ -245,13 +244,14 @@ scripts and agents should use.
 Videos are made by **Director v2** — the same engine as the dashboard's `/chat`. It
 writes a **plan** (the screenplay: scenes, words, voices, look), then generates it.
 
-**One call** — plan, generate and render, then print the finished video:
+**See the price first** (no sign-in needed; nothing is made or spent):
 
 ```bash
-zebracat video create "A 30-second explainer on compound interest" --wait
+zebracat video price --seconds 30                 # about what it costs
+zebracat video price --seconds 30 --quality quick
 ```
 
-**Plan first** — read the plan, change it, see the price, then generate:
+**Plan first** — planning is free. Read the plan, change it, see the price, then generate:
 
 ```bash
 id=$(zebracat video create --brief "Why cats knock things off tables" --seconds 20 --plan-only --wait | jq -r .task_id)
@@ -261,6 +261,13 @@ zebracat plan edit "$id" --tool set_duration --args '{"seconds":15}'   # …or w
 zebracat video quote "$id"                                 # exactly what Generate charges
 zebracat video generate "$id" --yes --wait                 # spend, make, render
 zebracat video download "$id" -o out.mp4
+```
+
+**One call** — plan, generate and render, then print the finished video. In a script this
+**spends without asking**:
+
+```bash
+zebracat video create "A 30-second explainer on compound interest" --wait
 ```
 
 **What would it cost?** `--dry-run` validates and quotes; it creates and charges nothing:
@@ -340,6 +347,7 @@ zebracat video from-link status   Read an ad-variants job: its briefs and the va
 zebracat video generate           Generate the video from its plan (spends credits or API balance)  [paid]
 zebracat video get                Get a video's status and details
 zebracat video list               List your videos
+zebracat video price              About what a video costs, before you plan it (no sign-in needed)
 zebracat video quote              What Generate will charge for the current plan
 zebracat video rename             Rename a video's project
 zebracat video status             Get a video's phase/status (optionally --wait)
@@ -428,6 +436,7 @@ zebracat post cancel              Cancel a scheduled post
 zebracat post connect             Connect a social account: answers the link to open in your browser
 zebracat post connected           List your connected social accounts
 zebracat post disconnect          Disconnect a social account
+zebracat post edit                Change the caption or hashtags of a post that has not gone out yet
 zebracat post get                 Show one post and how it went on each platform
 zebracat post list                List your posts
 zebracat post schedule            Post a video now or at a time (posts publicly: needs --yes)  [paid]

@@ -2,3 +2,4 @@
 # A new false positive: copy the Fingerprint from the failed gitleaks job log onto a new line here.
 # The API docs' placeholder key sk-1a2b3c4d5e6f7890abcdef1234567890 in the schema copy:
 cd2054f056e07cde4222674f2ec84a96761577ed:internal/openapi/openapi.json:generic-api-key:795
+43a59793c96f2889ff7d31edc0109582debb935e:internal/openapi/openapi.json:generic-api-key:1050
