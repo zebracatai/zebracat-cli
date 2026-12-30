@@ -10,10 +10,10 @@ import (
 	"github.com/charmbracelet/x/term"
 	"github.com/spf13/cobra"
 
-	"github.com/zebracatai/zebracat-cli/internal/auth"
 	"github.com/zebracatai/zebracat-cli/internal/client"
 	"github.com/zebracatai/zebracat-cli/internal/clierr"
 	"github.com/zebracatai/zebracat-cli/internal/config"
+	"github.com/zebracatai/zebracat-cli/internal/signin"
 	"github.com/zebracatai/zebracat-cli/internal/ui"
 )
 
@@ -86,25 +86,19 @@ func apiKeyLogin() error {
 		return ce
 	}
 
-	creds, err := config.LoadCredentials()
-	if err != nil || creds == nil {
-		creds = &config.Credentials{}
-	}
-	creds.APIKey = key
-	if err := config.SaveCredentials(creds); err != nil {
+	replaced, err := signin.StoreKey(key)
+	if err != nil {
 		return clierr.API("could not save credentials: %v", err)
 	}
+	signin.Revoke(replaced)
 	out := map[string]any{"status": "logged_in", "auth": "api_key", "email": acct["email"]}
 	return emit(out, func() {
 		ui.Success("Logged in as %v. Key saved to ~/.zebracat/credentials.json", acct["email"])
-		if envAPIKeySet() {
+		if signin.EnvKeySet() {
 			ui.Warn("ZEBRACAT_API_KEY is set in your environment and is used before the saved key.")
 		}
 	})
 }
-
-// envAPIKeySet reports whether ZEBRACAT_API_KEY overrides the saved key.
-func envAPIKeySet() bool { return strings.TrimSpace(os.Getenv("ZEBRACAT_API_KEY")) != "" }
 
 var authLogoutCmd = &cobra.Command{
 	Use:     "logout",
@@ -114,24 +108,16 @@ var authLogoutCmd = &cobra.Command{
 	RunE:    func(cmd *cobra.Command, args []string) error { return logout() },
 }
 
-// logout revokes an account sign-in on the server (best effort: the file is
-// removed even when the server can't be reached) and removes the file.
+// logout removes the stored sign-in and says whether the server revoked it.
 func logout() error {
-	revoked := false
-	if creds, err := config.LoadCredentials(); err == nil && creds.HasAccount() {
-		ctx, cancel := ctxTimeout(10 * time.Second)
-		// The refresh token first: revoking it ends the grant.
-		err1 := auth.Revoke(ctx, creds.RevocationEndpoint, creds.RefreshToken)
-		err2 := auth.Revoke(ctx, creds.RevocationEndpoint, creds.AccessToken)
-		cancel()
-		revoked = err1 == nil && err2 == nil && creds.RevocationEndpoint != ""
-	}
-	if err := config.ClearCredentials(); err != nil {
+	old, err := signin.Clear()
+	if err != nil {
 		return clierr.API("could not clear credentials: %v", err)
 	}
+	revoked := signin.Revoke(old)
 	return emit(map[string]any{"status": "logged_out", "revoked": revoked}, func() {
 		ui.Success("Logged out.")
-		if envAPIKeySet() {
+		if signin.EnvKeySet() {
 			ui.Warn("ZEBRACAT_API_KEY is still set in your environment; unset it to stop using that key.")
 		}
 	})
@@ -164,7 +150,7 @@ var authStatusCmd = &cobra.Command{
 			case c.AccountBase() != "":
 				ui.Warn("Signed in to %s, not to %s. Run `zebracat login` for this server.", c.AccountBase(), c.BaseURL)
 			default:
-				ui.Warn("Not authenticated. Run `zebracat login` or set ZEBRACAT_API_KEY.")
+				ui.Warn("Not signed in. Run `zebracat login` (your Zebracat account or an API key), or set ZEBRACAT_API_KEY.")
 			}
 		})
 	},
@@ -193,7 +179,7 @@ func whoami() error {
 	acct["auth"], acct["billing"] = c.AuthMode(), c.Billing()
 	return emit(acct, func() {
 		pairs := [][2]string{{"Email", fmt.Sprint(acct["email"])}}
-		pairs = append(pairs, [2]string{"Plan", fmt.Sprint(firstOf(acct, "plan_name", "plan"))})
+		pairs = append(pairs, [2]string{"Plan", signin.PlanName(acct)})
 		if t, ok := acct["active_till"].(string); ok && t != "" {
 			if when, err := time.Parse(time.RFC3339, t); err == nil {
 				t = when.Format("2 Jan 2006")
@@ -201,7 +187,7 @@ func whoami() error {
 			pairs = append(pairs, [2]string{"Plan renews", t})
 		}
 		if ac, ok := acct["account_credit"].(map[string]any); ok {
-			pairs = append(pairs, [2]string{"Plan credit left", fmt.Sprintf("%s of %s", num(ac["remaining"]), num(ac["limit"]))})
+			pairs = append(pairs, [2]string{"Plan credit left", fmt.Sprintf("%s of %s", signin.Num(ac["remaining"]), signin.Num(ac["limit"]))})
 		}
 		pairs = append(pairs, [2]string{"API $ balance", fmt.Sprint(acct["api_dollar_balance"])})
 		switch c.AuthMode() {

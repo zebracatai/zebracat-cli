@@ -25,6 +25,7 @@ import (
 
 	"github.com/zebracatai/zebracat-cli/internal/attach"
 	"github.com/zebracatai/zebracat-cli/internal/client"
+	"github.com/zebracatai/zebracat-cli/internal/config"
 	"github.com/zebracatai/zebracat-cli/internal/update"
 	"github.com/zebracatai/zebracat-cli/internal/version"
 )
@@ -50,15 +51,24 @@ type acctMsg struct {
 // keyCheckedMsg is a pasted API key checked against GET /account before it is
 // saved: a key that fails never replaces the stored one.
 type keyCheckedMsg struct {
-	key string
-	a   *account
+	key      string
+	a        *account
+	err      error
+	replaced *config.Credentials // the account sign-in the saved key replaced
+	saveErr  error
+}
+type signedOutMsg struct {
+	old *config.Credentials // what was stored
 	err error
 }
 type resizeMsg struct{ gen int } // a resize settled (debounced)
 
 // block is one printed piece of the conversation, kept so a resize can print
 // the visible part again at the new width (the welcome is re-rendered).
-type block struct{ render func() string }
+type block struct {
+	render func() string
+	raw    bool // printed unwrapped, so the terminal copies it as one line
+}
 type projectsMsg struct {
 	out map[string]any
 	err error
@@ -117,9 +127,10 @@ type model struct {
 	carry   string         // the words of a brief the plan asked about, sent with the answer
 	images  []attach.Image // pictures attached to the next message (chips in the input)
 	acct    *account
-	askKey  bool // waiting for the user to paste an API key
+	askKey  bool   // waiting for the user to paste an API key
+	login   *login // /login under way: the menu, or the account sign-in
 
-	keyRejected bool // the server refused the key in use (401): say so, never "signed in"
+	keyRejected bool // the server refused the key or sign-in in use (401): say so, never "signed in"
 	confirming  bool // Generate asked "Generate for N credits? y/N" and waits for the key
 
 	history []string
@@ -307,6 +318,21 @@ func (m *model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 
 	case keyCheckedMsg:
 		return m.onKeyChecked(msg)
+	case signedOutMsg:
+		return m.onSignedOut(msg)
+	case loginStartedMsg:
+		return m.onLoginStarted(msg)
+	case browserFailedMsg:
+		if m.login != msg.l {
+			return m, nil
+		}
+		return m, m.note("No browser could be opened here. Open the link above yourself, on this computer.")
+	case loginTokenMsg:
+		return m.onLoginToken(msg)
+	case loginStoredMsg:
+		return m.onLoginStored(msg)
+	case loginFactsMsg:
+		return m.onLoginFacts(msg)
 
 	case projectsMsg:
 		m.busy = false
@@ -366,7 +392,9 @@ func (m *model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	}
 
 	var cmd tea.Cmd
-	if m.askKey {
+	if m.login != nil && m.login.step == loginCode {
+		m.login.code, cmd = m.login.code.Update(msg)
+	} else if m.askKey {
 		m.key, cmd = m.key.Update(msg)
 	} else {
 		m.in, cmd = m.in.Update(msg)
@@ -374,11 +402,14 @@ func (m *model) update(msg tea.Msg) (tea.Model, tea.Cmd) {
 	return m, cmd
 }
 
-// onKey routes a key press: the spend question, Ctrl-C/Esc, the update offer,
+// onKey routes a key press: an open /login, the spend question, Ctrl-C/Esc, the update offer,
 // completion, history, Enter, then typing.
 func (m *model) onKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	if msg.Type != tea.KeyCtrlC {
 		m.quitAt = time.Time{}
+	}
+	if m.login != nil {
+		return m.loginKey(msg)
 	}
 	if handled, model, cmd := m.choiceKey(msg); handled {
 		return model, cmd
@@ -502,6 +533,9 @@ func (m *model) fitInput() {
 	}
 	m.in.SetWidth(w)
 	m.key.Width = w
+	if m.login != nil {
+		m.login.code.Width = w
+	}
 	h := m.in.LineCount()
 	if h < 1 {
 		h = 1

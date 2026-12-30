@@ -27,8 +27,10 @@ metadata:
 2. Are we authenticated? `zebracat auth status`. `auth` is `account` (the person ran
    `zebracat login`; videos spend the plan's credit) or `api_key` (`ZEBRACAT_API_KEY`;
    paid from the API dollar balance); `zebracat whoami` shows the balance that pays. Otherwise stop and ask
-   the user to run `zebracat login` themselves (it opens their browser), or for a key
-   (https://studio.zebracat.ai/developers). Never run `zebracat login` for them unasked.
+   the user to run `zebracat login` themselves: it asks them to pick their Zebracat account
+   (their browser opens) or an API key (https://studio.zebracat.ai/developers). In the
+   `zebracat` conversation the same choice is `/login`. Never run `zebracat login` for them
+   unasked, and never ask for their password: it is typed only on the Zebracat page.
 
 ## Make a video: plan first, one command (preferred)
 
@@ -115,7 +117,7 @@ zebracat account show                                    # balances
 - Parse stdout as JSON; **don't** add `--human`. Errors are JSON on stderr:
   `{"error":{code,message,hint,type,retryable,request_id}}`.
 - Exit codes: `2` → fix the arguments (or `confirmation_required`: ask the user);
-  `3` → ask the user to run `zebracat login` (code `signed_out`: the sign-in ended) or set a valid API key; `1` with `type: insufficient_funds` → show
+  `3` → ask the user to run `zebracat login` (code `signed_out`: the sign-in ended; it offers their account or an API key) or set a valid API key; `1` with `type: insufficient_funds` → show
   the `hint` verbatim (it says where to top up); `1` with `retryable: true` → wait and
   retry; `4` → the job is still running, poll later with `zebracat video status`.
 - Tell the user the quote before any paid step (`video generate`, `swap`); `video clone`

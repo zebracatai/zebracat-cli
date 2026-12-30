@@ -369,7 +369,7 @@ func TestAnAbandonedPollIsIgnored(t *testing.T) {
 func TestLogoutWithAnEnvKeyTellsTheTruth(t *testing.T) {
 	m, _ := against(t) // ZEBRACAT_API_KEY=sk-dummy
 	t.Setenv("HOME", t.TempDir())
-	out := printed(msgs(func() tea.Cmd { _, c := m.handleSlash("/logout", nil); return c }()))
+	out := printed(drive(m, func() tea.Cmd { _, c := m.handleSlash("/logout", nil); return c }()))
 	if !strings.Contains(out, "ZEBRACAT_API_KEY") || strings.Contains(out, "Signed out") {
 		t.Fatalf("logout:\n%s", out)
 	}

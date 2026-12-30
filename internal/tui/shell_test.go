@@ -128,7 +128,7 @@ func TestServerErrorsKeepTheServersWords(t *testing.T) {
 }
 
 // A key the server rejects at launch shows as rejected (never "signed in"),
-// and /login opens the key field even with ZEBRACAT_API_KEY set (#10).
+// and /login still offers a new key even with ZEBRACAT_API_KEY set (#10).
 func TestRejectedKeyAtLaunch(t *testing.T) {
 	srv := stubAPI(t)
 	t.Setenv("HOME", t.TempDir())
@@ -147,14 +147,13 @@ func TestRejectedKeyAtLaunch(t *testing.T) {
 	if s := ansi.Strip(m.footer()); !strings.Contains(s, "API key rejected · /login") || strings.Contains(s, "signed in") {
 		t.Fatalf("footer:\n%s", s)
 	}
-	_, cmd := m.handleSlash("/login", nil)
-	if !m.askKey || strings.Contains(printed(msgs(cmd)), "already signed in") {
-		t.Fatalf("/login must open the key field: askKey %v", m.askKey)
+	if out := pickKey(m); !m.askKey || strings.Contains(out, "already signed in") {
+		t.Fatalf("/login, API key must open the key field: askKey %v", m.askKey)
 	}
 
 	// A good key pasted now wins over the environment's for this session.
 	m.key.SetValue("sk-good")
-	_, cmd = m.handleEnter()
+	_, cmd := m.handleEnter()
 	_, cmd = m.Update(find[keyCheckedMsg](t, msgs(cmd)))
 	if out := printed(msgs(cmd)); !strings.Contains(out, "✓ Signed in") || !strings.Contains(out, "ZEBRACAT_API_KEY is set") {
 		t.Fatalf("after a good key: %q", out)
@@ -196,7 +195,7 @@ func TestBadKeyKeepsTheSavedOne(t *testing.T) {
 	creds, _ := config.LoadCredentials()
 	m := newModel(client.New(srv.URL, creds, ""), srv.URL)
 	m.width = 100
-	m.handleSlash("/login", nil)
+	pickKey(m)
 	if !m.askKey {
 		t.Fatal("/login while signed in opens the key field")
 	}
@@ -216,7 +215,7 @@ func TestBadKeyKeepsTheSavedOne(t *testing.T) {
 
 	// No network: nothing is saved either.
 	m.baseURL = "http://127.0.0.1:1"
-	m.handleSlash("/login", nil)
+	pickKey(m)
 	m.key.SetValue("sk-other")
 	_, cmd = m.handleEnter()
 	_, cmd = m.Update(find[keyCheckedMsg](t, msgs(cmd)))

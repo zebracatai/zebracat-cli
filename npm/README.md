@@ -15,7 +15,7 @@ Prefer a self-contained script instead? `curl -fsSL https://cli.zebracat.ai | ba
 ## Get started
 
 ```bash
-zebracat login                 # or: export ZEBRACAT_API_KEY=sk-...
+zebracat login                 # your Zebracat account or an API key; or: export ZEBRACAT_API_KEY=sk-...
 zebracat                       # describe a video, paste a script or a link; change the plan in words
 zebracat create "<idea>" --json   # scripts and agents: a plan + quote, never prompts
 ```
