@@ -17,6 +17,7 @@ import (
 	"github.com/zebracatai/zebracat-cli/internal/client"
 	"github.com/zebracatai/zebracat-cli/internal/clierr"
 	"github.com/zebracatai/zebracat-cli/internal/config"
+	"github.com/zebracatai/zebracat-cli/internal/signin"
 )
 
 type slashCmd struct{ name, desc string }
@@ -35,7 +36,7 @@ var commands = []slashCmd{
 	{"/balance", "Your account and balance"},
 	{"/voices", "Available voices"},
 	{"/styles", "Visual styles"},
-	{"/login", "Add your API key"},
+	{"/login", "Sign in: your Zebracat account or an API key"},
 	{"/logout", "Sign out"},
 	{"/update", "Update the CLI and relaunch"},
 	{"/clear", "Clear the screen"},
@@ -48,6 +49,11 @@ var openCmds = map[string]bool{
 	"/login": true, "/logout": true, "/help": true,
 	"/clear": true, "/quit": true, "/exit": true, "/update": true,
 }
+
+const (
+	notSignedIn = "You're not signed in."
+	howToSignIn = "Type /login to sign in with your Zebracat account or an API key (or set ZEBRACAT_API_KEY)."
+)
 
 // ---- input handling -------------------------------------------------------
 func (m *model) handleEnter() (tea.Model, tea.Cmd) {
@@ -77,14 +83,14 @@ func (m *model) handleEnter() (tea.Model, tea.Cmd) {
 	}
 	// Bare text talks to the plan: a new idea, an answer, or a change.
 	if !m.cl.IsAuthenticated() {
-		return m, tea.Sequence(echo, m.sayErr("You're not signed in.", "Type /login to add your API key (or set ZEBRACAT_API_KEY)."))
+		return m, tea.Sequence(echo, m.sayErr(notSignedIn, howToSignIn))
 	}
 	mm, cmd := m.converse(text)
 	return mm, tea.Sequence(echo, cmd)
 }
 
 // saveKey checks a pasted API key against GET /account and only then saves
-// it: a key that fails leaves the stored key (and this session's) as they were.
+// it: a key that fails leaves what is stored (and this session's) as it was.
 func (m *model) saveKey(key string) (tea.Model, tea.Cmd) {
 	m.askKey = false
 	m.in.Focus()
@@ -96,40 +102,46 @@ func (m *model) saveKey(key string) (tea.Model, tea.Cmd) {
 	return m, tea.Batch(m.note("Checking that key…"), func() tea.Msg {
 		ctx, cancel := context.WithTimeout(context.Background(), 20*time.Second)
 		defer cancel()
-		a, err := fetchAccountErr(ctx, cl)
-		return keyCheckedMsg{key: key, a: a, err: err}
+		msg := keyCheckedMsg{key: key}
+		if msg.a, msg.err = fetchAccountErr(ctx, cl); msg.err == nil {
+			msg.replaced, msg.saveErr = signin.StoreKey(key)
+		}
+		return msg
 	})
 }
 
-// onKeyChecked saves a key that worked and signs in with it for this session
-// (it wins over ZEBRACAT_API_KEY here); a key that didn't is never saved.
+// onKeyChecked signs in with a key that worked for this session (it wins over
+// ZEBRACAT_API_KEY here); a key that didn't was never saved.
 func (m *model) onKeyChecked(msg keyCheckedMsg) (tea.Model, tea.Cmd) {
 	m.busy = false
 	if msg.err != nil || msg.a == nil {
-		kept := "Nothing was saved."
-		if m.cl.IsAuthenticated() {
-			kept = "Your current key is kept."
-		}
 		if keyRejected(msg.err) || msg.err == nil {
-			return m, m.sayErr("That key didn't work. "+kept, "Check it and /login again.")
+			return m, m.sayErr("That key didn't work. "+m.kept(), "Check it and /login again.")
 		}
-		return m, m.sayErr("Couldn't check that key: "+clean(msg.err.Error())+". "+kept, "Try /login again in a moment.")
+		return m, m.sayErr("Couldn't check that key: "+clean(msg.err.Error())+". "+m.kept(), "Try /login again in a moment.")
 	}
-	creds, _ := config.LoadCredentials()
-	if creds == nil {
-		creds = &config.Credentials{}
-	}
-	creds.APIKey = msg.key
-	creds.AccessToken, creds.RefreshToken, creds.ClientID = "", "", ""
-	m.cl = client.New(m.baseURL, creds, msg.key)
+	m.cl = client.New(m.baseURL, &config.Credentials{APIKey: msg.key}, msg.key)
 	m.acct, m.keyRejected = msg.a, false
 	out := []tea.Cmd{m.say(stOK.Render("✓ ") + "Signed in" + stMuted.Render(m.accountLine()))}
-	if err := config.SaveCredentials(creds); err != nil {
-		out = append(out, m.sayErr("The key works but couldn't be saved: "+clean(err.Error()), "It is used until you leave; /login again after fixing the folder."))
-	} else if os.Getenv("ZEBRACAT_API_KEY") != "" {
+	if msg.saveErr != nil {
+		out = append(out, m.sayErr("The key works but couldn't be saved: "+clean(msg.saveErr.Error()), "It is used until you leave; /login again after fixing the folder."))
+	} else if signin.EnvKeySet() {
 		out = append(out, m.note("Saved. ZEBRACAT_API_KEY is set in your environment: this session uses the new key, new shells use the environment's."))
 	}
-	return m, tea.Sequence(out...)
+	return m, tea.Batch(tea.Sequence(out...), revokeCmd(msg.replaced))
+}
+
+func (m *model) onSignedOut(msg signedOutMsg) (tea.Model, tea.Cmd) {
+	if msg.err != nil {
+		return m, m.sayErr("Couldn't remove the stored sign-in: "+msg.err.Error(), "Delete ~/.zebracat/credentials.json yourself.")
+	}
+	if m.cl.IsAuthenticated() { // the key comes from the environment, not from a login
+		m.busy = true
+		return m, tea.Batch(revokeCmd(msg.old), tea.Sequence(
+			m.note("Your saved sign-in is removed, but ZEBRACAT_API_KEY is set in your environment, so this shell uses it. Unset it to sign out, or /login to sign in another way."),
+			m.accountCmd()))
+	}
+	return m, tea.Batch(revokeCmd(msg.old), m.say(stOK.Render("✓ ")+"Signed out."+stMuted.Render(" /login to sign in again.")))
 }
 
 // keyRejected: the server refused the key itself (401 / authentication), not
@@ -145,7 +157,7 @@ func (m *model) handleSlash(text string, echo tea.Cmd) (tea.Model, tea.Cmd) {
 
 	// Gate everything that talks to the API behind sign-in.
 	if !openCmds[cmd] && !m.cl.IsAuthenticated() {
-		return m, tea.Sequence(echo, m.sayErr("You're not signed in.", "Type /login to add your API key."))
+		return m, tea.Sequence(echo, m.sayErr(notSignedIn, howToSignIn))
 	}
 	then := func(c tea.Cmd) tea.Cmd { return tea.Sequence(echo, c) }
 
@@ -157,25 +169,18 @@ func (m *model) handleSlash(text string, echo tea.Cmd) (tea.Model, tea.Cmd) {
 	case "/clear":
 		m.blocks, m.printed = nil, 0
 		return m, tea.Sequence(tea.ClearScreen, m.sayWelcome())
-	case "/login": // always opens the key field: a rejected or env key is never a dead end
-		ask := "Paste your Zebracat API key and press Enter. Create one at " + stKey.Render(client.KeysURL) + "."
-		if m.cl.IsAuthenticated() && !m.keyRejected {
-			ask = "Paste the API key to use instead and press Enter (Esc cancels). It replaces the saved one only if it works."
-		}
-		m.askKey = true
-		m.in.Blur()
-		return m, tea.Sequence(echo, m.assistant(ask), m.key.Focus())
+	case "/login": // always asks: a rejected or env key is never a dead end
+		m.openLogin()
+		return m, echo
 	case "/update":
 		return m.runUpdate(echo)
 	case "/logout":
-		_ = config.ClearCredentials()
 		m.cl = client.New(m.baseURL, &config.Credentials{}, "")
 		m.acct, m.keyRejected = nil, false
-		if m.cl.IsAuthenticated() { // the key comes from the environment, not from a login
-			m.busy = true
-			return m, tea.Sequence(echo, m.note("Your saved key is removed, but ZEBRACAT_API_KEY is set in your environment, so this shell uses it. Unset it to sign out, or /login to use another key."), m.accountCmd())
-		}
-		return m, then(m.say(stOK.Render("✓ ") + "Signed out." + stMuted.Render(" /login to sign in again.")))
+		return m, tea.Sequence(echo, func() tea.Msg {
+			old, err := signin.Clear()
+			return signedOutMsg{old, err}
+		})
 	case "/whoami", "/account", "/balance":
 		m.busy = true
 		return m, tea.Sequence(echo, m.accountCmd())

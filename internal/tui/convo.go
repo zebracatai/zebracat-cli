@@ -12,8 +12,6 @@ package tui
 import (
 	"fmt"
 	"os"
-	"os/exec"
-	"runtime"
 	"strconv"
 	"strings"
 	"time"
@@ -24,6 +22,7 @@ import (
 	"github.com/zebracatai/zebracat-cli/internal/brief"
 	"github.com/zebracatai/zebracat-cli/internal/client"
 	"github.com/zebracatai/zebracat-cli/internal/clierr"
+	"github.com/zebracatai/zebracat-cli/internal/signin"
 	"github.com/zebracatai/zebracat-cli/internal/videos"
 )
 
@@ -95,17 +94,6 @@ type generatedMsg struct {
 	j   *job
 	out map[string]any
 	err error
-}
-
-// openURL opens a link in the browser (a test swaps it).
-var openURL = func(u string) error {
-	switch runtime.GOOS {
-	case "darwin":
-		return exec.Command("open", u).Start()
-	case "windows":
-		return exec.Command("rundll32", "url.dll,FileProtocolHandler", u).Start()
-	}
-	return exec.Command("xdg-open", u).Start()
 }
 
 // ---- starting -----------------------------------------------------------------
@@ -331,12 +319,13 @@ func (m *model) sayAPIErr(err error, after string) tea.Cmd {
 	case forbidden(ce):
 		fix := ce.Hint
 		if fix == "" {
-			fix = "Your key works but isn't allowed to do this. Check it at " + client.KeysURL + ", or /login with another key."
+			fix = "Your key works but isn't allowed to do this. Check it at " + client.KeysURL + ", or /login another way."
 		}
 		return m.sayErr(serverWords(ce), joinFix(fix, after))
 	case ce.Exit == clierr.CodeAuth:
 		m.keyRejected = true
-		return m.sayErr("Your API key was rejected (expired or removed).", "Type /login to add a new one.")
+		return m.sayErr(m.rejected("Your Zebracat sign-in has ended.", "Your API key was rejected (expired or removed)."),
+			"Type /login to sign in again, with your Zebracat account or an API key.")
 	case ce.Code == "server_error": // the client's code for a 5xx the server didn't type
 		return m.sayErr("Zebracat is having trouble right now.", joinFix("Try again in a minute.", after, requestLine(ce)))
 	}
@@ -633,7 +622,7 @@ func (m *model) openVideo() (tea.Model, tea.Cmd) {
 	if u == "" {
 		return m, m.note("Nothing to open yet.")
 	}
-	if err := openURL(u); err != nil {
+	if err := signin.OpenBrowser(u); err != nil {
 		return m, m.sayErr("Couldn't open a browser.", "Open it yourself: "+u)
 	}
 	return m, m.note("Opened " + u)

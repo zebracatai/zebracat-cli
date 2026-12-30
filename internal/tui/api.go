@@ -171,6 +171,11 @@ func fetchAccountErr(ctx context.Context, cl *client.Client) (*account, error) {
 	if _, err := cl.Do(ctx, "GET", "/api/v1/public/account", nil, &out); err != nil {
 		return nil, err
 	}
+	return accountOf(out), nil
+}
+
+// accountOf reads a GET /account answer.
+func accountOf(out map[string]any) *account {
 	a := &account{}
 	a.email, _ = out["email"].(string)
 	a.plan, _ = out["plan"].(string)
@@ -180,7 +185,7 @@ func fetchAccountErr(ctx context.Context, cl *client.Client) (*account, error) {
 		}
 	}
 	a.apiDollars, _ = out["api_dollar_balance"].(string)
-	return a, nil
+	return a
 }
 
 // accountCmd fetches GET /account in the background.

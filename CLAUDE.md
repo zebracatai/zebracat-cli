@@ -20,8 +20,10 @@ billing. Module: `github.com/zebracatai/zebracat-cli`.
   `unavailable`) → 1. `video generate`/`swap` without `--yes` off a terminal → 2 `confirmation_required`; `swap`
   without `--consent` → 2 `consent_required`.
 - **Auth**: `ZEBRACAT_API_KEY` (env; wins over everything stored, spends the API $ balance), or
-  the person's `zebracat login` (account sign-in, OAuth 2.1 + PKCE, spends the plan's credit;
-  `--no-browser` pastes a code on SSH). A piped key or `--with-api-key` keeps the key login.
+  the person's `zebracat login`, which asks them: their account (OAuth 2.1 + PKCE in the
+  browser, spends the plan's credit) or an API key. `/login` in the conversation asks the same.
+  `--web`, `--no-browser` (pastes a code on SSH), `--with-api-key`, `--api-key`, a piped key,
+  `--json`, CI and no terminal never show the choice. No password is ever asked for or stored.
   `zebracat whoami` → `auth` (`account`|`api_key`) and `billing` (`plan_credit`|`api_dollar_balance`).
 - **Long jobs**: pass `--wait`, or submit and poll `zebracat video status <task_id>` (`.phase`).
   A wait stops at `plan_ready` (plan-only), `needs_input`, or `completed`/`failed`/`cancelled`.

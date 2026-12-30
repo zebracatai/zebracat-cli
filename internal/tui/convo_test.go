@@ -15,6 +15,7 @@ import (
 	"github.com/zebracatai/zebracat-cli/internal/apitest"
 	"github.com/zebracatai/zebracat-cli/internal/client"
 	"github.com/zebracatai/zebracat-cli/internal/config"
+	"github.com/zebracatai/zebracat-cli/internal/signin"
 )
 
 const taskID = "7c1e9b2a-4f0d-4c55-9a1e-3d2f6b8a9c01"
@@ -190,9 +191,9 @@ func TestConversationPlanEditConfirm(t *testing.T) {
 	}
 
 	var opened string
-	old := openURL
-	openURL = func(u string) error { opened = u; return nil }
-	defer func() { openURL = old }()
+	old := signin.OpenBrowser
+	signin.OpenBrowser = func(u string) error { opened = u; return nil }
+	defer func() { signin.OpenBrowser = old }()
 	m.Update(tea.KeyMsg{Type: tea.KeyCtrlO})
 	if opened != "https://cdn.zebracat.ai/videos/48213/final.mp4" {
 		t.Fatalf("Ctrl+O opened %q", opened)

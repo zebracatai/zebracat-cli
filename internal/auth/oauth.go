@@ -423,7 +423,7 @@ func (l *Loopback) Serve(state string) {
 		switch {
 		case subtle.ConstantTimeCompare([]byte(q.Get("state")), []byte(state)) != 1:
 			// Not our sign-in (a stale tab or another page): answer and keep waiting.
-			writePage(w, http.StatusBadRequest, "This sign-in link is out of date", "Go back to your terminal and run <code>zebracat login</code> again.")
+			writePage(w, http.StatusBadRequest, "This sign-in link is out of date", "Go back to your terminal and sign in again.")
 			return
 		case q.Get("error") != "":
 			msg := q.Get("error")
@@ -437,7 +437,7 @@ func (l *Loopback) Serve(state string) {
 			}
 			writePage(w, http.StatusOK, "Not signed in", "Nothing was saved. You can close this tab.")
 		case q.Get("code") == "":
-			writePage(w, http.StatusBadRequest, "No code", "The page came back without a code. Run <code>zebracat login</code> again.")
+			writePage(w, http.StatusBadRequest, "No code", "The page came back without a code. Go back to your terminal and sign in again.")
 			return
 		default:
 			res.Code = q.Get("code")
@@ -468,15 +468,16 @@ func (l *Loopback) Wait(ctx context.Context) (string, error) {
 	}
 }
 
-// Close stops the listener.
+// Close stops the listener; the port is free when it returns.
 func (l *Loopback) Close() {
 	if l.srv != nil {
 		ctx, cancel := context.WithTimeout(context.Background(), time.Second)
 		defer cancel()
-		_ = l.srv.Shutdown(ctx)
-		return
+		if l.srv.Shutdown(ctx) != nil {
+			_ = l.srv.Close() // a browser's spare connection must not outlive the sign-in
+		}
 	}
-	_ = l.ln.Close()
+	_ = l.ln.Close() // a server stopped before it began to serve leaves this to us
 }
 
 func writePage(w http.ResponseWriter, status int, title, body string) {

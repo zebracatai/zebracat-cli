@@ -2,5 +2,5 @@
  ▌▌▖▖▖▖▖▌▌    Not signed in · /login
  ▌▌▌▌▌▌▌▌▌    ~/projects/coffee
  ▌▌▌▌▌▌▌▌▌
-  ▘▘▌▌▌▘▘     Describe a video, paste a script or a link.
+  ▘▘▌▌▌▘▘     /login: your Zebracat account or an API key
               /help for commands · ctrl+c twice to quit

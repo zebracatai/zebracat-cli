@@ -1,5 +1,27 @@
 # Changelog
 
+## v0.11.0 (2026-12-30)
+
+### Added
+- **Choose how to sign in.** `zebracat login` at a terminal and `/login` in the conversation
+  ask: "Sign in with your Zebracat account (opens your browser)" or "Enter an API key", with
+  what each one spends. ↑/↓ and Enter pick, Esc cancels.
+- **Account sign-in inside the conversation.** `/login` opens the browser, shows the link too,
+  and then says who is signed in and the credit left. On SSH or with no display it shows the
+  link and a field for the code. Esc stops it at any point and closes the local port.
+- After an account sign-in with `ZEBRACAT_API_KEY` set, the CLI says that the key still wins
+  and how to unset it.
+
+### Changed
+- `zebracat login` with no flag asks first; `--web` goes straight to the browser as before.
+  `--no-browser`, `--with-api-key`, `--api-key`, a piped key, `--json`, CI and runs with no
+  terminal work as before and never show the choice.
+- `/logout` ends an account sign-in on the server too, as `zebracat logout` does.
+- Signing in again ends the sign-in it replaces on the server.
+
+### Fixed
+- A sign-in that fails, is refused, times out or is cancelled leaves the stored one as it was.
+
 ## v0.10.0 (2026-12-29)
 
 ### Added

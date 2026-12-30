@@ -51,11 +51,31 @@ func (m *model) say(s string) tea.Cmd { return m.sayR(func() string { return s }
 
 // sayR prints a block that renders itself for the current width, so a resize
 // can draw it again properly (the welcome logo, a card, a wrapped message).
-func (m *model) sayR(render func() string) tea.Cmd {
-	f := m.fit(render())
-	m.blocks = append(m.blocks, block{render: render})
-	m.printed += lineCount(f)
+func (m *model) sayR(render func() string) tea.Cmd { return m.print(block{render: render}) }
+
+// sayLink prints a link that may be longer than the terminal is wide.
+func (m *model) sayLink(u string) tea.Cmd {
+	return m.print(block{render: func() string { return stKey.Render(u) + ansi.EraseLineRight }, raw: true})
+}
+
+func (m *model) print(b block) tea.Cmd {
+	f, rows := m.layout(b)
+	m.blocks = append(m.blocks, b)
+	m.printed += rows
 	return tea.Println(f)
+}
+
+// layout is a block at the current width and the rows it takes on screen.
+func (m *model) layout(b block) (string, int) {
+	if !b.raw {
+		f := m.fit(b.render())
+		return f, lineCount(f)
+	}
+	f, w := b.render(), m.width
+	if w <= 0 {
+		w = 80
+	}
+	return f, (ansi.StringWidth(f) + w - 1) / w // the terminal itself wraps it
 }
 
 // sayWelcome prints the welcome (logo sized to the window) as the first block.
@@ -71,8 +91,7 @@ func (m *model) redraw() tea.Cmd {
 	var parts []string
 	used := 0
 	for i := len(m.blocks) - 1; i >= 0; i-- {
-		f := m.fit(m.blocks[i].render())
-		n := lineCount(f)
+		f, n := m.layout(m.blocks[i])
 		if used+n > room && len(parts) > 0 {
 			break
 		}
@@ -87,9 +106,11 @@ func (m *model) redraw() tea.Cmd {
 }
 
 // hang wraps body under a prefix with a hanging indent.
-func (m *model) hang(prefix, body string) string {
+func (m *model) hang(prefix, body string) string { return hangAt(m.cols(), prefix, body) }
+
+func hangAt(width int, prefix, body string) string {
 	pw := ansi.StringWidth(prefix)
-	w := m.cols() - pw
+	w := width - pw
 	if w < 10 {
 		w = 10
 	}
@@ -145,7 +166,7 @@ func (m *model) welcomeView() string {
 		text = append(text, stOK.Render("Updated from "+m.launch.JustUpdated))
 	}
 	if m.cl != nil && m.cl.IsAuthenticated() && m.keyRejected {
-		text = append(text, stErr.Render("Your API key was rejected · ")+stKey.Render("/login"))
+		text = append(text, stErr.Render(m.rejected("Your sign-in has ended", "Your API key was rejected")+" · ")+stKey.Render("/login"))
 	} else if m.cl != nil && m.cl.IsAuthenticated() {
 		if a := m.accountLine(); a != "" {
 			text = append(text, stMuted.Render(strings.TrimPrefix(a, " · ")))
@@ -162,8 +183,11 @@ func (m *model) welcomeView() string {
 		}
 		text = append(text, stMuted.Render(d))
 	}
-	text = append(text, "",
-		"Describe a video, paste a script or a link.",
+	first := "Describe a video, paste a script or a link."
+	if m.cl == nil || !m.cl.IsAuthenticated() {
+		first = "/login: your Zebracat account or an API key"
+	}
+	text = append(text, "", first,
 		stMuted.Render("/help for commands · ctrl+c twice to quit"))
 	if m.offer != "" {
 		text = append(text, "", stKey.Render("↑ ")+"Zebracat CLI "+m.offer+" is available"+stMuted.Render(" · press ")+
@@ -289,7 +313,11 @@ func (m *model) View() string {
 
 func (m *model) liveView() string {
 	var b strings.Builder
-	if menu := m.menuView(); menu != "" { // the `/` menu opens above the input
+	if m.login != nil {
+		if v := m.loginView(); v != "" {
+			b.WriteString(v + "\n")
+		}
+	} else if menu := m.menuView(); menu != "" { // the `/` menu opens above the input
 		b.WriteString(menu + "\n")
 	} else if p := m.progressLine(); p != "" {
 		b.WriteString(m.fit(p) + "\n\n")
@@ -297,7 +325,9 @@ func (m *model) liveView() string {
 		b.WriteString(m.fit(c) + "\n")
 	}
 	var field string
-	if m.askKey {
+	if m.login != nil && (m.login.step == loginCode) {
+		field = stPrompt.Render("› ") + m.login.code.View()
+	} else if m.askKey {
 		field = stPrompt.Render("› ") + m.key.View()
 	} else {
 		field = lipgloss.JoinHorizontal(lipgloss.Top, stPrompt.Render("› "), m.in.View())
@@ -425,7 +455,9 @@ func (m *model) footer() string {
 	default:
 		hints = []string{"/ for commands", "alt+enter new line", "↑ history"}
 	}
-	if m.offer != "" && m.stage == stageIdle {
+	if m.login != nil {
+		hints = m.login.hints()
+	} else if m.offer != "" && m.stage == stageIdle {
 		hints = append([]string{"u update to " + m.offer}, hints...)
 	}
 	return stMuted.Render(fitItems(hints, w)) + "\n" + m.colourStatus(fitItems(m.statusItems(), w))
@@ -448,6 +480,14 @@ func (m *model) colourStatus(line string) string {
 	return "  " + strings.Join(items, stMuted.Render(" · "))
 }
 
+// rejected picks the words for a refused account sign-in or a refused API key.
+func (m *model) rejected(account, key string) string {
+	if m.cl.AuthMode() == "account" {
+		return account
+	}
+	return key
+}
+
 // statusItems are the status line's items, most important first: plan, the
 // balance you spend, the other balance, the account, the version.
 func (m *model) statusItems() []string {
@@ -456,7 +496,7 @@ func (m *model) statusItems() []string {
 		return []string{"not signed in · /login", ver}
 	}
 	if m.keyRejected {
-		return []string{"API key rejected · /login", ver}
+		return []string{m.rejected("sign-in ended", "API key rejected") + " · /login", ver}
 	}
 	if m.acct == nil {
 		return []string{"signed in", ver}
@@ -506,6 +546,10 @@ func fitItems(items []string, width int) string {
 // syncPlaceholder makes the input hint match the conversation.
 func (m *model) syncPlaceholder() {
 	switch {
+	case m.login != nil && m.login.step == loginChoosing:
+		m.in.Placeholder = "Choose above"
+	case m.login != nil:
+		m.in.Placeholder = "Signing in"
 	case m.cl == nil || !m.cl.IsAuthenticated():
 		m.in.Placeholder = "Type /login to get started"
 	case m.stage == stageReady:

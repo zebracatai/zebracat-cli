@@ -70,7 +70,7 @@ scoop install zebracat
 npx @zebracat/cli login
 
 # pin a specific version
-curl -fsSL https://cli.zebracat.ai | ZEBRACAT_INSTALL_VERSION=v0.10.0 bash
+curl -fsSL https://cli.zebracat.ai | ZEBRACAT_INSTALL_VERSION=v0.11.0 bash
 
 # or with npm (Node.js 18+; macOS, Linux, Windows)
 npm install -g @zebracat/cli
@@ -102,7 +102,7 @@ change it **in plain words**, and nothing is spent until you choose **Generate**
 ```
  ▙               ▟
  █ ▖           ▗ █
- █ █           █ █    Zebracat v0.10.0
+ █ █           █ █    Zebracat v0.11.0
  █ █ █ █ █ █ █ █ █    you@example.com · $208.25 API balance
  █ █ █ █ █ █ █ █ █    ~/projects/coffee
  █ █ █ █ █ █ █ █ █
@@ -146,7 +146,7 @@ footer: what you can do now, then your **plan, balance, credits, account and ver
 › Describe your video, paste a script or a link
 ───────────────────────────────────────────────────────────────────────────────
   / for commands · alt+enter new line · ↑ history
-  Cat Mode · $208.25 API balance · 1,240 credits · you@example.com · v0.10.0
+  Cat Mode · $208.25 API balance · 1,240 credits · you@example.com · v0.11.0
 ```
 
 - **Type an idea, paste a script, or paste a link.** A TikTok / YouTube / Reel link is
@@ -213,20 +213,29 @@ Every older command below keeps working unchanged.
 
 ## Authentication
 
-Two ways in, and `zebracat whoami` always says which one pays:
+`zebracat login` at a terminal, and `/login` in the conversation, ask how you want to
+sign in. ↑/↓ and Enter pick, Esc cancels:
+
+```
+❯ Sign in with your Zebracat account (opens your browser)
+  Enter an API key
+```
+
+`zebracat whoami` always says which one pays:
 
 | Sign-in | How | Videos spend |
 |---|---|---|
-| **Your Zebracat account** | `zebracat login` — the browser asks you to Allow | your **plan's credit**, the same as on zebracat.ai |
-| **An API key** | `ZEBRACAT_API_KEY`, or `zebracat login --with-api-key` | the **API dollar balance** (pay-as-you-go; keys at [studio.zebracat.ai/developers](https://studio.zebracat.ai/developers)) |
+| **Your Zebracat account** | a page in your browser asks you to Allow; your email and password (or Google) are typed only there | your **plan's credit**, the same as on zebracat.ai |
+| **An API key** | pasted hidden, or `ZEBRACAT_API_KEY` | the **API dollar balance** (pay-as-you-go; keys at [studio.zebracat.ai/developers](https://studio.zebracat.ai/developers)) |
 
 ```bash
-zebracat login                 # sign in with your account (browser, then Allow)
+zebracat login                 # choose: your account or an API key
+zebracat login --web           # your account, no question (browser, then Allow)
 zebracat login --no-browser    # SSH / no display: open the link on any device, paste the code
 zebracat whoami                # account, plan, plan credit left, API $ balance, what pays
 zebracat logout                # revokes the sign-in on the server and removes it here
 
-zebracat login --with-api-key  # paste an API key instead (hidden)
+zebracat login --with-api-key  # an API key, no question (pasted hidden)
 echo "$KEY" | zebracat login   # piped key (CI), checked before it is saved
 export ZEBRACAT_API_KEY=sk-…   # …or just set the env var (CI/agents)
 zebracat auth status           # how am I signed in? (no network call)
@@ -235,9 +244,10 @@ zebracat auth status           # how am I signed in? (no network call)
 The sign-in is stored in `~/.zebracat/credentials.json` (readable only by you). It is
 renewed on its own before it runs out (parallel runs share one renewal), it is only ever
 sent to the server it was made for, and one sign-in is kept at a time: signing in one
-way replaces the other. `ZEBRACAT_API_KEY` wins over a stored sign-in, so with it set
-nothing reads the terminal — the CLI is non-interactive by default, which is what
-scripts and agents should use.
+way replaces the other, and a sign-in that fails or is cancelled leaves the stored one
+alone. `ZEBRACAT_API_KEY` wins over a stored sign-in: to use the account you just signed
+in with, run `unset ZEBRACAT_API_KEY`. Scripts and agents should set the key; the choice
+is only shown to a person at a terminal, never with a flag, a pipe, `--json` or in CI.
 
 ## Quick start
 
