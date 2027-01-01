@@ -63,6 +63,7 @@ winget:
     publisher: Zebracat
     publisher_url: https://zebracat.ai
     publisher_support_url: https://github.com/zebracatai/zebracat-cli/issues
+    privacy_url: https://www.zebracat.ai/privacy-policy
     author: Zebracat
     homepage: https://github.com/zebracatai/zebracat-cli
     short_description: Make AI videos from your terminal.
